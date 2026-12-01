@@ -956,5 +956,11 @@
   "Tells speakers apart after a meeting.": "Различает говорящих после встречи.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Выберите язык ваших встреч для самой точной расшифровки. Авто подходит для встреч, где смешиваются языки.",
   "Other language": "Другой язык",
-  "Detects the language as it changes": "Определяет язык, даже если он меняется"
+  "Detects the language as it changes": "Определяет язык, даже если он меняется",
+  "Announcements": "Объявления",
+  "Dismiss {title}": "Закрыть {title}",
+  "Imported": "Импортировано",
+  "Use Granola?": "Используете Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Подключите Granola, чтобы перенести встречи в Yogurt.",
+  "Import now": "Импортировать сейчас"
 }

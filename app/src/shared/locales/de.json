@@ -924,5 +924,11 @@
   "Tells speakers apart after a meeting.": "Unterscheidet nach einem Meeting die Sprechenden.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Wähle die Sprache deiner Meetings für das genaueste Transkript. Automatisch ist für Meetings, in denen Sprachen gemischt werden.",
   "Other language": "Andere Sprache",
-  "Detects the language as it changes": "Erkennt die Sprache, auch beim Wechsel"
+  "Detects the language as it changes": "Erkennt die Sprache, auch beim Wechsel",
+  "Announcements": "Ankündigungen",
+  "Dismiss {title}": "{title} schließen",
+  "Imported": "Importiert",
+  "Use Granola?": "Nutzt du Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Verbinde Granola, um deine Meetings in Yogurt zu übernehmen.",
+  "Import now": "Jetzt importieren"
 }

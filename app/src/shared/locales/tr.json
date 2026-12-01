@@ -909,5 +909,11 @@
   "Tells speakers apart after a meeting.": "Toplantıdan sonra konuşmacıları ayırt eder.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "En doğru döküm için toplantılarınızın dilini seçin. Otomatik, dillerin karıştığı toplantılar içindir.",
   "Other language": "Başka dil",
-  "Detects the language as it changes": "Dil değişse bile dili algılar"
+  "Detects the language as it changes": "Dil değişse bile dili algılar",
+  "Announcements": "Duyurular",
+  "Dismiss {title}": "{title} duyurusunu kapat",
+  "Imported": "İçe aktarıldı",
+  "Use Granola?": "Granola kullanıyor musun?",
+  "Connect Granola to bring your meetings into Yogurt.": "Toplantılarını Yogurt’a aktarmak için Granola’yı bağla.",
+  "Import now": "Şimdi içe aktar"
 }
