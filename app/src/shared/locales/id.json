@@ -876,5 +876,11 @@
   "Tells speakers apart after a meeting.": "Membedakan pembicara setelah rapat.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Pilih bahasa rapat Anda untuk transkrip paling akurat. Otomatis untuk rapat dengan bahasa campuran.",
   "Other language": "Bahasa lain",
-  "Detects the language as it changes": "Mendeteksi bahasa meski berganti"
+  "Detects the language as it changes": "Mendeteksi bahasa meski berganti",
+  "Announcements": "Pengumuman",
+  "Dismiss {title}": "Tutup {title}",
+  "Imported": "Diimpor",
+  "Use Granola?": "Pakai Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Hubungkan Granola untuk membawa rapat Anda ke Yogurt.",
+  "Import now": "Impor sekarang"
 }

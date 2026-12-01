@@ -876,5 +876,11 @@
   "Tells speakers apart after a meeting.": "会议结束后区分发言人。",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "选择会议所用的语言，转写最准确。自动适用于混用多种语言的会议。",
   "Other language": "其他语言",
-  "Detects the language as it changes": "自动识别语言，切换时也能跟上"
+  "Detects the language as it changes": "自动识别语言，切换时也能跟上",
+  "Announcements": "公告",
+  "Dismiss {title}": "关闭{title}",
+  "Imported": "已导入",
+  "Use Granola?": "在用 Granola？",
+  "Connect Granola to bring your meetings into Yogurt.": "连接 Granola，将你的会议导入 Yogurt。",
+  "Import now": "立即导入"
 }

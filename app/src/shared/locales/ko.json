@@ -876,5 +876,11 @@
   "Tells speakers apart after a meeting.": "회의가 끝나면 화자를 구분합니다.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "가장 정확한 기록을 위해 회의 언어를 선택하세요. 자동은(는) 여러 언어가 섞인 회의에 적합합니다.",
   "Other language": "다른 언어",
-  "Detects the language as it changes": "언어가 바뀌어도 자동으로 감지합니다"
+  "Detects the language as it changes": "언어가 바뀌어도 자동으로 감지합니다",
+  "Announcements": "공지",
+  "Dismiss {title}": "{title} 닫기",
+  "Imported": "가져옴",
+  "Use Granola?": "Granola를 쓰시나요?",
+  "Connect Granola to bring your meetings into Yogurt.": "Granola를 연결해 회의를 Yogurt로 가져오세요.",
+  "Import now": "지금 가져오기"
 }

@@ -924,5 +924,11 @@
   "Tells speakers apart after a meeting.": "Houdt sprekers uit elkaar na een vergadering.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Kies de taal van je vergaderingen voor het nauwkeurigste transcript. Automatisch is voor vergaderingen waarin talen door elkaar worden gebruikt.",
   "Other language": "Andere taal",
-  "Detects the language as it changes": "Herkent de taal, ook als die wisselt"
+  "Detects the language as it changes": "Herkent de taal, ook als die wisselt",
+  "Announcements": "Aankondigingen",
+  "Dismiss {title}": "{title} sluiten",
+  "Imported": "Geïmporteerd",
+  "Use Granola?": "Gebruik je Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Koppel Granola om je vergaderingen naar Yogurt over te zetten.",
+  "Import now": "Nu importeren"
 }
