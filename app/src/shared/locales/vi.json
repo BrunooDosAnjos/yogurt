@@ -876,5 +876,11 @@
   "Tells speakers apart after a meeting.": "Phân biệt người nói sau cuộc họp.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Chọn ngôn ngữ cuộc họp để có bản ghi chính xác nhất. Tự động dành cho các cuộc họp dùng lẫn nhiều ngôn ngữ.",
   "Other language": "Ngôn ngữ khác",
-  "Detects the language as it changes": "Nhận biết ngôn ngữ kể cả khi thay đổi"
+  "Detects the language as it changes": "Nhận biết ngôn ngữ kể cả khi thay đổi",
+  "Announcements": "Thông báo",
+  "Dismiss {title}": "Đóng {title}",
+  "Imported": "Đã nhập",
+  "Use Granola?": "Bạn dùng Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Kết nối Granola để đưa các cuộc họp của bạn vào Yogurt.",
+  "Import now": "Nhập ngay"
 }

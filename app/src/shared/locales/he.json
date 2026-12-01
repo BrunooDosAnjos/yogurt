@@ -936,5 +936,11 @@
   "Tells speakers apart after a meeting.": "מבחין בין הדוברים אחרי פגישה.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "בחרו את שפת הפגישות שלכם לתמלול המדויק ביותר. אוטומטי מתאים לפגישות שמשלבות שפות.",
   "Other language": "שפה אחרת",
-  "Detects the language as it changes": "מזהה את השפה גם כשהיא מתחלפת"
+  "Detects the language as it changes": "מזהה את השפה גם כשהיא מתחלפת",
+  "Announcements": "הודעות",
+  "Dismiss {title}": "סגירת {title}",
+  "Imported": "יובא",
+  "Use Granola?": "משתמשים ב-Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "חברו את Granola כדי לייבא את הפגישות שלכם ל-Yogurt.",
+  "Import now": "ייבוא עכשיו"
 }

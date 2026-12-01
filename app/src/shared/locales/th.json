@@ -876,5 +876,11 @@
   "Tells speakers apart after a meeting.": "แยกแยะผู้พูดหลังการประชุม",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "เลือกภาษาของการประชุมเพื่อให้ได้บทถอดความที่แม่นยำที่สุด อัตโนมัติ เหมาะสำหรับการประชุมที่ใช้หลายภาษาปนกัน",
   "Other language": "ภาษาอื่น",
-  "Detects the language as it changes": "ตรวจจับภาษาได้แม้จะเปลี่ยนภาษา"
+  "Detects the language as it changes": "ตรวจจับภาษาได้แม้จะเปลี่ยนภาษา",
+  "Announcements": "ประกาศ",
+  "Dismiss {title}": "ปิด {title}",
+  "Imported": "นำเข้าแล้ว",
+  "Use Granola?": "ใช้ Granola อยู่ไหม?",
+  "Connect Granola to bring your meetings into Yogurt.": "เชื่อมต่อ Granola เพื่อนำการประชุมของคุณมายัง Yogurt",
+  "Import now": "นำเข้าตอนนี้"
 }

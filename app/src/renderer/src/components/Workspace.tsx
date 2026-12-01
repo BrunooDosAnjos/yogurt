@@ -13,6 +13,7 @@ import { t } from '../../../shared/i18n'
 import { command, keys, onMac } from '../keys'
 import { RecordingReturn } from './RecordingReturn'
 import { FoldersNav } from './FoldersNav'
+import { Announcements } from './Announcements'
 import { FinishSetup } from './FinishSetup'
 import { NotesSetup } from './NotesSetup'
 import { CornerMenu } from './CornerMenu'
@@ -26,6 +27,7 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
   dismissDialogs: () => void
   collapsed: boolean; sidebarMotion: boolean; toggleSidebar: (animate?: boolean) => void
 }) {
+  const [setupOpen, setSetupOpen] = useState(false)
   const [recording, setRecording] = useState<WidgetView | null>(null)
   useEffect(() => {
     let active = true, updated = false
@@ -111,7 +113,8 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
           </div>
         )}
         <div className="workspace-sidebar-footer">
-          {!settingsSidebar && <FinishSetup />}
+          {!settingsSidebar && <Announcements covered={setupOpen || recording?.kind === 'recording'} />}
+          {!settingsSidebar && <FinishSetup onOpenChange={setSetupOpen} />}
           <CornerMenu visible={sidebarVisible} section={section} recording={recording?.kind === 'recording'} go={navigate} shortcuts={shortcuts} />
         </div>
       </div>

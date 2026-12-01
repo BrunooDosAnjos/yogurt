@@ -909,5 +909,11 @@
   "Tells speakers apart after a meeting.": "मीटिंग के बाद वक्ताओं को अलग पहचानता है।",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "सबसे सटीक ट्रांसक्रिप्ट के लिए अपनी मीटिंग की भाषा चुनें। अपने-आप उन मीटिंग के लिए है जिनमें भाषाएँ मिली-जुली हों।",
   "Other language": "अन्य भाषा",
-  "Detects the language as it changes": "भाषा बदलने पर भी उसे पहचान लेता है"
+  "Detects the language as it changes": "भाषा बदलने पर भी उसे पहचान लेता है",
+  "Announcements": "घोषणाएँ",
+  "Dismiss {title}": "{title} बंद करें",
+  "Imported": "आयात किया गया",
+  "Use Granola?": "Granola इस्तेमाल करते हैं?",
+  "Connect Granola to bring your meetings into Yogurt.": "अपनी मीटिंग Yogurt में लाने के लिए Granola कनेक्ट करें।",
+  "Import now": "अभी आयात करें"
 }

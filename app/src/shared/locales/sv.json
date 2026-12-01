@@ -924,5 +924,11 @@
   "Tells speakers apart after a meeting.": "Skiljer på talare efter ett möte.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Välj språket i dina möten för den mest exakta transkriptionen. Automatiskt är för möten där språken blandas.",
   "Other language": "Annat språk",
-  "Detects the language as it changes": "Känner av språket, även när det byts"
+  "Detects the language as it changes": "Känner av språket, även när det byts",
+  "Announcements": "Meddelanden",
+  "Dismiss {title}": "Stäng {title}",
+  "Imported": "Importerad",
+  "Use Granola?": "Använder du Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Anslut Granola för att föra över dina möten till Yogurt.",
+  "Import now": "Importera nu"
 }

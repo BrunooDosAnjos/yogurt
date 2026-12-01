@@ -943,5 +943,11 @@
   "Tells speakers apart after a meeting.": "Deosebește vorbitorii după o întâlnire.",
   "Pick the language of your meetings for the most accurate transcript. Auto is for meetings that mix languages.": "Alege limba întâlnirilor tale pentru cea mai exactă transcriere. Automat este pentru întâlniri în care se amestecă limbile.",
   "Other language": "Altă limbă",
-  "Detects the language as it changes": "Detectează limba, chiar și când se schimbă"
+  "Detects the language as it changes": "Detectează limba, chiar și când se schimbă",
+  "Announcements": "Anunțuri",
+  "Dismiss {title}": "Închide {title}",
+  "Imported": "Importat",
+  "Use Granola?": "Folosești Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Conectează Granola pentru a aduce întâlnirile tale în Yogurt.",
+  "Import now": "Importă acum"
 }
