@@ -2,6 +2,8 @@
 /** the notes model's context: what is worth asking for (an hour's meeting read whole), and the least taken */
 export const CONTEXT = 32_768
 export const MIN_CONTEXT = 8192
+/** Explicit cancellation releases native work; scheduling pauses may keep the loaded context. */
+export const CANCEL_MODEL = Symbol('Cancel model')
 
 /** the graphics card ran out of its own memory (Vulkan or CUDA), as a load or the first words computed on it (#165) */
 export const outOfGraphicsMemory = (message: string): boolean =>
