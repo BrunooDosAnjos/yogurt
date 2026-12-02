@@ -313,3 +313,20 @@ it('offers manual generation in Summary and uses the same write path as the menu
   await render(); await render()
   expect(find(tree, 'note-summary-tab')).toBeUndefined()
 })
+
+it('a stopped summary offers a plain static Generate summary button', async () => {
+  notes = { ...notes, status: 'stopped', enhanced: null, mine: 'Keep this decision.' }; requested = undefined
+  await render(); await render()
+  ;(find(tree, 'note-summary-tab')!.props.onClick as (e: { detail: number }) => void)({ detail: 0 })
+  await render()
+  const walk = (node: ReactNode): ReactElement<any> | undefined => {
+    if (Array.isArray(node)) return node.map(walk).find(Boolean)
+    if (!isValidElement<{ presentation?: string; children?: ReactNode }>(node)) return
+    return node.props.presentation === 'stopped' ? node : walk(node.props.children)
+  }
+  const enhanced = walk(tree)!
+  const html = renderToStaticMarkup(enhanced)
+  expect(html).toContain('Summary stopped.')
+  expect(html).toContain('Generate summary')
+  expect(html).not.toMatch(/<svg|aria-busy="true"|disabled=""/)
+})
