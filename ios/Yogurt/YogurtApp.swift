@@ -1,6 +1,7 @@
 import LocalAuthentication
 import SwiftUI
 import UIKit
+import os
 import YogurtKit
 
 @main
@@ -89,6 +90,7 @@ final class AppModel {
     let library: Library
     /// the real sync with the paired computer
     let sync: SyncEngine
+    @ObservationIgnored private var watchReceiver: WatchReceiver?
     #if DEBUG
     /// "Try with sample meetings" and the screenshot launch arguments, in a file of their own
     let preview: PreviewSyncEngine
@@ -145,10 +147,23 @@ final class AppModel {
         guard let samples = try? Library(folder: support.appending(path: "Yogurt samples", directoryHint: .isDirectory)) else { return nil }
         let model = AppModel(library: library, sync: sync, preview: PreviewSyncEngine(store: samples.store), samples: samples)
         model.applyLaunchArguments()
+        model.startWatchReceiver()
         return model
         #else
-        return AppModel(library: library, sync: sync)
+        let model = AppModel(library: library, sync: sync)
+        model.startWatchReceiver()
+        return model
         #endif
+    }
+
+    private func startWatchReceiver() {
+        do { watchReceiver = try WatchReceiver(model: self) }
+        catch { Logger(subsystem: "so.yogurt.ios", category: "watch-transfer").error("Watch inbox unavailable: \(String(describing: error), privacy: .public)") }
+    }
+
+    func resumeWatchTransfers() {
+        if watchReceiver == nil { startWatchReceiver() }
+        watchReceiver?.process()
     }
 
     #if DEBUG
@@ -236,7 +251,7 @@ struct RootView: View {
         .onChange(of: phase, initial: true) { _, now in
             lock.phaseChanged(now)
             // sync runs only while Yogurt is on screen; a brief inactive (Control Centre) keeps the connection
-            if now == .active { model.sync.setForeground(true) }
+            if now == .active { model.resumeWatchTransfers(); model.sync.setForeground(true) }
             if now == .background { model.sync.setForeground(false); ShareFiles.clearOld() }
         }
     }
