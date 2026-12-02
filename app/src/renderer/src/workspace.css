@@ -232,10 +232,12 @@
 .agenda-week { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;padding:18px 0 20px;border-bottom:1px solid var(--line);margin-bottom:23px; }
 .agenda-week button { display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0; }
 .agenda-week span { font-size:10px;line-height:14px;color:var(--muted); }
-.agenda-week b { display:grid;place-items:center;font-size:11px;font-weight:500;width:26px;height:26px;border-radius:6px;border:1px solid transparent; }
-.agenda-week button:not([aria-pressed=true]):not([aria-current=date]):hover b { background:var(--accent-soft); }
-.agenda-week [aria-current=date] b { color:var(--accent);border-color:var(--accent); }
-.agenda-week [aria-pressed=true] b { color:var(--ink);background:var(--control-hover); }
+.agenda-week b { position:relative;isolation:isolate;display:grid;place-items:center;font-size:11px;font-weight:500;width:26px;height:26px;border-radius:6px; }
+/* Selection sits outside the hover box; overlapping neutral layers brighten only their shared area. */
+.agenda-week b::before,.agenda-week b::after { content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none; }
+.agenda-week button[aria-pressed=true]:not([aria-current=date]) b::before { inset:-2.5px;border-radius:8px;background:var(--row-hover); }
+.agenda-week button:enabled:not([aria-current=date]):hover b::after { background:var(--row-hover); }
+.agenda-week button[aria-current=date] b { color:var(--primary-ink);background:var(--primary); }
 .agenda-day { display:flex;align-items:baseline;gap:9px;margin-bottom:0; }
 .agenda-day h3 { font-size:13px;font-weight:600; }
 .agenda-day>span { font-size:11px;color:var(--muted); }
