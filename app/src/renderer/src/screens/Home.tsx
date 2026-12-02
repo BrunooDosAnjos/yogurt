@@ -16,7 +16,7 @@ import { t } from '../../../shared/i18n'
 import { dayLabel, timeOf, useDay } from '../dates'
 import { useLanguage } from '../i18n'
 import { moveMeetingsToTrash, toasts } from '../components/TrashToast'
-import { readMeetingRows, useMeetingRowMotion } from '../meetingRowMotion'
+import { onMeetingPause, readMeetingRows, useMeetingRowMotion } from '../meetingRowMotion'
 import { MeetingRow } from '../components/MeetingRow'
 import { FolderChip } from '../components/FolderPicker'
 import { Agenda } from '../components/Agenda'
@@ -151,7 +151,9 @@ export function usePastNotes(folder?: string) {
     const changes = burst(reload, 150, 600)
     const off = window.yogurt.meetings.onChange(changes.changed)
     const offFolders = window.yogurt.folders.onChange(changes.changed)
-    return () => { off(); offFolders(); changes.stop(); seq.current++ }
+    const offPause = onMeetingPause((id, paused) => setCards(current => current?.map(card =>
+      card.id === id && card.state === 'recording' ? { ...card, paused: paused || undefined } : card)))
+    return () => { off(); offFolders(); offPause(); changes.stop(); seq.current++ }
   }, [reload, folder])
 
   const next = useCallback(() => {
@@ -233,7 +235,7 @@ export function PastNotes({ cards, day, more, sentinel, onOpen, openFolder, show
   }}>
     {days.map((group) => <div className="native-meeting-day" key={group.key}>
       <h2 data-row-heading={loading ? undefined : group.key} data-testid={loading ? undefined : "past-day"}>{loading ? <span className="loading-bar" style={{ width: 48 }} /> : group.label}</h2>
-      <ul>{group.cards.map((meeting) => loading ? <li className="native-meeting-row" key={meeting.id}><PastCard c={meeting} onOpen={onOpen} me="" showFolders={showFolders} loading /></li> : <MeetingRow key={meeting.id} id={meeting.id} recording={meeting.state === 'recording'} selected={selected.includes(meeting.id)} targets={meetingTargets(selected, meeting.id)} memberships={memberships} busy={busy}
+      <ul>{group.cards.map((meeting) => loading ? <li className="native-meeting-row" key={meeting.id}><PastCard c={meeting} onOpen={onOpen} me="" showFolders={showFolders} loading /></li> : <MeetingRow key={meeting.id} id={meeting.id} recording={meeting.state === 'recording'} paused={!!meeting.paused} selected={selected.includes(meeting.id)} targets={meetingTargets(selected, meeting.id)} memberships={memberships} busy={busy}
         onSelect={() => select({ type: 'select', id: meeting.id, visible })} onTrash={ids => void trash(ids)}
         onClick={e => {
           if (selectsMeeting(selected.length, command(e), e.shiftKey)) {
@@ -279,7 +281,7 @@ export function PastCard({ c, onOpen, openFolder, openFolders, more, when, fixed
     <span className="meeting-description"><strong>{loading ? <span className="loading-bar" style={{ width: c.title.length * 6, maxWidth: '85%' }} /> : c.title}</strong><span data-testid={loading ? undefined : "past-note-attendees"} title={c.attendees.map((p) => p.name).join(', ') || undefined}>{loading ? <span className="loading-bar" style={{ width: 110 }} /> : transcriptionLabel(c.transcriptionState) || (c.attendees.length ? peopleSummary(c.attendees, me) : t('Personal notes'))}</span>
     </span>
     </span>
-    <span className="meeting-meta row-swap-meta">{recording ? <span className="meeting-live"><Circle size={6} fill="currentColor" />{c.paused ? t('Paused') : t('Recording')}</span> : <><time>{loading ? <span className="loading-bar" style={{ width: 45 }} /> : when ?? timeOf(c.startedAt)}</time>{minutes != null && <small data-testid="past-note-duration">{loading ? <span className="loading-bar" style={{ width: 26 }} /> : t('{count} min', { count: minutes })}</small>}</>}</span>
+    <span className="meeting-meta row-swap-meta">{recording ? <span className="meeting-live"><Circle size={6} fill="currentColor" /><span className="meeting-live-label"><span aria-hidden={!!c.paused}>{t('Recording')}</span><span aria-hidden={!c.paused}>{t('Paused')}</span></span></span> : <><time>{loading ? <span className="loading-bar" style={{ width: 45 }} /> : when ?? timeOf(c.startedAt)}</time>{minutes != null && <small data-testid="past-note-duration">{loading ? <span className="loading-bar" style={{ width: 26 }} /> : t('{count} min', { count: minutes })}</small>}</>}</span>
     </button>
     {more}
     {showFolders && <div className="meeting-folders" data-testid={loading ? undefined : "past-note-folders"}>
