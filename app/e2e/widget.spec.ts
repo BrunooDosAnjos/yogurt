@@ -525,6 +525,20 @@ test('the recorder hides when the main window is foregrounded and returns when i
   } finally { await app.close() }
 })
 
+test('live transcription pausing opens the recorder to say so, then lets it close again (#217)', async () => {
+  const { app, page } = await launch()
+  try {
+    const w = await record(app, page)
+    await expect(w.getByTestId('widget')).toHaveAttribute('data-open', 'false')
+    await fake(app, 'warn', 'live-paused')
+    await expect(w.getByTestId('widget')).toHaveAttribute('data-open', 'true')
+    await expect(w.getByTestId('widget-note')).toContainText('Live transcription paused')
+    // held open it covered other windows for the rest of a long meeting: after 8 s it is the small pill again
+    await expect(w.getByTestId('widget')).toHaveAttribute('data-open', 'false', { timeout: 15_000 })
+    await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
+  } finally { await app.close() }
+})
+
 test('a helper that dies is restarted with a hiccup note; a crash loop (a third crash within two minutes) stops the meeting and keeps the notes', async () => {
   const { app, page } = await launch()
   try {
