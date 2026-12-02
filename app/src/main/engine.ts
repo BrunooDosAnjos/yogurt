@@ -53,6 +53,7 @@ export interface Engine {
   unload(): Promise<void>
   count(texts: string[], signal?: AbortSignal): Promise<number[]>
   chat(req: ChatRequest, onToken: (text: string) => void, signal?: AbortSignal): Promise<string>
+  agent?(req: import('./library/agent').AgentRequest, onToken: (text: string) => void, signal?: AbortSignal): Promise<import('./library/agent').AgentResponse>
   /** reads messages in without answering, the last one as the start of a prompt to come (tokens read) */
   preload(messages: EngineMessage[], signal?: AbortSignal): Promise<number>
   /** each text as the embedding model's vector (loaded on first use, kept until unloadEmbed) */
@@ -281,6 +282,13 @@ export class UtilityEngine implements Engine {
     // the first word: reading the prompt in comes before it
     this.watch(id, 'the first word', this.limits.firstTokenMs, this.limits.cpuFirstTokenMs)
     return done
+  }
+  agent(request: import('./library/agent').AgentRequest, onToken: (text: string) => void, signal?: AbortSignal) {
+    if (signal?.aborted) return Promise.reject(new Error('Stopped'))
+    const { id, done } = this.call<import('./library/agent').AgentResponse>({ type: 'agent', request }, onToken)
+    const abort = () => { this.call({ type: 'abort', targetId: id }).done.catch(() => {}) }
+    signal?.addEventListener('abort', abort, { once: true })
+    return done.finally(() => signal?.removeEventListener('abort', abort))
   }
   preload(messages: EngineMessage[], signal?: AbortSignal) {
     if (signal?.aborted) return Promise.resolve(0)

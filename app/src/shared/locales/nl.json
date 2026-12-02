@@ -930,5 +930,49 @@
   "Imported": "Geïmporteerd",
   "Use Granola?": "Gebruik je Granola?",
   "Connect Granola to bring your meetings into Yogurt.": "Koppel Granola om je vergaderingen naar Yogurt over te zetten.",
-  "Import now": "Nu importeren"
+  "Import now": "Nu importeren",
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Op betekenis gezocht en {count} vergadering gevonden.",
+    "other": "Op betekenis gezocht en {count} vergaderingen gevonden."
+  },
+  "That search could not finish.": "Die zoekopdracht kon niet worden voltooid.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Gezocht naar “{query}” en {count} vergadering gevonden.",
+    "other": "Gezocht naar “{query}” en {count} vergaderingen gevonden."
+  },
+  "Which meeting do you mean?": "Welke vergadering bedoel je?",
+  "Answering from what was found.": "Het antwoord wordt opgesteld op basis van de resultaten.",
+  "Which {title} meeting do you mean, {dates}?": "Welke {title}-vergadering bedoel je, {dates}?",
+  "another date": "een andere datum",
+  "Read part of the transcript of {title}.": "Een deel van het transcript van {title} gelezen.",
+  "Read the summary of {title}.": "De samenvatting van {title} gelezen.",
+  "Found {count} meetings.": {
+    "one": "{count} vergadering gevonden.",
+    "other": "{count} vergaderingen gevonden."
+  },
+  "Meeting activity": "Vergaderactiviteit",
+  "Loading the model…": "Model laden…",
+  "Writing the answer…": "Antwoord schrijven…",
+  "Stirring…": "Roeren…",
+  "Swirling…": "Ronddraaien…",
+  "Culturing…": "Culturen toevoegen…",
+  "Churning…": "Karnen…",
+  "Whisking…": "Kloppen…",
+  "Folding in…": "Voorzichtig erdoor spatelen…",
+  "Blending…": "Mixen…",
+  "Straining…": "Zeven…",
+  "Thickening…": "Indikken…",
+  "Setting…": "Laten opstijven…",
+  "Chilling…": "Koelen…",
+  "Spooning…": "Lepelen…",
+  "Layering…": "Laagjes maken…",
+  "Topping…": "Garneren…",
+  "Smoothing…": "Gladstrijken…",
+  "Fermenting…": "Fermenteren…",
+  "Summaries were shortened to fit.": "De samenvattingen zijn ingekort zodat ze passen.",
+  "There were no meetings from {from} to {to}.": "Er waren geen vergaderingen van {from} tot {to}.",
+  "These meetings do not have summaries yet.": "Deze vergaderingen hebben nog geen samenvatting.",
+  "There are too many meetings in this period. Try a shorter period.": "Er zijn te veel vergaderingen in deze periode. Probeer een kortere periode.",
+  "Improved Ask": "Verbeterde Ask",
+  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "We bouwen een betere Ask die toolaanroepen gebruikt om je vergaderingen te doorzoeken en elke stap laat zien tijdens het antwoorden, allemaal op deze computer. De functie is nog in bèta en komt binnenkort voor iedereen beschikbaar. Zet deze aan voor vroege toegang."
 }

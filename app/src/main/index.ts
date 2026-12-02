@@ -89,6 +89,8 @@ import type { ContextChip } from '../shared/askContext'
 import { Library } from './library/store'
 import { createEmbedder } from './library/embedder'
 import { createIndexer } from './library/indexer'
+import { betaOn } from '../shared/beta'
+import { agentEnabled } from './library/agent'
 import { hookConversations } from './library/conversations'
 import { hookShare } from './share'
 import { hookBackup } from './backupIpc'
@@ -672,7 +674,7 @@ app.whenReady().then(() => {
   // set once the voice model's download exists, further down
   let speakersApartChanged: (() => void) | undefined
   const preferences = hookPreferences({
-    betaChanged: (key) => { if (key === 'tellSpeakersApart') speakersApartChanged?.() },
+    betaChanged: (key) => { if (key === 'tellSpeakersApart') speakersApartChanged?.(); if (key === 'askAgent') conversations.refresh() },
     detectionChanged: on => detectionChanged(on),
     usedGranola,
     recordingPillChanged: on => recordingPillChanged(on),
@@ -1038,6 +1040,9 @@ app.whenReady().then(() => {
   }
   // Both Ask surfaces share saved conversations and the same recording-first model queue.
   const conversations = hookConversations({
+    betaEnabled: () => betaOn(loadSettings(settingsFile), 'askAgent'),
+    locale: () => app.getSystemLocale(),
+    agentEnabled: () => agentEnabled(true, bundledCatalog.models.find(m => m.builds.some(b => basename(setup.notesPath() ?? '') === b.url.split('/').pop()))?.id),
     store, library, indexer, embedder, queue, model,
     send: (v) => {
       win?.webContents.send('conversations:changed', v)
@@ -1087,6 +1092,12 @@ app.whenReady().then(() => {
     return result.waitsForTranscript ? { waitsForTranscript: true } : result.id
   })
   ipcMain.on('conversations:stop', (_e, id: unknown) => { if (isId(id)) conversations.stop(id) })
+  ipcMain.handle('conversations:regenerate', (_e, id: unknown, turnId: unknown) => {
+    if (!isId(id) || typeof turnId !== 'number' || !Number.isSafeInteger(turnId) || turnId <= 0) return null
+    if (askUnavailable()) return { waitsForMeeting: true }
+    const result = conversations.regenerate(id, turnId)
+    return result.waitsForTranscript ? { waitsForTranscript: true } : result.id
+  })
   ipcMain.on('conversations:warm', (_e, id: unknown) => { if (isId(id)) conversations.warm(id) })
   ipcMain.handle('conversations:rename', (_e, id: unknown, title: unknown) => { if (isId(id) && typeof title === 'string') conversations.rename(id, title) })
   ipcMain.handle('conversations:delete', (_e, id: unknown) => { if (isId(id)) conversations.remove(id) })

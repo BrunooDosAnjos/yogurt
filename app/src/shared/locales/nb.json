@@ -930,5 +930,49 @@
   "Imported": "Importert",
   "Use Granola?": "Bruker du Granola?",
   "Connect Granola to bring your meetings into Yogurt.": "Koble til Granola for å hente møtene dine inn i Yogurt.",
-  "Import now": "Importer nå"
+  "Import now": "Importer nå",
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Søkte etter betydning og fant {count} møte.",
+    "other": "Søkte etter betydning og fant {count} møter."
+  },
+  "That search could not finish.": "Søket kunne ikke fullføres.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Søkte etter «{query}» og fant {count} møte.",
+    "other": "Søkte etter «{query}» og fant {count} møter."
+  },
+  "Which meeting do you mean?": "Hvilket møte mener du?",
+  "Answering from what was found.": "Svarer ut fra det som ble funnet.",
+  "Which {title} meeting do you mean, {dates}?": "Hvilket {title}-møte mener du, {dates}?",
+  "another date": "en annen dato",
+  "Read part of the transcript of {title}.": "Leste en del av transkripsjonen av {title}.",
+  "Read the summary of {title}.": "Leste sammendraget av {title}.",
+  "Found {count} meetings.": {
+    "one": "Fant {count} møte.",
+    "other": "Fant {count} møter."
+  },
+  "Meeting activity": "Møteaktivitet",
+  "Loading the model…": "Laster inn modellen…",
+  "Writing the answer…": "Skriver svaret…",
+  "Stirring…": "Rører…",
+  "Swirling…": "Virvler rundt…",
+  "Culturing…": "Tilsetter kultur…",
+  "Churning…": "Kjerner…",
+  "Whisking…": "Visper…",
+  "Folding in…": "Vender inn…",
+  "Blending…": "Blander…",
+  "Straining…": "Siler…",
+  "Thickening…": "Tykner…",
+  "Setting…": "Lar stivne…",
+  "Chilling…": "Kjøler…",
+  "Spooning…": "Øser med skje…",
+  "Layering…": "Legger i lag…",
+  "Topping…": "Pynter…",
+  "Smoothing…": "Glatter…",
+  "Fermenting…": "Fermenterer…",
+  "Summaries were shortened to fit.": "Sammendragene ble forkortet for å få plass.",
+  "There were no meetings from {from} to {to}.": "Det var ingen møter fra {from} til {to}.",
+  "These meetings do not have summaries yet.": "Disse møtene har ikke sammendrag ennå.",
+  "There are too many meetings in this period. Try a shorter period.": "Det er for mange møter i denne perioden. Prøv en kortere periode.",
+  "Improved Ask": "Forbedret Ask",
+  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "Vi lager en bedre Ask som bruker verktøykall til å søke i møtene dine og viser hvert trinn mens den svarer, alt på denne datamaskinen. Den er fortsatt i beta og blir snart tilgjengelig for alle. Slå den på for å få tidlig tilgang."
 }

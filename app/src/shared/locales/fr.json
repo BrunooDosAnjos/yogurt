@@ -948,5 +948,49 @@
   "Imported": "Importé",
   "Use Granola?": "Vous utilisez Granola ?",
   "Connect Granola to bring your meetings into Yogurt.": "Connectez Granola pour importer vos réunions dans Yogurt.",
-  "Import now": "Importer maintenant"
+  "Import now": "Importer maintenant",
+  "Searched by meaning and found {count} meetings.": {
+    "one": "La recherche par sens a trouvé {count} réunion.",
+    "other": "La recherche par sens a trouvé {count} réunions."
+  },
+  "That search could not finish.": "Cette recherche n’a pas pu aboutir.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "La recherche de « {query} » a trouvé {count} réunion.",
+    "other": "La recherche de « {query} » a trouvé {count} réunions."
+  },
+  "Which meeting do you mean?": "De quelle réunion parlez-vous ?",
+  "Answering from what was found.": "La réponse se base sur les résultats trouvés.",
+  "Which {title} meeting do you mean, {dates}?": "Quelle réunion {title} voulez-vous dire, {dates} ?",
+  "another date": "une autre date",
+  "Read part of the transcript of {title}.": "Une partie de la transcription de {title} a été lue.",
+  "Read the summary of {title}.": "Le résumé de {title} a été lu.",
+  "Found {count} meetings.": {
+    "one": "{count} réunion trouvée.",
+    "other": "{count} réunions trouvées."
+  },
+  "Meeting activity": "Activité des réunions",
+  "Loading the model…": "Chargement du modèle…",
+  "Writing the answer…": "Rédaction de la réponse…",
+  "Stirring…": "Je remue…",
+  "Swirling…": "Je fais tournoyer…",
+  "Culturing…": "J’ajoute les ferments…",
+  "Churning…": "Je baratte…",
+  "Whisking…": "Je fouette…",
+  "Folding in…": "J’incorpore délicatement…",
+  "Blending…": "Je mixe…",
+  "Straining…": "Je filtre…",
+  "Thickening…": "J’épaissis…",
+  "Setting…": "Je laisse prendre…",
+  "Chilling…": "Je refroidis…",
+  "Spooning…": "Je sers à la cuillère…",
+  "Layering…": "Je superpose…",
+  "Topping…": "Je garnis…",
+  "Smoothing…": "Je lisse…",
+  "Fermenting…": "Je fais fermenter…",
+  "Summaries were shortened to fit.": "Les résumés ont été raccourcis pour tenir dans l’espace disponible.",
+  "There were no meetings from {from} to {to}.": "Il n’y a eu aucune réunion du {from} au {to}.",
+  "These meetings do not have summaries yet.": "Ces réunions n’ont pas encore de résumé.",
+  "There are too many meetings in this period. Try a shorter period.": "Il y a trop de réunions sur cette période. Essayez une période plus courte.",
+  "Improved Ask": "Ask amélioré",
+  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "Nous développons un meilleur Ask qui utilise des appels d’outils pour rechercher dans vos réunions et montre chaque étape pendant qu’il répond, le tout sur cet ordinateur. Il est encore en bêta et sera bientôt disponible pour tout le monde. Activez-le pour en profiter en avant-première."
 }
