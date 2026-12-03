@@ -17,6 +17,10 @@ Yogurt records your microphone and call audio, then transcribes and summarizes o
 
 Our conversations should be our own business. Good notes shouldn't need third-party servers or an account. That's why we built Yogurt to record, transcribe and summarize on your computer. It goes online only to download models and check for updates.
 
+## Meet Yogurt
+
+https://github.com/user-attachments/assets/0d5ea4bd-7c03-4f00-9da4-a591dcf5c482
+
 ## Download
 
 Yogurt is free for [Mac](https://github.com/FrigadeHQ/yogurt/releases/latest/download/Yogurt-mac-arm64.dmg), [Windows](https://github.com/FrigadeHQ/yogurt/releases/latest/download/Yogurt-windows-x64-setup.exe) and [Linux](https://github.com/FrigadeHQ/yogurt/releases/latest/download/Yogurt-linux-x86_64-setup.AppImage).
