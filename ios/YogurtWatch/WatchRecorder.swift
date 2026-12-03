@@ -2,6 +2,17 @@
 import SwiftUI
 import WatchKit
 import WatchTransfer
+import os
+
+private let recordingLog = Logger(subsystem: "chat.yogurt", category: "watch-recording")
+
+private func logRecordingError(_ error: any Error, step: String) {
+    let error = error as NSError
+    recordingLog.error("Recording failed step=\(step, privacy: .public) domain=\(error.domain, privacy: .public) code=\(error.code)")
+    if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+        recordingLog.error("Recording underlying step=\(step, privacy: .public) domain=\(underlying.domain, privacy: .public) code=\(underlying.code)")
+    }
+}
 
 @MainActor @Observable
 final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
@@ -9,6 +20,7 @@ final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
         var isSession: Bool { self == .recording || self == .paused || self == .saving }
     }
     private struct Active: Codable { let id: UUID; let startedAt: Date; var endedAt: Date? = nil }
+    private enum RecorderError: Int, Error { case prepareFailed = 1, recordFailed = 2, noRecoverableFrames = 3 }
     private(set) var screen: Screen = .home
     private(set) var starting = false
     private var heldDuration: TimeInterval = 0
@@ -53,21 +65,30 @@ final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
         starting = true; defer { starting = false }
         notice = nil
         let session = AVAudioSession.sharedInstance()
-        let allowed = await AVAudioApplication.requestRecordPermission()
+        let allowed = AVAudioApplication.shared.recordPermission == .granted ? true : await AVAudioApplication.requestRecordPermission()
         guard allowed else { notice = "Allow microphone access in Settings to record."; return }
+        let entry = Active(id: UUID(), startedAt: .now)
+        let url = outbox.folder.appending(path: entry.id.uuidString.lowercased() + ".m4a")
+        var candidate: AVAudioRecorder?
+        var step = "setCategory"
         do {
             if let bytes = try? outbox.folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity,
                bytes < 50_000_000 { notice = "Not enough space to start a recording."; return }
             try session.setCategory(.record, mode: .default)
+            step = "setActive"
             try session.setActive(true)
-            let entry = Active(id: UUID(), startedAt: .now)
+            step = "writeJournal"
             try JSONEncoder().encode(entry).write(to: journal, options: .atomic)
             active = entry
-            let url = outbox.folder.appending(path: entry.id.uuidString.lowercased() + ".m4a")
+            step = "createRecorder"
             let recorder = try AVAudioRecorder(url: url, settings: [AVFormatIDKey: kAudioFormatMPEG4AAC,
-                AVSampleRateKey: 16000, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 64000])
+                AVSampleRateKey: 16000, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 32000])
+            candidate = recorder
             recorder.delegate = self; recorder.isMeteringEnabled = true
-            guard recorder.prepareToRecord(), recorder.record() else { throw TransferError.invalidMetadata }
+            step = "prepareToRecord"
+            guard recorder.prepareToRecord() else { throw RecorderError.prepareFailed }
+            step = "record"
+            guard recorder.record() else { throw RecorderError.recordFailed }
             self.recorder = recorder
             heldDuration = 0
             withAnimation(.easeInOut(duration: 0.24)) { screen = .recording }
@@ -83,16 +104,23 @@ final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
                     }
                 }
             }
+            recordingLog.notice("Recording started")
             WKInterfaceDevice.current().play(.start)
         } catch {
-            notice = "Couldn't start recording. Try again."
-            try? session.setActive(false)
-            if let active {
-                let url = outbox.folder.appending(path: active.id.uuidString.lowercased() + ".m4a")
-                if !FileManager.default.fileExists(atPath: url.path) || (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) == 0 {
-                    try? FileManager.default.removeItem(at: url); try? FileManager.default.removeItem(at: journal); self.active = nil
-                }
+            logRecordingError(error, step: step)
+            recordingLog.error("Recording input available=\(session.isInputAvailable) channels=\(session.inputNumberOfChannels) sampleRate=\(session.sampleRate)")
+            // Stop and detach the failed candidate before removing its header-only file.
+            candidate?.delegate = nil
+            candidate?.stop()
+            for (file, cleanupStep) in [(url, "removeFailedAudio"), (journal, "removeFailedJournal")] {
+                guard FileManager.default.fileExists(atPath: file.path) else { continue }
+                do { try FileManager.default.removeItem(at: file) }
+                catch { logRecordingError(error, step: cleanupStep) }
             }
+            self.active = nil; self.recorder = nil; heldDuration = 0; screen = .home
+            notice = "Couldn't start recording. Try again."
+            do { try session.setActive(false) }
+            catch { logRecordingError(error, step: "deactivateAfterStartFailure") }
         }
     }
     private func pause() {
@@ -125,12 +153,17 @@ final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
         // AVAudioRecorder finalizes the container before its delegate confirms completion.
     }
     nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
-        Task { @MainActor [weak self] in self?.finish(successfully: flag) }
+        Task { @MainActor [weak self] in
+            guard let self, self.recorder === recorder else { return }
+            self.finish(successfully: flag)
+        }
     }
     nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: (any Error)?) {
+        if let error { logRecordingError(error, step: "encoderDelegate") }
         Task { @MainActor [weak self] in
-            self?.notice = "Recording was interrupted. Your audio is still on this watch."
-            self?.stop()
+            guard let self, self.recorder === recorder else { return }
+            self.notice = "Recording was interrupted. Your audio is still on this watch."
+            self.stop()
         }
     }
     private func finish(successfully: Bool) {
@@ -157,6 +190,7 @@ final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
         if entry.endedAt == nil { entry.endedAt = .now; try JSONEncoder().encode(entry).write(to: journal, options: .atomic) }
         let url = outbox.folder.appending(path: entry.id.uuidString.lowercased() + ".m4a")
         let file = try AVAudioFile(forReading: url)
+        guard file.length > 0 else { throw RecorderError.noRecoverableFrames }
         let duration = Double(file.length) / file.processingFormat.sampleRate
         let hash = try WatchRecording.fingerprint(url)
         let recording = try WatchRecording(id: entry.id, startedAt: entry.startedAt, endedAt: entry.endedAt!,
@@ -173,7 +207,10 @@ final class WatchRecorder: NSObject, AVAudioRecorderDelegate {
             active = nil; screen = .saved
             notice = "An interrupted recording was saved on this watch."
             changed()
-        } catch { notice = "An interrupted recording is still on this watch. Retry saving before recording again." }
+        } catch {
+            logRecordingError(error, step: "recover")
+            notice = "An interrupted recording is still on this watch. Retry saving before recording again."
+        }
     }
 }
 
