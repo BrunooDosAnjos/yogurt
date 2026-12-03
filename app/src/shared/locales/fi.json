@@ -979,7 +979,5 @@
   "Summaries were shortened to fit.": "Yhteenvetoja lyhennettiin, jotta ne mahtuvat.",
   "There were no meetings from {from} to {to}.": "Ajalla {from}–{to} ei ollut kokouksia.",
   "These meetings do not have summaries yet.": "Näillä kokouksilla ei ole vielä yhteenvetoja.",
-  "There are too many meetings in this period. Try a shorter period.": "Tällä ajanjaksolla on liikaa kokouksia. Kokeile lyhyempää ajanjaksoa.",
-  "Improved Ask": "Parannettu Ask",
-  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "Kehitämme parempaa Ask-toimintoa, joka etsii kokouksistasi työkalukutsuilla ja näyttää jokaisen vaiheen vastatessaan, kaikki tällä tietokoneella. Se on vielä beetavaiheessa ja tulee pian kaikkien saataville. Ota se käyttöön, niin pääset kokeilemaan sitä ennakkoon."
+  "There are too many meetings in this period. Try a shorter period.": "Tällä ajanjaksolla on liikaa kokouksia. Kokeile lyhyempää ajanjaksoa."
 }

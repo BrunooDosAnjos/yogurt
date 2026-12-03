@@ -958,7 +958,5 @@
   "Summaries were shortened to fit.": "जगह में समाने के लिए सारांश छोटे किए गए।",
   "There were no meetings from {from} to {to}.": "{from} से {to} तक कोई मीटिंग नहीं हुई।",
   "These meetings do not have summaries yet.": "इन मीटिंगों के सारांश अभी नहीं हैं।",
-  "There are too many meetings in this period. Try a shorter period.": "इस अवधि में बहुत अधिक मीटिंग हैं। छोटी अवधि चुनें।",
-  "Improved Ask": "बेहतर Ask",
-  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "हम एक बेहतर Ask बना रहे हैं, जो टूल कॉल का उपयोग करके आपकी मीटिंग में खोजता है और जवाब देते समय हर चरण दिखाता है, सब इसी कंप्यूटर पर। यह अभी बीटा में है और जल्द ही सभी के लिए उपलब्ध होगा। जल्दी इस्तेमाल करने के लिए इसे चालू करें।"
+  "There are too many meetings in this period. Try a shorter period.": "इस अवधि में बहुत अधिक मीटिंग हैं। छोटी अवधि चुनें।"
 }

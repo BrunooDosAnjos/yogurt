@@ -973,7 +973,5 @@
   "Summaries were shortened to fit.": "Die Zusammenfassungen wurden gekürzt, damit sie passen.",
   "There were no meetings from {from} to {to}.": "Vom {from} bis {to} gab es keine Besprechungen.",
   "These meetings do not have summaries yet.": "Für diese Besprechungen gibt es noch keine Zusammenfassungen.",
-  "There are too many meetings in this period. Try a shorter period.": "In diesem Zeitraum gibt es zu viele Besprechungen. Versuche einen kürzeren Zeitraum.",
-  "Improved Ask": "Verbessertes Ask",
-  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "Wir entwickeln ein besseres Ask, das mit Werkzeugaufrufen deine Besprechungen durchsucht und beim Antworten jeden Schritt zeigt, alles auf diesem Computer. Es ist noch in der Beta und bald für alle verfügbar. Schalte es ein, um es schon jetzt auszuprobieren."
+  "There are too many meetings in this period. Try a shorter period.": "In diesem Zeitraum gibt es zu viele Besprechungen. Versuche einen kürzeren Zeitraum."
 }

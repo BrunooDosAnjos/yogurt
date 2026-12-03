@@ -985,7 +985,5 @@
   "Summaries were shortened to fit.": "הסיכומים קוצרו כדי שייכנסו.",
   "There were no meetings from {from} to {to}.": "לא התקיימו פגישות מ־{from} עד {to}.",
   "These meetings do not have summaries yet.": "לפגישות האלה עדיין אין סיכומים.",
-  "There are too many meetings in this period. Try a shorter period.": "יש יותר מדי פגישות בתקופה הזו. נסו תקופה קצרה יותר.",
-  "Improved Ask": "Ask משופר",
-  "We're building a better Ask that uses tool calls to search your meetings and shows each step as it answers, all on this computer. It's still in beta and coming to everyone soon. Turn it on for early access.": "אנחנו בונים Ask טוב יותר שמשתמש בקריאות לכלים כדי לחפש בפגישות שלך ומציג כל שלב בזמן שהוא עונה, הכול במחשב הזה. הוא עדיין בגרסת בטא ובקרוב יהיה זמין לכולם. אפשר להפעיל אותו כדי לקבל גישה מוקדמת."
+  "There are too many meetings in this period. Try a shorter period.": "יש יותר מדי פגישות בתקופה הזו. נסו תקופה קצרה יותר."
 }
