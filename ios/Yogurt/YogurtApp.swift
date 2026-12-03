@@ -257,8 +257,8 @@ struct RootView: View {
     }
 }
 
-// Launch assets use P3; in-app lock surfaces retain the original sRGB purple.
-private let lockPurple = Color(.sRGB, red: 111.0 / 255, green: 0, blue: 1, opacity: 1)
+// The storyboard, opaque window backing and drip share the Record button's appearance colors.
+private let lockPurple = Color("LaunchPurple")
 
 /// The Face ID lock, above sheets. Background snapshots get a cover; temporary system alerts leave the UI alone.
 @MainActor @Observable
@@ -378,7 +378,7 @@ final class LockController: NSObject {
         if let reveal {
             revealing = true
             revealWindow?.makeKey()
-            reveal.began = .now
+            if let revealWindow { reveal.start(in: revealWindow) }
         } else {
             restoreKeyWindow()
         }
@@ -391,7 +391,7 @@ final class LockController: NSObject {
         w.windowLevel = .alert + 0.5
         let host = UIHostingController(rootView: UnlockReveal(state: state) { [weak self, weak state] in
             guard let self, self.reveal === state else { return }
-            self.finishReveal()
+            self.finishReveal(focusRecord: true)
         })
         host.view.backgroundColor = .clear
         w.backgroundColor = .clear
@@ -401,12 +401,24 @@ final class LockController: NSObject {
         w.isHidden = false
     }
 
-    private func finishReveal() {
+    private func finishReveal(focusRecord: Bool = false) {
+        let target = focusRecord && !showing ? reveal?.recordTarget : nil
+        let destination = revealWindow
+        reveal?.cancel()
         revealWindow?.isHidden = true
         revealWindow = nil
         reveal = nil
         revealing = false
         if !showing { restoreKeyWindow() }
+        if UIAccessibility.isVoiceOverRunning, let target, let destination {
+            Task { @MainActor [weak self, weak target] in
+                // Let SwiftUI unhide the real accessibility tree before moving focus.
+                await Task.yield()
+                guard let self, !self.showing, !self.revealing,
+                      let target, target.frame(in: destination) != nil else { return }
+                target.focus()
+            }
+        }
     }
 
     private func restoreKeyWindow() {
@@ -448,7 +460,6 @@ struct LaunchCover: View {
             .background { LockBackground() }
             .ignoresSafeArea()
             .accessibilityHidden(true)
-            .preferredColorScheme(.dark)
     }
 }
 
@@ -463,7 +474,7 @@ struct LockLogo: View {
 
 struct LockBackground: View {
     var body: some View {
-        Image("LaunchGradient").resizable().ignoresSafeArea()
+        lockPurple.ignoresSafeArea()
     }
 }
 
@@ -493,7 +504,6 @@ struct LockView: View {
                     }
             }
         }
-        .preferredColorScheme(.dark)
         .accessibilityAddTraits(.isModal)
     }
 
