@@ -1,5 +1,5 @@
 # A release: `sh app/scripts/release.sh 0.3.0` sets the version, tags v0.3.0 and pushes; this builds Yogurt for Mac
-# (Apple Silicon), Windows (x64, unsigned) and Linux (x86_64 AppImage) and publishes one GitHub release with all
+# (Apple Silicon), Windows (x64, signed with Azure Artifact Signing) and Linux (x86_64 AppImage) and publishes one GitHub release with all
 # three, only once every build and its checks have worked.
 # Download links point at releases/latest/download/Yogurt-mac-arm64.dmg, Yogurt-windows-x64-setup.exe and
 # Yogurt-linux-x86_64-setup.AppImage, and installed copies update themselves from the same release
