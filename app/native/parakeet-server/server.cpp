@@ -2,7 +2,7 @@
 // Yogurt uses on whisper-server (GET / answers when the model is in, POST /inference takes a 16 kHz WAV as "file").
 // Built by scripts/native.sh and scripts/whisper-build.mjs inside the pinned whisper.cpp, as examples/parakeet-server.
 //
-//   parakeet-server -m MODEL --host 127.0.0.1 --port N -t THREADS [-ng]
+//   parakeet-server -m MODEL --host 127.0.0.1 --port N -t THREADS [-ng] [--vad -vm VAD_MODEL]
 //
 // The answer is the model's tokens with their times and log-probabilities, as JSON:
 //   {"duration": seconds, "text": "...", "tokens": [{"text": "▁Hello", "start": 0.08, "end": 0.24, "logprob": -0.01}, ...]}
@@ -13,21 +13,24 @@
 #include "ggml-backend.h"
 #include "../server/httplib.h"
 #include "json.hpp"
+#include "speech.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
+#include <memory>
 #include <string>
 #include <vector>
 
 using json = nlohmann::ordered_json;
 
 int main(int argc, char ** argv) {
-    std::string model, host = "127.0.0.1";
+    std::string model, vad_model, host = "127.0.0.1";
     int port = 8080, threads = 4;
     bool gpu = true;
+    bool use_vad = false;
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         const bool more = i + 1 < argc;
@@ -36,13 +39,25 @@ int main(int argc, char ** argv) {
         else if (a == "--port" && more) port = std::atoi(argv[++i]);
         else if ((a == "-t" || a == "--threads") && more) threads = std::atoi(argv[++i]);
         else if (a == "-ng" || a == "--no-gpu") gpu = false;
-        else if (a == "-h" || a == "--help") { ggml_backend_load_all(); fprintf(stderr, "usage: %s -m MODEL [--host H] [--port N] [-t THREADS] [-ng]\n", argv[0]); return 0; }
+        else if (a == "--vad") use_vad = true;
+        else if ((a == "-vm" || a == "--vad-model") && more) vad_model = argv[++i];
+        else if (a == "-h" || a == "--help") { ggml_backend_load_all(); fprintf(stderr, "usage: %s -m MODEL [--host H] [--port N] [-t THREADS] [-ng] [--vad -vm VAD_MODEL]\n", argv[0]); return 0; }
         else { fprintf(stderr, "unknown argument: %s\n", a.c_str()); return 2; }
     }
     if (model.empty()) { fprintf(stderr, "a model is needed (-m)\n"); return 2; }
+    if (use_vad && vad_model.empty()) { fprintf(stderr, "a VAD model is needed (-vm)\n"); return 2; }
     if (threads < 1) threads = 1;
 
     ggml_backend_load_all();
+
+    std::unique_ptr<whisper_vad_context, decltype(&whisper_vad_free)> vad(nullptr, whisper_vad_free);
+    if (use_vad) {
+        auto vp = whisper_vad_default_context_params();
+        vp.n_threads = threads;
+        vp.use_gpu = false;
+        vad.reset(whisper_vad_init_from_file_with_params(vad_model.c_str(), vp));
+        if (!vad) { fprintf(stderr, "parakeet-server: could not load the VAD model\n"); return 1; }
+    }
 
     struct parakeet_context_params cp = parakeet_context_default_params();
     cp.use_gpu = gpu;
@@ -70,6 +85,15 @@ int main(int argc, char ** argv) {
         // under a tenth of a second there is nothing to read (and nothing for the mel spectrogram to work on)
         if (pcm.size() >= PARAKEET_SAMPLE_RATE / 10) {
             std::lock_guard<std::mutex> lock(busy);
+            if (vad && req.has_file("vad") && req.get_file_value("vad").content == "true") {
+                out["no_speech"] = !has_speech(vad.get(), pcm);
+                if (out["no_speech"] == true) {
+                    out["text"] = "";
+                    out["tokens"] = tokens;
+                    res.set_content(out.dump(), "application/json");
+                    return;
+                }
+            }
             struct parakeet_full_params fp = parakeet_full_default_params(PARAKEET_SAMPLING_GREEDY);
             fp.n_threads = threads;
             fp.no_context = true;

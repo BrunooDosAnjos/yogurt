@@ -25,8 +25,8 @@ export function whisperServerPath(): string {
 const VAD_MODEL = 'ggml-silero-v6.2.0.bin'
 /**
  * Silero VAD (scripts/native.sh fetches it, pinned with a sha256): whisper-server reads only the stretches with speech,
- * so a click or a notification on a quiet track is never made into words. Undefined when it is not there (a dev build
- * before native.sh ran): whisper reads everything, as before.
+ * and parakeet-server checks mic chunks for speech before decoding them. Undefined when it is not there (a dev build
+ * before native.sh ran): the speech-presence check is unavailable.
  */
 export function vadModelPath(): string | undefined {
   const candidates = [
@@ -84,7 +84,7 @@ export function killStale(pidFile: string, deps: ProcessLookup = realLookup) {
 type Opts = {
   binary: string
   model: string
-  /** parakeet: parakeet-server, which takes the model, the address and the threads, and has no VAD or beam */
+  /** parakeet: parakeet-server, which takes the model, the address, the threads and VAD, but no beam */
   engine?: 'whisper' | 'parakeet'
   /** the VAD model: whisper skips what isn't speech */
   vadModel?: string
@@ -173,7 +173,7 @@ export function createWhisperServer(o: Opts) {
     // 4 threads, never more than the computer has: with more, ggml's spinning threads made whisper 5 to 200 times slower
     const args = ['-m', o.model, '--host', '127.0.0.1', '--port', String(port), '-t', String(o.threads ?? Math.min(4, availableParallelism()))]
     if (o.engine !== 'parakeet') args.push('-bs', '5')
-    if (o.vadModel && o.engine !== 'parakeet') args.push('--vad', '-vm', o.vadModel)
+    if (o.vadModel) args.push('--vad', '-vm', o.vadModel)
     if (cpuOnly) args.push('-ng')
     // which model goes in the log too: a report of poor transcripts needs to know if a smaller model was picked (#107)
     console.info('ASR', `${name} starts with ${basename(o.model)} on ${cpuOnly ? 'the processor' : 'the graphics card if it can'}`)

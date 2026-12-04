@@ -29,7 +29,7 @@ WHISPER_COMMIT=d1be6fde11ac6e0407606b4e42fe72d34add8037
 out=resources/bin/whisper-server
 pk=resources/bin/parakeet-server
 if [ ! -f "$out" ] || [ ! -f "$pk" ] || [ "$0" -nt "$out" ] || [ native/whisper-server.patch -nt "$out" ] \
-  || [ native/parakeet-server/server.cpp -nt "$pk" ] || [ native/parakeet-server/CMakeLists.txt -nt "$pk" ]; then
+  || [ native/parakeet-server/server.cpp -nt "$pk" ] || [ native/parakeet-server/speech.h -nt "$pk" ] || [ native/parakeet-server/CMakeLists.txt -nt "$pk" ]; then
   CMAKE=/opt/homebrew/bin/cmake
   [ -x "$CMAKE" ] || CMAKE=$(command -v cmake) || { echo "cmake is needed to build whisper-server (brew install cmake)" >&2; exit 1; }
   dir=native/.whisper-build

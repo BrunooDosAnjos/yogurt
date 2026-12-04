@@ -106,7 +106,7 @@ export function garbageSignal(tokens: ParakeetToken[], seconds: number): { flagg
 }
 
 /**
- * Parakeet has no speech detector: a chime, a notification or a screenshot's shutter on the computer's audio comes out
+ * The computer's audio bypasses the mic speech check: a chime, a notification or a screenshot's shutter comes out
  * as a word ("Yeah.", "Oh"), where whisper's own detector finds no speech and writes nothing. Such a reading is unsure:
  * of seven system sounds of 0.4 to 0.6 s, six gave means of -0.55 to -1.17 (one gave nothing), while 91 of 96 one-word
  * replies in synthetic voices stayed above -0.5. So a chunk this short read this unsure is given to whisper, which keeps it only where it hears speech.

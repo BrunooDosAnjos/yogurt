@@ -11,3 +11,6 @@ target_link_libraries(${TARGET} PRIVATE common json_cpp parakeet ${CMAKE_THREAD_
 if (WIN32)
     target_link_libraries(${TARGET} PRIVATE ws2_32)
 endif()
+
+add_executable(parakeet-speech-test EXCLUDE_FROM_ALL speech-test.cpp)
+target_link_libraries(parakeet-speech-test PRIVATE common whisper ${CMAKE_THREAD_LIBS_INIT})

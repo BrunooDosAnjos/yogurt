@@ -176,7 +176,7 @@ function serverFor(model: string, pidFile: string | undefined, make?: (model: st
   void have?.srv.stop()
   // Parakeet: Metal on a Mac; on Windows and Linux always the processor, where it was timed (never Vulkan, which nobody measured)
   const srv = make ? make(model, pidFile)
-    : slot === 'parakeet' ? createWhisperServer({ binary: parakeetServerPath(), engine: 'parakeet', model, pidFile, cpuOnly: process.platform !== 'darwin' })
+    : slot === 'parakeet' ? createWhisperServer({ binary: parakeetServerPath(), engine: 'parakeet', model, pidFile, vadModel: vadModelPath(), cpuOnly: process.platform !== 'darwin' })
     : createWhisperServer({ binary: whisperServerPath(), model, pidFile, vadModel: vadModelPath(), gpuFallback: process.platform !== 'darwin' && !o.keepCpu, cpuOnly: o.cpuOnly || o.keepCpu, onGpuOff: () => gpuOffListener?.(), checkGpu: async (url) => { const clip = clipStart(); return !clip || hearsClip(url, clip) } })
   servers.set(slot, { srv, key })
   return srv

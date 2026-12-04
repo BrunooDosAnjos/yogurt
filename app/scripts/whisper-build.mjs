@@ -44,7 +44,7 @@ const run = (cmd, args, opts = {}) => {
 const git = (...args) => run('git', ['-C', dir, ...args])
 const newer = (a, b) => statSync(a).mtimeMs > statSync(b).mtimeMs
 
-if (!existsSync(out) || !existsSync(pkOut) || newer(script, out) || newer(patch, out) || newer(vadPatch, out) || newer(join(pkSrc, 'server.cpp'), pkOut) || newer(join(pkSrc, 'CMakeLists.txt'), pkOut)) {
+if (!existsSync(out) || !existsSync(pkOut) || newer(script, out) || newer(patch, out) || newer(vadPatch, out) || newer(join(pkSrc, 'server.cpp'), pkOut) || newer(join(pkSrc, 'speech.h'), pkOut) || newer(join(pkSrc, 'CMakeLists.txt'), pkOut)) {
   if (!cpuOnly && !process.env.VULKAN_SDK && win) { console.error('the Vulkan SDK is needed (set VULKAN_SDK), or pass --cpu-only'); process.exit(1) }
   if (!existsSync(join(dir, '.git'))) run('git', ['clone', '--quiet', 'https://github.com/ggml-org/whisper.cpp.git', dir])
   git('checkout', '--quiet', '--force', WHISPER_COMMIT)

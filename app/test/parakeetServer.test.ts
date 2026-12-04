@@ -36,7 +36,7 @@ describe('parakeet-server', () => {
     expect(helperFile('parakeet', 'win32')).toBe('parakeet-server.exe')
   })
   // the stand-in is a shell script, which Windows can't start
-  it.skipIf(process.platform === 'win32')('is started with the model, the address and the threads: no beam and no VAD, which it does not have; -ng keeps it on the processor', async () => {
+  it.skipIf(process.platform === 'win32')('starts with the model and VAD, without a beam; -ng keeps it on the processor', async () => {
     const f = fakeBinary()
     const s = createWhisperServer({ binary: f.bin, engine: 'parakeet', model: '/m/pk.bin', vadModel: '/vad.bin', cpuOnly: true, pidFile: join(dir(), 'parakeet-server.pid') })
     try {
@@ -45,7 +45,8 @@ describe('parakeet-server', () => {
       expect(a.slice(0, 4)).toEqual(['-m', '/m/pk.bin', '--host', '127.0.0.1'])
       expect(a).toContain('-t')
       expect(a).toContain('-ng')
-      for (const no of ['-bs', '--vad', '-vm']) expect(a).not.toContain(no)
+      expect(a).not.toContain('-bs')
+      expect(a).toEqual(expect.arrayContaining(['--vad', '-vm', '/vad.bin']))
     } finally { await s.stop() }
   })
   it('one left over from a Yogurt that was killed is cleaned up like a whisper-server; another program with that pid is left alone', () => {

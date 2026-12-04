@@ -166,9 +166,9 @@ async function post(t: Target, samples: Float32Array, fields: Record<string, str
 }
 
 /** a server's segments as lines on meeting time, less what was never said (noise tags, the prompt read back, stock lines over a faint sound) */
-function linesOf(c: Chunk, segments: Heard[], prompt: string): Line[] {
+function linesOf(c: Chunk, segments: Heard[], prompt: string, speechDetected = false): Line[] {
   // under 300 ms of clearly loud audio: a faint sound, where whisper's stock lines are made up
-  const faint = c.clearMs !== undefined && c.clearMs < MIN_CLEAR_MS
+  const faint = !speechDetected && c.clearMs !== undefined && c.clearMs < MIN_CLEAR_MS
   const lines: Line[] = []
   for (const s of wholeSegments(segments)) {
     const said = s.text.replace(/\s+/g, ' ').trim()
@@ -187,7 +187,7 @@ function linesOf(c: Chunk, segments: Heard[], prompt: string): Line[] {
   return lines
 }
 
-export type ParakeetReading = { lines: Line[]; text: string; /** it reads like a language Parakeet doesn't know (asr/parakeet.ts garbageSignal) */ flagged: boolean; meanLogprob: number | null; tokensPerSecond: number }
+export type ParakeetReading = { lines: Line[]; text: string; noSpeech: boolean; /** it reads like a language Parakeet doesn't know (asr/parakeet.ts garbageSignal) */ flagged: boolean; meanLogprob: number | null; tokensPerSecond: number }
 
 /**
  * Sends a chunk to parakeet-server and makes lines of its tokens: the same shape whisper's lines have (times on meeting
@@ -197,15 +197,20 @@ export type ParakeetReading = { lines: Line[]; text: string; /** it reads like a
 export function createParakeetReader(t: Target, o: { signal?: AbortSignal; fetchFn?: typeof fetch } = {}): (c: Chunk, opt?: { partial?: boolean }) => Promise<ParakeetReading> {
   return async (c, opt) => {
     const tokens: ParakeetToken[] = []
+    let noSpeech = true
+    let speechDetected = false
     for (const pass of parakeetPasses(c.samples)) {
-      const body = (await post(t, pass.samples, {}, { ...o, timed: !opt?.partial, name: 'parakeet-server' })) as { tokens?: ParakeetToken[] }
+      const body = (await post(t, pass.samples, { vad: String(c.track === 'me') }, { ...o, timed: !opt?.partial, name: 'parakeet-server' })) as { tokens?: ParakeetToken[]; no_speech?: boolean }
+      if (body.no_speech === true) continue
+      noSpeech = false
+      speechDetected ||= body.no_speech === false
       const at = pass.offset / 16000
       for (const k of body.tokens ?? []) tokens.push({ text: String(k.text ?? ''), start: at + Number(k.start), end: at + Number(k.end), logprob: Number(k.logprob) })
     }
-    const lines = linesOf(c, parakeetSegments(tokens), '')
+    const lines = linesOf(c, parakeetSegments(tokens), '', speechDetected)
     // tokens a second of clear speech where that is known: a chunk is cut at pauses of 1 s, so a slow talker's shorter pauses are in it
     const spoken = (c.clearMs ?? 0) >= GARBAGE_MIN_CLEAR_MS ? c.clearMs! / 1000 : c.samples.length / 16000
-    return { lines, text: joinSaid(lines.map((l) => l.text)), ...garbageSignal(tokens, spoken) }
+    return { lines, text: joinSaid(lines.map((l) => l.text)), noSpeech, ...garbageSignal(tokens, spoken) }
   }
 }
 
@@ -316,6 +321,7 @@ export function createTranscriber(o: Opts): Transcribe {
   const viaParakeet = async (c: Chunk, language: string): Promise<ParakeetReading | null | 'failed'> => {
     const p = await tryParakeet(c)
     if (p === 'failed') return p
+    if (p.noSpeech) return p
     if (!judgeable(c)) return withoutBlip(c, p, language)
     if (!p.flagged) { watch.saw(c.track, false); return p }
     console.warn(`ASR ${c.track}: Parakeet's reading looks like a language it doesn't know (mean log-probability ${p.meanLogprob === null ? 'none' : p.meanLogprob.toFixed(2)}, ${p.tokensPerSecond.toFixed(1)} tokens a second): whisper reads this chunk`)
@@ -379,6 +385,7 @@ export function createTranscriber(o: Opts): Transcribe {
         // whisper clearly heard a language Parakeet covers: Parakeet's reading of the chunk is the better one, unless
         // it looks unsure itself (the track is not locked yet, so even a short chunk's doubt counts here)
         const p = fell[c.track] ? 'failed' : await tryParakeet(c)
+        if (p !== 'failed' && p.noSpeech) return []
         if (p !== 'failed' && p.text.trim() && !p.flagged) r = { ...r, lines: p.lines, text: p.text }
       } else if (!parakeetCovers(r.language) && !isGarbled(r.text) && r.prob >= MIN_LOCK_PROB) uncovered(r.language)
       if (!parakeetCovers(r.language) && pk.lid && !isGarbled(r.text)) {
