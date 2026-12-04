@@ -15,6 +15,7 @@ import { randomUUID } from 'node:crypto'
 import { sourceOf, type TitleSource } from './titles'
 import { libraryTables } from './library/store'
 import { DEFAULT_FOLDER_APPEARANCE, isFolderIcon, isFolderColor, type FolderAppearance } from '../shared/folderAppearance'
+import { mdToDoc, type PMNode } from '../shared/markdown'
 
 type Row = Record<string, unknown>
 
@@ -113,14 +114,31 @@ export type SearchHit = { meetingId: string; snippet: string; parts: SnippetPart
 // where a matched word starts and ends in a snippet: characters no note or transcript contains
 const OPEN = '\u0002', CLOSE = '\u0003'
 
-/** Note Markdown as plain words: no heading or list marks, bold, links or <mine> tags */
+const nodeText = (node: PMNode): string => node.text ?? (node.content ?? []).map(nodeText).join('')
+const entities = new Map([['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"], ['nbsp', '\u00a0']])
+/** Decode after Markdown so escaped markup stays literal; FTS can mark a word inside an entity. */
+function decodeEntities(text: string): string {
+  return text.replace(/&([#\w\x02\x03]+);/g, (entity, marked: string) => {
+    const name = marked.replace(/[\x02\x03]/g, '')
+    const point = /^#x[\da-f]+$/i.test(name) ? parseInt(name.slice(2), 16) : /^#\d+$/.test(name) ? Number(name.slice(1)) : undefined
+    const decoded = entities.get(name)
+      ?? (point === undefined ? undefined : point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : '\uFFFD')
+    if (decoded === undefined) return entity
+    const visible = decoded.replace(/[\x02\x03]/g, '')
+    return marked.includes(OPEN) ? OPEN + visible + CLOSE : visible
+  })
+}
+/** Use the editor's Markdown parser, then discard formatting and link destinations. */
 function plainLine(line: string): string {
-  return line.replace(/<\/?mine>/g, '').replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|__/g, '').replace(/\\([\\*_[\]<#\-+.)])/g, '$1')
+  const body = line.replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/^\[[ xX]\]\s+/, '')
+  return decodeEntities(nodeText(mdToDoc(body, { inlineCode: true })))
 }
 const HEADING_LINE = /^\s*#{1,6}\s+/
 /** a heading ends with a dot between it and what follows, so "Budget" and "The Q3 budget…" don't run together */
-const plain = (md: string) => md.split('\n').map((l) => plainLine(l) + (HEADING_LINE.test(l) && plainLine(l).trim() ? ' ·' : '')).join(' ').replace(/\s+/g, ' ').replace(/\s*·\s*$/, '').trim()
+const plain = (md: string) => md.split('\n').map(l => {
+  const text = plainLine(l)
+  return text + (HEADING_LINE.test(l) && text.trim() ? ' ·' : '')
+}).join(' ').replace(/\s+/g, ' ').replace(/\s*·\s*$/, '').trim()
 
 /** the first lines of the notes, headings left out (they say little on their own) */
 function previewOf(enhanced: string | null, mine: string): string {
@@ -133,7 +151,11 @@ function previewOf(enhanced: string | null, mine: string): string {
 /** an FTS snippet with OPEN/CLOSE marks → pieces of plain text */
 function partsOf(snippet: string): SnippetPart[] {
   const parts: SnippetPart[] = []
-  plain(snippet).split(OPEN).forEach((chunk, i) => {
+  const text = plain(snippet), words = [...text.matchAll(/\S+/g)]
+  const first = Math.max(0, words.findIndex(w => w[0].includes(OPEN)) - 6), last = Math.min(words.length, first + 24)
+  // Crop after cleaning: a raw FTS snippet can cut off the start of bold text or a link.
+  const excerpt = (first ? '…' : '') + text.slice(words[first]?.index ?? 0, last < words.length ? words[last].index : text.length).trimEnd() + (last < words.length ? '…' : '')
+  excerpt.split(OPEN).forEach((chunk, i) => {
     const [a, b] = i === 0 ? ['', chunk] : chunk.split(CLOSE).length > 1 ? [chunk.split(CLOSE)[0], chunk.split(CLOSE).slice(1).join('')] : [chunk, '']
     if (a) parts.push({ text: a, hit: true })
     if (b) parts.push({ text: b, hit: false })
@@ -743,27 +765,28 @@ export class Store {
       return people.every(p => attendees.includes(searchPersonKey(p)))
     })
     const tokens = (text: string) => text.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-    const phrase = words.join(' ')
-    const hasPhrase = (text: string) => words.length > 1 && ` ${tokens(text).join(' ')} `.includes(` ${phrase} `)
     const matchScore = (text: string, word: string, prefix: boolean, fuzzy: boolean, score: number) => {
       const have = tokens(text)
       if (have.some(w => CJK.test(word) ? w.includes(word) : w === word || (prefix && w.startsWith(word)))) return score
       return fuzzy && have.some(w => oneEdit(word, w)) ? score - 1 : 0
     }
     const found = new Map(scopedRows.map(r => {
-      const title = String(r.title), attendees = (JSON.parse(String(r.attendees)) as Person[]).map(p => p.name).join(' '), folders = String(r.folders ?? '')
+      const title = String(r.title), attendees = (JSON.parse(String(r.attendees)) as Person[]).map(p => `${p.name} ${p.email ?? ''}`).join(' '), folders = String(r.folders ?? '')
       const fields = [[title, 40, true], [attendees, 30, true], [folders, 30, false]] as const
       const scores = words.map((w, i) => Math.max(0, ...fields.map(([text, score, fuzzy]) => matchScore(text, w, i === words.length - 1, fuzzy, score))))
-      return [String(r.id), { scores, bonus: fields.some(([text]) => hasPhrase(text)) ? 5 : 0, parts: [] as SnippetPart[], snippetScore: 0 }]
+      const matchesAll = (text: string) => words.length > 0 && words.every((w, i) => matchScore(text, w, i === words.length - 1, false, 1) > 0)
+      const tier = matchesAll(title) ? 0 : matchesAll(attendees) ? 1 : 2
+      return [String(r.id), { scores, tier, parts: [] as SnippetPart[], snippetScore: 0 }]
     }))
     words.forEach((word, i) => {
       const fts = `"${word}"${i === words.length - 1 ? '*' : ''}`
       // Use the existing text indexes per word, then intersect at meeting level rather than within one field or line.
       const hits = this.db.prepare(`SELECT meeting_id, snippet, score, MIN(rank) FROM (
-        SELECT n.meeting_id, snippet(notes_fts, -1, '${OPEN}', '${CLOSE}', '…', 24) AS snippet, 20 AS score, notes_fts.rank AS rank
+        SELECT n.meeting_id, CASE WHEN instr(highlight(notes_fts, 0, '${OPEN}', '${CLOSE}'), '${OPEN}') > 0
+          THEN highlight(notes_fts, 0, '${OPEN}', '${CLOSE}') ELSE highlight(notes_fts, 1, '${OPEN}', '${CLOSE}') END AS snippet, 20 AS score, notes_fts.rank AS rank
           FROM notes_fts JOIN notes n ON n.id = notes_fts.rowid WHERE notes_fts MATCH ?${inScope('n.meeting_id')}
         UNION ALL
-        SELECT s.meeting_id, snippet(segments_fts, 0, '${OPEN}', '${CLOSE}', '…', 24), 10, segments_fts.rank
+        SELECT s.meeting_id, highlight(segments_fts, 0, '${OPEN}', '${CLOSE}'), 10, segments_fts.rank
           FROM segments_fts JOIN segments s ON s.id = segments_fts.rowid WHERE segments_fts MATCH ? AND s.hidden = 0${inScope('s.meeting_id')}
       ) GROUP BY meeting_id, score`).all(fts, ...args, fts, ...args) as Row[]
       const add = (id: string, parts: SnippetPart[], score: number) => {
@@ -782,20 +805,12 @@ export class Store {
         for (const r of this.db.prepare(`SELECT meeting_id, text FROM segments WHERE hidden = 0 AND ${where('text')}${inScope('meeting_id')}`).all(...pairs, ...args) as Row[]) add(String(r.meeting_id), around(String(r.text), pairs), 10)
       }
     })
-    if (words.length > 1) {
-      const exact = `"${phrase}"`
-      const phrases = this.db.prepare(`
-        SELECT n.meeting_id FROM notes_fts JOIN notes n ON n.id = notes_fts.rowid WHERE notes_fts MATCH ?${inScope('n.meeting_id')}
-        UNION
-        SELECT s.meeting_id FROM segments_fts JOIN segments s ON s.id = segments_fts.rowid WHERE segments_fts MATCH ? AND s.hidden = 0${inScope('s.meeting_id')}
-      `).all(exact, ...args, exact, ...args) as Row[]
-      for (const r of phrases) { const hit = found.get(String(r.meeting_id)); if (hit) hit.bonus = 5 }
-    }
     return scopedRows.map(r => {
       const hit = found.get(String(r.id))!
-      return { ...hitOf(String(r.id), hit.parts), score: hit.scores.reduce((a, b) => a + b, 0) + hit.bonus,
+      return { ...hitOf(String(r.id), hit.parts), tier: hit.tier,
         matches: hit.scores.every(s => s > 0), confident: hit.scores.every(s => s >= 29) }
-    }).filter(h => h.matches).sort((a, b) => b.score - a.score).slice(0, limit)
+    // Stable sorting preserves the query's newest-first order (then id) within each tier.
+    }).filter(h => h.matches).sort((a, b) => a.tier - b.tier).slice(0, limit)
       .map(({ meetingId, snippet, parts, confident }) => ({ meetingId, snippet, parts, confident }))
   }
 
