@@ -957,5 +957,6 @@
   "What you dictate shows up here, so you can copy it again.": "Những gì bạn đọc sẽ hiện ở đây để bạn có thể sao chép lại.",
   "Saved to Recent dictations.": "Đã lưu vào mục Đọc chính tả gần đây.",
   "Allow pasting": "Cho phép dán",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS cần quyền Trợ năng để Yogurt có thể nhấn ⌘V tại nơi bạn đang nhập. Bạn cũng có thể sao chép văn bản từ mục Đọc chính tả gần đây."
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS cần quyền Trợ năng để Yogurt có thể nhấn ⌘V tại nơi bạn đang nhập. Bạn cũng có thể sao chép văn bản từ mục Đọc chính tả gần đây.",
+  "Try it in any text field.": "Hãy thử trong một ô văn bản bất kỳ."
 }

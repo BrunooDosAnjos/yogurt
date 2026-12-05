@@ -19,10 +19,10 @@ test('dictation is off until turned on, keeps the shortcut picked, and lists wha
     await openFromCorner(page, 'settings-open', 'dictation')
     const toggle = page.getByTestId('dictation-toggle')
     await expect(toggle).toHaveAttribute('aria-checked', 'false')
-    await expect(page.getByTestId('dictation-shortcut')).toHaveCount(0)
+    const mac = process.platform === 'darwin'
+    await expect(page.getByTestId('dictation-shortcut')).toHaveText(mac ? '⌘⇧ Space' : 'Ctrl+Shift+Space')
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'true')
-    const mac = process.platform === 'darwin'
     await expect(page.getByTestId('dictation-shortcut')).toHaveText(mac ? '⌘⇧ Space' : 'Ctrl+Shift+Space')
 
     // a new shortcut: the next keys pressed
@@ -45,6 +45,6 @@ test('dictation is off until turned on, keeps the shortcut picked, and lists wha
 
     // off: the shortcut is let go and the section folds back
     await toggle.click()
-    await expect(page.getByTestId('dictation-shortcut')).toHaveCount(0)
+    await expect(page.getByTestId('dictation-shortcut')).toHaveText(mac ? '⌘⌥K' : 'Ctrl+Alt+K')
   } finally { await app.close() }
 })

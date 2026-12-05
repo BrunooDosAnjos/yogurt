@@ -1014,5 +1014,6 @@
   "What you dictate shows up here, so you can copy it again.": "Was du diktierst, erscheint hier, damit du es noch mal kopieren kannst.",
   "Saved to Recent dictations.": "Unter „Letzte Diktate“ gespeichert.",
   "Allow pasting": "Einfügen erlauben",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Damit Yogurt dort, wo du schreibst, ⌘V drücken kann, benötigt es unter macOS Zugriff auf die Bedienungshilfen. Du kannst deinen Text auch aus „Letzte Diktate“ kopieren."
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Damit Yogurt dort, wo du schreibst, ⌘V drücken kann, benötigt es unter macOS Zugriff auf die Bedienungshilfen. Du kannst deinen Text auch aus „Letzte Diktate“ kopieren.",
+  "Try it in any text field.": "Probiere es in einem beliebigen Textfeld aus."
 }

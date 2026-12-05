@@ -990,5 +990,6 @@
   "What you dictate shows up here, so you can copy it again.": "আপনি যা বলে লেখান তা এখানে দেখা যায়, যাতে আবার কপি করতে পারেন।",
   "Saved to Recent dictations.": "সাম্প্রতিক ডিকটেশনে সংরক্ষিত হয়েছে।",
   "Allow pasting": "পেস্ট করার অনুমতি দিন",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "আপনি যেখানে টাইপ করছেন সেখানে Yogurt-কে ⌘V চাপতে দিতে macOS-এর অ্যাক্সেসিবিলিটি অনুমতি প্রয়োজন। সাম্প্রতিক ডিকটেশন থেকেও আপনার কথাগুলো কপি করতে পারেন।"
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "আপনি যেখানে টাইপ করছেন সেখানে Yogurt-কে ⌘V চাপতে দিতে macOS-এর অ্যাক্সেসিবিলিটি অনুমতি প্রয়োজন। সাম্প্রতিক ডিকটেশন থেকেও আপনার কথাগুলো কপি করতে পারেন।",
+  "Try it in any text field.": "যেকোনো টেক্সট ফিল্ডে চেষ্টা করে দেখুন।"
 }

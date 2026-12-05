@@ -1035,5 +1035,6 @@
   "What you dictate shows up here, so you can copy it again.": "Quello che detti appare qui, così puoi copiarlo di nuovo.",
   "Saved to Recent dictations.": "Salvato in Dettature recenti.",
   "Allow pasting": "Consenti di incollare",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS richiede il permesso di Accessibilità per consentire a Yogurt di premere ⌘V nel punto in cui stai scrivendo. Puoi anche copiare il testo da Dettature recenti."
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS richiede il permesso di Accessibilità per consentire a Yogurt di premere ⌘V nel punto in cui stai scrivendo. Puoi anche copiare il testo da Dettature recenti.",
+  "Try it in any text field.": "Provalo in qualsiasi campo di testo."
 }

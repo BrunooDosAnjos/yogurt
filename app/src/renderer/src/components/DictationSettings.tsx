@@ -60,22 +60,22 @@ export function DictationSettings() {
           <p className="settings-description">{t('Hold your shortcut and talk, or tap it to start and again to stop. Yogurt types what you said where you were typing. Your voice never leaves this computer.')}</p>
         </div>
         <SettingsToggle data-testid="dictation-toggle" role="switch" aria-checked={s.on} aria-label={t('Dictate in any app')} className="settings-toggle"
-          onClick={() => { void window.yogurt.dictation.set({ on: !s.on }).then(setS) }}>
+          onClick={() => window.yogurt.dictation.set({ on: !s.on }).then(setS)}>
           <span className="settings-toggle-knob" />
         </SettingsToggle>
       </div>
-      {s.on && <div className="settings-row">
+      <div className="settings-row">
         <div className="settings-row-copy">
           <p className="settings-label">{t('Shortcut')}</p>
           <p className="settings-description" data-testid="dictation-shortcut-hint">
-            {recording ? t('Press the keys you want to use.') : s.taken ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')}
+            {recording ? t('Press the keys you want to use.') : s.taken ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')} {!recording && !s.taken && t('Try it in any text field.')}
           </p>
         </div>
         <button data-testid="dictation-shortcut" className="dictation-shortcut" data-recording={recording} data-taken={s.taken && !recording} onClick={() => setRecording((r) => !r)}
           aria-label={recording ? t('Press the keys you want to use.') : t('Change shortcut {keys}', { keys })}>
           {recording ? t('Recording…') : <kbd dir="ltr">{keys}</kbd>}
         </button>
-      </div>}
+      </div>
       {s.on && !s.canPaste && (s.pasteDeferred
         ? <div className="settings-row"><button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(true).then(setS) }}>{t('Allow pasting')}</button></div>
         : <div className="settings-row dictation-permission" role="group" aria-labelledby="dictation-permission-title" aria-describedby="dictation-permission-why" data-testid="dictation-paste-permission">
