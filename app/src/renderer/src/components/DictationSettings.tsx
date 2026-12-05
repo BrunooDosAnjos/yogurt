@@ -99,21 +99,21 @@ export function DictationSettings() {
         <h2 className="settings-section-heading">{t('Recent dictations')}</h2>
         {items.length > 0 && <button className="ghost-btn dictation-clear" data-testid="dictation-clear" onClick={() => { void window.yogurt.dictation.clear().then(setItems) }}>{t('Clear all')}</button>}
       </div>
-      <div className="settings-group" data-testid="dictation-history">
+      <ul className="dictation-history" data-testid="dictation-history">
         {items.length === 0
-          ? <div className="settings-row"><p className="settings-description">{t('What you dictate shows up here, so you can copy it again.')}</p></div>
-          : items.slice(0, 100).map((d) => <div className="settings-row dictation-item" key={d.id} data-testid="dictation-item">
+          ? <li className="settings-description">{t('What you dictate shows up here, so you can copy it again.')}</li>
+          : items.slice(0, 100).map((d) => <li className="dictation-item" key={d.id} data-testid="dictation-item">
             <div className="settings-row-copy">
               <p className="dictation-text">{d.text}</p>
-              <p className="settings-description">{when(d.at)}</p>
+              <time className="dictation-time" dateTime={new Date(d.at).toISOString()}>{when(d.at)}</time>
               {copyError === d.id && <p role="alert" className="settings-description">{t('Couldn’t copy. Try again.')}</p>}
             </div>
             <div className="dictation-actions">
               <button className="ghost-btn" aria-label={t('Copy')} title={t('Copy')} onClick={() => copy(d)}>{copied === d.id ? <Check size={14} /> : <Copy size={14} />}</button>
               <button className="ghost-btn" aria-label={t('Delete')} title={t('Delete')} onClick={() => { void window.yogurt.dictation.remove(d.id).then(setItems) }}><Trash2 size={14} /></button>
             </div>
-          </div>)}
-      </div>
+          </li>)}
+      </ul>
     </>}
   </>
 }
