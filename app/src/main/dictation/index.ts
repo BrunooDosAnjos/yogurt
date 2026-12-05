@@ -51,16 +51,17 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
   const send = (channel: string, v?: unknown) => { if (win && !win.isDestroyed()) win.webContents.send(channel, v) }
 
   /** the clipboard holds the words for a moment, paste is pressed in the app in front, then the person's clipboard comes back */
-  const type = async (text: string) => {
+  const type = async (text: string, signal: AbortSignal) => {
     // everything on the clipboard now (text, rich text, an image), to put back afterwards
     // (read as plain data: this Electron won't write back the items read() returns)
     const saved = await clipboard.read().then((items) => Promise.all(items.map(async (item) =>
       Object.fromEntries(await Promise.all(item.types.map(async (type) => [type, await item.getType(type)] as const)))))).catch(() => [])
+    if (signal.aborted) return 'failed' as const
     await clipboard.writeText(text)
-    const r = await pressPaste()
+    const r = await pressPaste(process.platform, signal)
     console.info('DICTATION', `paste: ${r}`)
     // not pasted: the words stay on the clipboard so the person can paste them
-    if (r === 'pasted') setTimeout(() => {
+    if (r === 'pasted' || signal.aborted) setTimeout(() => {
       void clipboard.readText().then(async (now) => { if (now === text) await (saved.length ? clipboard.write(saved.map((data) => new ClipboardItem(data))) : clipboard.clear()) })
         .catch((e) => console.warn('dictation: putting the clipboard back failed', e))
     }, RESTORE_AFTER_MS)
@@ -112,10 +113,9 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
     if (c.on && !registered) {
       const keys = heldKeys(c.shortcut, process.platform === 'darwin')
       const pressed = () => {
-        const started = !session.active()
-        session.press()
+        const signal = session.press()
         // held, it's push to talk: letting go finishes; a tap leaves it listening for the next press
-        if (started && session.active()) void untilReleased(keys).then(() => session.release())
+        if (signal) void untilReleased(keys, signal).then(() => { if (!signal.aborted) session.release() })
       }
       try { taken = !globalShortcut.register(c.shortcut, pressed) } catch { taken = true }
       if (!taken) registered = c.shortcut
@@ -123,7 +123,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
       // the pill loads ahead, so the first dictation starts listening at once
       pill()
     }
-    if (!c.on && win && !win.isDestroyed() && !session.active()) { win.destroy(); win = undefined }
+    if (!c.on && win && !win.isDestroyed()) { session.cancel(); win.destroy(); win = undefined }
   }
 
   ipcMain.handle('dictation:settings', () => settings())
@@ -174,5 +174,5 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
   })
 
   apply()
-  return { apply, stop() { globalShortcut.unregisterAll(); win?.destroy() } }
+  return { apply, stop() { session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
 }

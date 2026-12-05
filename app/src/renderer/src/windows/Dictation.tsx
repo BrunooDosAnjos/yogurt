@@ -10,9 +10,13 @@ const BARS = 5
  * The microphone, at 16 kHz mono (Chromium resamples), sent to the main process in small pieces; level() gets how loud
  * each piece was, for the bars. Echo cancellation off: nothing is playing back, and it dulls a voice close to the mic.
  */
-async function openMic(level: (v: number) => void): Promise<() => void> {
+async function openMic(signal: AbortSignal, level: (v: number) => void): Promise<void> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } })
+  const stopTracks = () => { for (const track of stream.getTracks()) track.stop() }
+  if (signal.aborted) { stopTracks(); return }
+  signal.addEventListener('abort', stopTracks, { once: true })
   const ctx = new AudioContext({ sampleRate: RATE })
+  signal.addEventListener('abort', () => { void ctx.close() }, { once: true })
   const source = ctx.createMediaStreamSource(stream)
   // 1024 samples: 64 ms a piece, so the words keep up and the bars move smoothly
   const node = ctx.createScriptProcessor(1024, 1, 1)
@@ -24,7 +28,7 @@ async function openMic(level: (v: number) => void): Promise<() => void> {
     level(Math.min(1, Math.sqrt(sum / samples.length) * 9))
   }
   source.connect(node); node.connect(ctx.destination)
-  return () => { node.disconnect(); source.disconnect(); for (const track of stream.getTracks()) track.stop(); void ctx.close() }
+  signal.addEventListener('abort', () => { node.disconnect(); source.disconnect() }, { once: true })
 }
 
 /** The dictation pill: Yogurt's mark, the voice's level, and the words as they come (main/dictation) */
@@ -35,21 +39,24 @@ export function Dictation() {
   useEffect(() => { document.documentElement.classList.add('dictation') }, [])
   useEffect(() => window.yogurt.dictation.onView(setView), [])
   useEffect(() => {
-    let close: (() => void) | undefined
-    let wanted = false
+    let mic: AbortController | undefined
     const off = window.yogurt.dictation.onListen((on) => {
-      wanted = on
-      if (!on) { close?.(); close = undefined; levels.current = Array(BARS).fill(0); setBars(levels.current); return }
-      if (close) return
-      openMic((v) => {
+      if (!on) { mic?.abort(); mic = undefined; levels.current = Array(BARS).fill(0); setBars(levels.current); return }
+      if (mic) return
+      const current = mic = new AbortController()
+      void openMic(current.signal, (v) => {
         // the newest level enters in the middle and spreads outwards, like a voice
         const l = levels.current
         levels.current = [l[1], l[2] * 0.6 + v * 0.4, v, l[2] * 0.6 + v * 0.4, l[3]].map((x) => x * 0.92)
         levels.current[2] = v
         setBars(levels.current)
-      }).then((c) => { if (wanted) close = c; else c() }, (e: Error) => window.yogurt.dictation.micError(e.message))
+      }).catch((e: Error) => {
+        if (current.signal.aborted) return
+        current.abort(); mic = undefined
+        window.yogurt.dictation.micError(e.message)
+      })
     })
-    return () => { off(); close?.() }
+    return () => { off(); mic?.abort() }
   }, [])
 
   const mac = window.yogurt.platform === 'darwin'

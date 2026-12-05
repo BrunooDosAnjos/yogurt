@@ -26,7 +26,7 @@ export function createDictation(d: {
   /** the person's own words, spelled as typed (Settings → Language) */
   words(): string[]
   /** puts the text into the app in front */
-  type(text: string): Promise<'pasted' | 'no-permission' | 'failed'>
+  type(text: string, signal: AbortSignal): Promise<'pasted' | 'no-permission' | 'failed'>
   show(): void; hide(): void
   /** the pill's microphone */
   listen(): void; stopListening(): void
@@ -70,27 +70,36 @@ export function createDictation(d: {
   }
 
   const finish = async (r: Run) => {
+    d.stopListening()
     r.finishing = true
     clearInterval(r.timer)
     const ms = Math.round(r.length / 16)
     if (r.length < TOO_SHORT) { end(r); d.hide(); return }
-    // the microphone stops now; the reading below can take a moment
-    d.stopListening()
     d.send({ state: 'finishing', text: r.text })
     let text: string
-    try { text = spellWords((await d.read(join(r), false, new AbortController().signal)).trim(), d.words()) } catch (e) {
+    try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch (e) {
+      if (run !== r) return
       console.error('dictation: reading failed', e)
       end(r); note({ state: 'error', text: '' }); return
     }
-    end(r)
-    if (!text) { d.hide(); return }
+    if (run !== r) return
+    if (!text) { end(r); d.hide(); return }
     d.save(text, ms)
-    const typed = await d.type(text)
+    const typed = await d.type(text, r.abort.signal)
+    if (run !== r) return
+    end(r)
     if (typed === 'pasted') d.hide()
     else note({ state: 'copied', text, reason: typed })
   }
 
+  const cancel = () => {
+    if (run) end(run)
+    holding = false
+    clearTimeout(noteTimer)
+    d.hide()
+  }
   return {
+    cancel,
     /** the shortcut went down: start, or finish the one going (the keys repeat while held: those presses don't count) */
     press() {
       if (holding) return
@@ -105,6 +114,7 @@ export function createDictation(d: {
       d.listen()
       let busy = false
       r.timer = setInterval(() => { if (busy) return; busy = true; void preview(r).finally(() => { busy = false }) }, PARTIAL_EVERY_MS)
+      return r.abort.signal
     },
     /** the shortcut's keys came up: after a hold, that's the end of the dictation */
     release() {
@@ -121,7 +131,7 @@ export function createDictation(d: {
       const r = run
       if (!r || r.finishing) return
       const now = Date.now()
-      if (now - r.escapeAt < ESCAPE_TWICE_MS) { end(r); d.hide(); return }
+      if (now - r.escapeAt < ESCAPE_TWICE_MS) { cancel(); return }
       r.escapeAt = now
     },
     /** the microphone couldn't be opened: this dictation ends and the pill says so */

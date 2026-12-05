@@ -83,7 +83,7 @@ describe('a dictation', () => {
     s.press()
     await vi.runAllTimersAsync()
     expect(d.stopListening).toHaveBeenCalled()
-    expect(d.type).toHaveBeenCalledWith('heard 3 s of Frigade')
+    expect(d.type).toHaveBeenCalledWith('heard 3 s of Frigade', expect.any(AbortSignal))
     expect(d.save).toHaveBeenCalledWith('heard 3 s of Frigade', 3000)
     expect(d.hide).toHaveBeenCalled()
   })
@@ -94,7 +94,7 @@ describe('a dictation', () => {
     await vi.advanceTimersByTimeAsync(HOLD_MS + 100)
     s.release()
     await vi.runAllTimersAsync()
-    expect(d.type).toHaveBeenCalledWith('heard 2 s of Frigade')
+    expect(d.type).toHaveBeenCalledWith('heard 2 s of Frigade', expect.any(AbortSignal))
   })
 
   it('a quick tap keeps listening until the next press; presses while the keys are still down count once', async () => {
@@ -118,6 +118,39 @@ describe('a dictation', () => {
     expect(d.type).not.toHaveBeenCalled(); expect(d.save).not.toHaveBeenCalled()
     expect(d.hide).toHaveBeenCalled()
     expect(s.active()).toBe(false)
+  })
+
+  it('closes the microphone after a 100 ms capture', () => {
+    const { d, s } = make()
+    s.press(); s.release(); s.audio(second(0.1)); s.press()
+    expect(d.stopListening).toHaveBeenCalledOnce()
+    expect(s.active()).toBe(false)
+    expect(d.save).not.toHaveBeenCalled()
+  })
+
+  it('switching off in tap mode stops capture and releases the shortcut', () => {
+    const { d, s } = make()
+    const signal = s.press()!
+    s.release(); s.audio(second()); s.cancel()
+    expect(signal.aborted).toBe(true)
+    expect(d.stopListening).toHaveBeenCalledOnce()
+    s.release()
+    expect(d.type).not.toHaveBeenCalled()
+    expect(s.active()).toBe(false)
+  })
+
+  it('switching off during the final read discards its late result', async () => {
+    let finish!: (text: string) => void
+    const result = new Promise<string>(resolve => { finish = resolve })
+    const { d, s } = make({ read: () => result })
+    const signal = s.press()!
+    s.release(); s.audio(second()); s.press(); s.cancel()
+    finish('late words')
+    await vi.runAllTimersAsync()
+    expect(signal.aborted).toBe(true)
+    expect(d.stopListening).toHaveBeenCalledOnce()
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.type).not.toHaveBeenCalled()
   })
 
   it('one escape alone does nothing', async () => {

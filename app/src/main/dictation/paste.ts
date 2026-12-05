@@ -9,11 +9,12 @@ export type PasteResult = 'pasted' | 'no-permission' | 'failed'
  * The text is already on the clipboard. Exit 2 is the Mac helper saying Accessibility is off, so nothing was pressed.
  * Linux has no way in yet, so it is failed without running anything.
  */
-export function pressPaste(platform: string = process.platform): Promise<PasteResult> {
+export function pressPaste(platform: string = process.platform, signal?: AbortSignal): Promise<PasteResult> {
+  if (signal?.aborted) return Promise.resolve('failed')
   if (isFake()) return Promise.resolve('pasted')
   if (platform !== 'darwin' && platform !== 'win32') return Promise.resolve('failed')
   return new Promise((resolve) => {
-    execFile(helperPath(), ['paste'], { timeout: 2000, windowsHide: true }, (err) => {
+    execFile(helperPath(), ['paste'], { timeout: 2000, windowsHide: true, ...(signal && { signal }) }, (err) => {
       if (!err) return resolve('pasted')
       resolve((err as { code?: unknown }).code === 2 ? 'no-permission' : 'failed')
     })
@@ -21,7 +22,7 @@ export function pressPaste(platform: string = process.platform): Promise<PasteRe
 }
 
 /** Push to talk: resolves once one of the shortcut's modifier keys is let go (yogurt-mac / yogurt-system held); at once without any */
-export function untilReleased(keys: string, platform: string = process.platform): Promise<void> {
+export function untilReleased(keys: string, signal: AbortSignal, platform: string = process.platform): Promise<void> {
   if (isFake() || !keys || (platform !== 'darwin' && platform !== 'win32')) return Promise.resolve()
-  return new Promise((resolve) => { execFile(helperPath(), ['held', keys], { timeout: 610_000, windowsHide: true }, () => resolve()) })
+  return new Promise((resolve) => { execFile(helperPath(), ['held', keys], { timeout: 610_000, windowsHide: true, signal }, () => resolve()) })
 }
