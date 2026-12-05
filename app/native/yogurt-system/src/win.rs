@@ -191,3 +191,19 @@ pub fn out_of_sight(hwnd: u64) -> bool {
         IsIconic(h).as_bool() || (got.is_ok() && cloaked != 0)
     }
 }
+
+/// Ctrl+V in the app in front, as one SendInput call so no real key press lands between them. The text is already on
+/// the clipboard. False when Windows took fewer than all four (another program blocks input, or a higher-integrity
+/// window is in front).
+pub fn paste() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_CONTROL, VK_V,
+    };
+    let key = |vk: VIRTUAL_KEY, flags: KEYBD_EVENT_FLAGS| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, dwFlags: flags, ..Default::default() } },
+    };
+    let none = KEYBD_EVENT_FLAGS(0);
+    let inputs = [key(VK_CONTROL, none), key(VK_V, none), key(VK_V, KEYEVENTF_KEYUP), key(VK_CONTROL, KEYEVENTF_KEYUP)];
+    unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) as usize == inputs.len() }
+}
