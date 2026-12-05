@@ -61,7 +61,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     read: (samples, partial, signal) => d.read(samples, partial, signal, d.words()),
     words: d.words,
     level: packet => send('dictation:level', packet),
-    type: (text, signal) => isFake() ? Promise.resolve('pasted') : transfer.paste(text, signal),
+    type: (text, signal, beforePaste) => isFake() ? Promise.resolve('pasted') : transfer.paste(text, signal, beforePaste),
     show() {
       const w = pill()
       // the screen the person is working on (the mouse is there), a little above the bottom

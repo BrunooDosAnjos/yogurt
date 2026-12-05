@@ -11,7 +11,7 @@ export type DictationProblem = 'microphone-blocked' | 'microphone-device' | 'mod
 
 export type DictationView =
   | { state: 'listening'; text: string }
-  | { state: 'finishing'; text: string }
+  | { state: 'finishing' | 'pasting'; text: string }
   | { state: 'saved'; text: string; reason: 'no-permission' | 'failed'; retained: boolean; copyFailed?: boolean; offerPaste?: boolean }
   | { state: 'copied'; text: string; offerPaste?: boolean }
   | { state: 'error'; text: string; problem: DictationProblem }

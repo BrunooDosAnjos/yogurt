@@ -27,7 +27,7 @@ export function createDictation(d: {
   /** the person's own words, spelled as typed (Settings → Language) */
   words(): string[]
   /** puts the text into the app in front */
-  type(text: string, signal: AbortSignal): Promise<'pasted' | 'no-permission' | 'failed'>
+  type(text: string, signal: AbortSignal, beforePaste: () => void): Promise<'pasted' | 'no-permission' | 'failed'>
   show(): void; hide(): void
   /** the pill's microphone */
   listen(signal: AbortSignal): void; stopListening(): void
@@ -35,7 +35,7 @@ export function createDictation(d: {
   send(view: DictationView): void
   save(text: string, ms: number): void
 }) {
-  type Run = { chunks: Float32Array[]; length: number; read: number; voiced: number; floor: number[]; speech: SpeechAnchor; text: string; abort: AbortController; timer?: ReturnType<typeof setInterval>; escapeAt: number; finishing: boolean }
+  type Run = { chunks: Float32Array[]; length: number; read: number; voiced: number; floor: number[]; speech: SpeechAnchor; text: string; abort: AbortController; timer?: ReturnType<typeof setInterval>; finishingTimer?: ReturnType<typeof setTimeout>; escapeAt: number; finishing: boolean }
   let run: Run | undefined
   let noteTimer: ReturnType<typeof setTimeout> | undefined
   let holding = false, pressedAt = 0
@@ -53,6 +53,7 @@ export function createDictation(d: {
   }
   const end = (r: Run) => {
     clearInterval(r.timer)
+    clearTimeout(r.finishingTimer)
     r.abort.abort()
     // a finishing one stopped the microphone already
     if (!r.finishing) d.stopListening()
@@ -85,7 +86,7 @@ export function createDictation(d: {
     clearInterval(r.timer)
     const ms = Math.round(r.length / 16)
     if (r.length < TOO_SHORT) { end(r); d.hide(); return }
-    d.send({ state: 'finishing', text: r.text })
+    r.finishingTimer = setTimeout(() => d.send({ state: 'finishing', text: r.text }), 150)
     let text: string
     try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch (error) {
       if (run !== r) return
@@ -97,7 +98,12 @@ export function createDictation(d: {
     if (!text) { end(r); d.hide(); return }
     let retained = true
     try { d.save(text, ms) } catch { retained = false; console.warn('DICTATION history-write-failed') }
-    const typed = await d.type(text, r.abort.signal).catch(() => 'failed' as const)
+    const typed = await d.type(text, r.abort.signal, () => {
+      if (run !== r) return
+      clearTimeout(r.finishingTimer)
+      // The target can paint the words before the native paste helper returns.
+      d.send({ state: 'pasting', text: r.text || text })
+    }).catch(() => 'failed' as const)
     if (run !== r) return
     end(r)
     if (typed !== 'pasted') note({ state: 'saved', text, reason: typed, retained })

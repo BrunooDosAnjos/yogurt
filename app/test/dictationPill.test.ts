@@ -14,6 +14,9 @@ it('shows microphone levels only while listening and keeps the final preview dur
     expect(finishing).not.toContain('dictation-wave')
     if (text) expect(finishing).toContain(text)
   }
+  const pasting = pill({ state: 'pasting', text: 'A sample phrase' })
+  expect(pasting).toContain('A sample phrase')
+  expect(pasting).not.toContain('Finishing…')
   for (const view of [
     { state: 'saved', text: 'Sample', reason: 'failed', retained: true },
     { state: 'copied', text: '', offerPaste: true },

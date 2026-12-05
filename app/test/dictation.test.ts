@@ -63,7 +63,10 @@ describe('a dictation', () => {
     const d = {
       read: vi.fn(o.read ?? (async (s: Float32Array) => `heard ${Math.round(s.length / 16000)} s of frigade`)),
       words: () => ['Frigade'],
-      type: vi.fn(o.paste ?? (async () => 'pasted' as const)),
+      type: vi.fn(async (_text: string, _signal: AbortSignal, beforePaste: () => void) => {
+        beforePaste()
+        return o.paste ? o.paste() : 'pasted' as const
+      }),
       show: vi.fn(), hide: vi.fn(), listen: vi.fn(), stopListening: vi.fn(),
       level: vi.fn(),
       send: (v: DictationView) => { views.push(v) },
@@ -85,7 +88,7 @@ describe('a dictation', () => {
     s.press()
     await vi.runAllTimersAsync()
     expect(d.stopListening).toHaveBeenCalled()
-    expect(d.type).toHaveBeenCalledWith('heard 3 s of Frigade', expect.any(AbortSignal))
+    expect(d.type).toHaveBeenCalledWith('heard 3 s of Frigade', expect.any(AbortSignal), expect.any(Function))
     expect(d.save).toHaveBeenCalledWith('heard 3 s of Frigade', 3000)
     expect(d.hide).toHaveBeenCalled()
   })
@@ -96,7 +99,7 @@ describe('a dictation', () => {
     await vi.advanceTimersByTimeAsync(HOLD_MS + 100)
     s.release()
     await vi.runAllTimersAsync()
-    expect(d.type).toHaveBeenCalledWith('heard 2 s of Frigade', expect.any(AbortSignal))
+    expect(d.type).toHaveBeenCalledWith('heard 2 s of Frigade', expect.any(AbortSignal), expect.any(Function))
   })
 
   it('a quick tap keeps listening until the next press; presses while the keys are still down count once', async () => {
@@ -139,7 +142,35 @@ describe('a dictation', () => {
     expect(views.at(-1)).toBe(last)
     s.press(); await vi.advanceTimersByTimeAsync(1)
     expect(d.read.mock.calls.at(-1)?.[0].length).toBe(26 * 16000)
-    expect(d.type).toHaveBeenCalledWith('The final words.', expect.any(AbortSignal))
+    expect(d.type).toHaveBeenCalledWith('The final words.', expect.any(AbortSignal), expect.any(Function))
+  })
+
+  it('skips Finishing for a fast final read', async () => {
+    const { s, d } = make()
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(149)
+    expect(d.hide).toHaveBeenCalledOnce()
+    expect(views.some(v => v.state === 'finishing')).toBe(false)
+  })
+
+  it('shows Finishing after 150 ms and clears it before the target can receive the paste', async () => {
+    let finish!: (words: string) => void, confirm!: (result: 'pasted') => void
+    const { s, d } = make({ read: () => new Promise(resolve => { finish = resolve }),
+      paste: () => new Promise(resolve => { confirm = resolve }) })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(149)
+    expect(views.at(-1)?.state).toBe('listening')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(views.at(-1)?.state).toBe('finishing')
+    finish('A sample')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(views.at(-1)?.state).toBe('pasting')
+    confirm('pasted')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(d.hide).toHaveBeenCalledOnce()
+    expect(s.active()).toBe(false)
+    expect(s.press()).toBeInstanceOf(AbortSignal)
+    s.cancel()
   })
 
   it('closes the microphone after a 100 ms capture', () => {

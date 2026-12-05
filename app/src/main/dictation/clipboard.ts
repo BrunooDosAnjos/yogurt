@@ -29,8 +29,11 @@ export function createDictationClipboard(open = openClipboard, paste = pressPast
     return result
   }
   return {
-    paste(text: string, signal: AbortSignal): Promise<PasteResult> {
-      return queue(async () => {
+    paste(text: string, signal: AbortSignal, beforePaste: () => void): Promise<PasteResult> {
+      // The caller can close on delivery while the queue still owns the snapshot.
+      let delivered!: (result: PasteResult) => void
+      const completion = new Promise<PasteResult>(resolve => { delivered = resolve })
+      void queue(async (): Promise<PasteResult> => {
         if (signal.aborted) return 'failed'
         const lease = open(text, 'temporary')
         const cancel = () => { void lease.close() }
@@ -39,16 +42,25 @@ export function createDictationClipboard(open = openClipboard, paste = pressPast
         try {
           const owner = await lease.ready
           if (owner !== undefined && !signal.aborted) {
+            beforePaste()
             result = await paste(process.platform, signal, owner)
-            // Some apps read pasteboard data asynchronously after the keystroke.
-            if (result === 'pasted') await delay(800, undefined, { signal }).catch(() => {})
+            if (result === 'pasted') {
+              signal.removeEventListener('abort', cancel)
+              delivered(result)
+              // Some apps read asynchronously. Finishing the dictation must not shorten this lease.
+              await delay(800)
+            }
           }
         } finally {
           signal.removeEventListener('abort', cancel)
-          if (!await lease.close()) result = 'failed'
+          if (!await lease.close()) {
+            if (result === 'pasted') console.warn('DICTATION clipboard-restore-failed')
+            else result = 'failed'
+          }
         }
         return result
-      })
+      }).then(delivered, () => delivered('failed'))
+      return completion
     },
     copy(text: string) {
       return queue(async () => {
