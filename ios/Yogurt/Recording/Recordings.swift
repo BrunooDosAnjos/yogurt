@@ -169,6 +169,7 @@ final class RecordingController {
     func pause() {
         guard state.pause(.byYou, at: Date()) else { return }
         recorder.pause(keepingMicrophone: true)
+        relay.pause()
         saveProgress()
         Task { await refreshActivity() }
     }
@@ -195,6 +196,7 @@ final class RecordingController {
         if began {
             guard state.pause(.interrupted, at: Date()) else { return }
             recorder.pause()
+            relay.pause()
             saveProgress()
             Task { await refreshActivity() }
             if UIApplication.shared.applicationState != .active { postPausedNotification() }
