@@ -10,7 +10,7 @@ import { DEFAULT_SHORTCUT } from '../src/shared/dictation'
 const ipc = vi.hoisted(() => ({
   handlers: new Map<string, (...args: any[]) => any>(), keys: new Map<string, () => void>(),
   send: vi.fn(), paste: vi.fn(), copy: vi.fn(), watchFn: vi.fn<(event: (edge: FnEvent) => void) => () => void>(),
-  owner: vi.fn(), hide: vi.fn(), sound: vi.fn<(cue: 'start' | 'done', signal: AbortSignal, started?: (at: number) => void) => Promise<void>>(),
+  owner: vi.fn(), hide: vi.fn(), ignoreMouse: vi.fn(), sound: vi.fn<(cue: 'start' | 'done', signal: AbortSignal, started?: (at: number) => void) => Promise<void>>(),
 }))
 vi.mock('electron', () => ({
   ipcMain: { handle: (k: string, f: () => void) => ipc.handlers.set(k, f), on: (k: string, f: () => void) => ipc.handlers.set(k, f) },
@@ -19,7 +19,7 @@ vi.mock('electron', () => ({
     static getAllWindows() { return [] }
     static fromWebContents(sender: object) { return ipc.owner(sender) }
     webContents = contents
-    setIgnoreMouseEvents() {} loadFile() {} setBounds() {} showInactive() {} hide = ipc.hide; destroy() {} isDestroyed() { return false }
+    setIgnoreMouseEvents = ipc.ignoreMouse; loadFile() {} setBounds() {} showInactive() {} hide = ipc.hide; destroy() {} isDestroyed() { return false }
   },
   systemPreferences: { getMediaAccessStatus: () => 'granted' },
   screen: { getCursorScreenPoint: () => ({}), getDisplayNearestPoint: () => ({ workArea: { x: 0, y: 0, width: 1000, height: 700 } }) },
@@ -130,6 +130,20 @@ function soundFixture() {
   const audio = (value: number) => call('audio', contents, new Float32Array(16000).fill(value))
   return { service, deps, call, press, audio, read }
 }
+
+it('lets clicks pass through the overlay except when it offers a recovery action', async () => {
+  const { service, press, call } = soundFixture()
+  expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(true)
+  press(); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(true)
+  call('mic-error', contents, true)
+  expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(false) // Open Settings is clickable.
+  press(); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(true)
+  call('mic-error', contents, false)
+  expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(true)
+  service.stop()
+})
 
 it('opens the mic at the shortcut and retains the first samples while the start sound is still playing', async () => {
   const { service, call, press, audio, read } = soundFixture()

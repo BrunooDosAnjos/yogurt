@@ -30,7 +30,6 @@ async function openMic(signal: AbortSignal): Promise<void> {
 /** The dictation pill: Yogurt's mark, the voice's level, and the words as they come (main/dictation) */
 export function Dictation() {
   const [view, setView] = useState<DictationView>({ state: 'listening', text: '' })
-  useEffect(() => { document.documentElement.classList.add('dictation') }, [])
   useEffect(() => window.yogurt.dictation.onView(setView), [])
   useEffect(() => {
     let mic: AbortController | undefined
