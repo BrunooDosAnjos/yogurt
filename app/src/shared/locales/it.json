@@ -1042,5 +1042,6 @@
   "Allow microphone access to dictate.": "Consenti l’accesso al microfono per dettare.",
   "Check your microphone and try again.": "Controlla il microfono e riprova.",
   "Finish speech model setup in Yogurt.": "Completa la configurazione del modello vocale in Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Testo incollato. Impossibile salvarlo in Dettature recenti."
+  "Pasted. Couldn’t save to Recent dictations.": "Testo incollato. Impossibile salvarlo in Dettature recenti.",
+  "Finishing…": "Completamento…"
 }

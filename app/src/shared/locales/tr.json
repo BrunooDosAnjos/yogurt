@@ -997,5 +997,6 @@
   "Allow microphone access to dictate.": "Dikte etmek için mikrofon erişimine izin ver.",
   "Check your microphone and try again.": "Mikrofonunu kontrol edip tekrar dene.",
   "Finish speech model setup in Yogurt.": "Yogurt’ta konuşma modeli kurulumunu tamamla.",
-  "Pasted. Couldn’t save to Recent dictations.": "Yapıştırıldı. Son diktelere kaydedilemedi."
+  "Pasted. Couldn’t save to Recent dictations.": "Yapıştırıldı. Son diktelere kaydedilemedi.",
+  "Finishing…": "Tamamlanıyor…"
 }

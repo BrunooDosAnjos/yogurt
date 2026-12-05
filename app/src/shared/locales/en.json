@@ -461,5 +461,6 @@
   "Allow microphone access to dictate.": "Allow microphone access to dictate.",
   "Check your microphone and try again.": "Check your microphone and try again.",
   "Finish speech model setup in Yogurt.": "Finish speech model setup in Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Pasted. Couldn’t save to Recent dictations."
+  "Pasted. Couldn’t save to Recent dictations.": "Pasted. Couldn’t save to Recent dictations.",
+  "Finishing…": "Finishing…"
 }

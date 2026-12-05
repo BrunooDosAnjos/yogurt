@@ -1027,5 +1027,6 @@
   "Allow microphone access to dictate.": "Salli mikrofonin käyttö sanelua varten.",
   "Check your microphone and try again.": "Tarkista mikrofoni ja yritä uudelleen.",
   "Finish speech model setup in Yogurt.": "Viimeistele puhemallin käyttöönotto Yogurtissa.",
-  "Pasted. Couldn’t save to Recent dictations.": "Liitetty. Tallennus viimeisimpiin saneluihin epäonnistui."
+  "Pasted. Couldn’t save to Recent dictations.": "Liitetty. Tallennus viimeisimpiin saneluihin epäonnistui.",
+  "Finishing…": "Viimeistellään…"
 }

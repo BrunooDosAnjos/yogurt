@@ -997,5 +997,6 @@
   "Allow microphone access to dictate.": "ডিকটেশনের জন্য মাইক্রোফোন ব্যবহারের অনুমতি দিন।",
   "Check your microphone and try again.": "মাইক্রোফোন পরীক্ষা করে আবার চেষ্টা করুন।",
   "Finish speech model setup in Yogurt.": "Yogurt-এ স্পিচ মডেল সেটআপ সম্পূর্ণ করুন।",
-  "Pasted. Couldn’t save to Recent dictations.": "পেস্ট হয়েছে। সাম্প্রতিক ডিকটেশনে সংরক্ষণ করা যায়নি।"
+  "Pasted. Couldn’t save to Recent dictations.": "পেস্ট হয়েছে। সাম্প্রতিক ডিকটেশনে সংরক্ষণ করা যায়নি।",
+  "Finishing…": "শেষ হচ্ছে…"
 }

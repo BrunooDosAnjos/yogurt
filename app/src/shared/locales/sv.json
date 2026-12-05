@@ -1021,5 +1021,6 @@
   "Allow microphone access to dictate.": "Tillåt åtkomst till mikrofonen för att diktera.",
   "Check your microphone and try again.": "Kontrollera mikrofonen och försök igen.",
   "Finish speech model setup in Yogurt.": "Slutför inställningen av talmodellen i Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Inklistrat. Kunde inte spara i Senaste dikteringar."
+  "Pasted. Couldn’t save to Recent dictations.": "Inklistrat. Kunde inte spara i Senaste dikteringar.",
+  "Finishing…": "Slutför…"
 }

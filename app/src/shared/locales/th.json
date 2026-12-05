@@ -964,5 +964,6 @@
   "Allow microphone access to dictate.": "อนุญาตให้เข้าถึงไมโครโฟนเพื่อป้อนตามคำบอก",
   "Check your microphone and try again.": "ตรวจสอบไมโครโฟนแล้วลองอีกครั้ง",
   "Finish speech model setup in Yogurt.": "ตั้งค่าโมเดลเสียงพูดใน Yogurt ให้เสร็จ",
-  "Pasted. Couldn’t save to Recent dictations.": "วางแล้ว แต่บันทึกในการป้อนตามคำบอกล่าสุดไม่สำเร็จ"
+  "Pasted. Couldn’t save to Recent dictations.": "วางแล้ว แต่บันทึกในการป้อนตามคำบอกล่าสุดไม่สำเร็จ",
+  "Finishing…": "กำลังดำเนินการขั้นสุดท้าย…"
 }

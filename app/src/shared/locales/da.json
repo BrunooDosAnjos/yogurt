@@ -1021,5 +1021,6 @@
   "Allow microphone access to dictate.": "Giv adgang til mikrofonen for at diktere.",
   "Check your microphone and try again.": "Tjek mikrofonen, og prøv igen.",
   "Finish speech model setup in Yogurt.": "Afslut opsætningen af talemodellen i Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Indsat. Kunne ikke gemme i Seneste dikteringer."
+  "Pasted. Couldn’t save to Recent dictations.": "Indsat. Kunne ikke gemme i Seneste dikteringer.",
+  "Finishing…": "Afslutter…"
 }

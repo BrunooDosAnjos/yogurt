@@ -1062,5 +1062,6 @@
   "Allow microphone access to dictate.": "Pro diktování povolte přístup k mikrofonu.",
   "Check your microphone and try again.": "Zkontrolujte mikrofon a zkuste to znovu.",
   "Finish speech model setup in Yogurt.": "Dokončete nastavení řečového modelu v Yogurtu.",
-  "Pasted. Couldn’t save to Recent dictations.": "Vloženo. Text se nepodařilo uložit do nedávných diktování."
+  "Pasted. Couldn’t save to Recent dictations.": "Vloženo. Text se nepodařilo uložit do nedávných diktování.",
+  "Finishing…": "Dokončuje se…"
 }

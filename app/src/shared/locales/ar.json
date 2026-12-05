@@ -1076,5 +1076,6 @@
   "Allow microphone access to dictate.": "اسمح بالوصول إلى الميكروفون للإملاء.",
   "Check your microphone and try again.": "تحقق من الميكروفون وحاول مجددًا.",
   "Finish speech model setup in Yogurt.": "أكمل إعداد نموذج الكلام في Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "تم اللصق. تعذّر الحفظ في آخر الإملاءات."
+  "Pasted. Couldn’t save to Recent dictations.": "تم اللصق. تعذّر الحفظ في آخر الإملاءات.",
+  "Finishing…": "جارٍ الإنهاء…"
 }

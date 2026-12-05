@@ -59,6 +59,10 @@ export function Dictation() {
     return () => { off(); mic?.abort() }
   }, [])
 
+  return <DictationPill view={view} bars={bars} />
+}
+
+export function DictationPill({ view, bars }: { view: DictationView; bars: number[] }) {
   let note: string | undefined
   if (view.state === 'copied') note = t('Copied')
   if (view.state === 'saved') note = view.copyFailed ? t('Couldn’t copy. Try again.') : view.retained
@@ -72,14 +76,15 @@ export function Dictation() {
       case 'read': note = t("Couldn't hear that. Try again."); break
     }
   }
-  const words = view.text || (view.state === 'listening' ? t('Listening…') : '')
+  const words = view.text || (view.state === 'finishing' ? t('Finishing…') : t('Listening…'))
   return (
     <div className="dictation-stage">
       <div className="dictation-pill" data-testid="dictation-pill" data-state={view.state} aria-live="polite">
         <Logo size={18} className="dictation-mark" />
-        <div className="dictation-bars" aria-hidden="true">
+        {view.state === 'listening' && <div className="dictation-bars" aria-hidden="true">
           {bars.map((b, i) => <span key={i} style={{ transform: `scaleY(${0.18 + b * 0.82})` }} />)}
-        </div>
+        </div>}
+        {view.state === 'finishing' && view.text && <span className="dictation-note">{t('Finishing…')}</span>}
         {note
           ? <p className="dictation-note" data-testid="dictation-note">{note}</p>
           : <p className="dictation-words" data-testid="dictation-words" data-empty={!view.text}><span>{words}</span></p>}

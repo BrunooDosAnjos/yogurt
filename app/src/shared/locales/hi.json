@@ -1006,5 +1006,6 @@
   "Allow microphone access to dictate.": "डिक्टेशन के लिए माइक्रोफ़ोन की अनुमति दें।",
   "Check your microphone and try again.": "अपना माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",
   "Finish speech model setup in Yogurt.": "Yogurt में स्पीच मॉडल का सेटअप पूरा करें।",
-  "Pasted. Couldn’t save to Recent dictations.": "पेस्ट हो गया। हाल के डिक्टेशन में सहेजा नहीं जा सका।"
+  "Pasted. Couldn’t save to Recent dictations.": "पेस्ट हो गया। हाल के डिक्टेशन में सहेजा नहीं जा सका।",
+  "Finishing…": "पूरा हो रहा है…"
 }

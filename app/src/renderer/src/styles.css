@@ -169,10 +169,6 @@ html.dictation { --pill:#232326;--pill-ink:#F7F7FA;--widget-line:#48484D; }
 .dictation-mark { flex:none;color:var(--pill-accent); }
 .dictation-bars { flex:none;display:flex;align-items:center;gap:2.5px;height:18px; }
 .dictation-bars span { width:3px;height:18px;border-radius:2px;background:var(--pill-ink);transform-origin:center;transition:transform 90ms linear; }
-.dictation-pill[data-state=finishing] .dictation-bars span { animation:dictation-think 1s ease-in-out infinite;transition:none; }
-.dictation-pill[data-state=finishing] .dictation-bars span:nth-child(2) { animation-delay:.1s } .dictation-pill[data-state=finishing] .dictation-bars span:nth-child(3) { animation-delay:.2s }
-.dictation-pill[data-state=finishing] .dictation-bars span:nth-child(4) { animation-delay:.3s } .dictation-pill[data-state=finishing] .dictation-bars span:nth-child(5) { animation-delay:.4s }
-@keyframes dictation-think { 0%,100% { transform:scaleY(.2);opacity:.5 } 50% { transform:scaleY(.55);opacity:1 } }
 /* the newest words stay in view: two lines at most, older ones scroll off the top */
 .dictation-words { margin:0;min-width:0;max-width:400px;max-height:40px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:20px; }
 .dictation-words[data-empty=true] { color:#A1A1AA; }
@@ -183,7 +179,7 @@ html.dictation { --pill:#232326;--pill-ink:#F7F7FA;--widget-line:#48484D; }
 .dictation-pill-action { flex:none;color:var(--pill-ink);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer; }
 .dictation-note { margin:0;max-width:400px;font-size:13px;line-height:18px;color:#D4D4D8; }
 .dictation-pill[data-state=error] .dictation-mark { color:#FF797C; }
-@media (prefers-reduced-motion: reduce) { .dictation-pill { animation:none } .dictation-pill[data-state=finishing] .dictation-bars span { animation:none } }
+@media (prefers-reduced-motion: reduce) { .dictation-pill { animation:none } }
 html.widget, .widget-pill[data-illustration] { --pill:#232326;--pill-ink:#F7F7FA;--widget-line:#48484D; }
 .widget-pill {
   background: var(--pill);

@@ -1067,5 +1067,6 @@
   "Allow microphone access to dictate.": "Zezwól na dostęp do mikrofonu, aby dyktować.",
   "Check your microphone and try again.": "Sprawdź mikrofon i spróbuj ponownie.",
   "Finish speech model setup in Yogurt.": "Dokończ konfigurację modelu mowy w Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Wklejono. Nie udało się zapisać w sekcji Ostatnie dyktowania."
+  "Pasted. Couldn’t save to Recent dictations.": "Wklejono. Nie udało się zapisać w sekcji Ostatnie dyktowania.",
+  "Finishing…": "Kończenie…"
 }

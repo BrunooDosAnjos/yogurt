@@ -1059,5 +1059,6 @@
   "Allow microphone access to dictate.": "Чтобы диктовать, разрешите доступ к микрофону.",
   "Check your microphone and try again.": "Проверьте микрофон и попробуйте ещё раз.",
   "Finish speech model setup in Yogurt.": "Завершите настройку речевой модели в Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Текст вставлен. Не удалось сохранить его в разделе «Недавние диктовки»."
+  "Pasted. Couldn’t save to Recent dictations.": "Текст вставлен. Не удалось сохранить его в разделе «Недавние диктовки».",
+  "Finishing…": "Завершение…"
 }

@@ -964,5 +964,6 @@
   "Allow microphone access to dictate.": "받아쓰려면 마이크 접근을 허용하세요.",
   "Check your microphone and try again.": "마이크를 확인하고 다시 시도하세요.",
   "Finish speech model setup in Yogurt.": "Yogurt에서 음성 모델 설정을 완료하세요.",
-  "Pasted. Couldn’t save to Recent dictations.": "붙여넣었지만 최근 받아쓰기에 저장할 수 없습니다."
+  "Pasted. Couldn’t save to Recent dictations.": "붙여넣었지만 최근 받아쓰기에 저장할 수 없습니다.",
+  "Finishing…": "마무리 중…"
 }

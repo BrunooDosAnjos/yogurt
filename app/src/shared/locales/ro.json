@@ -1040,5 +1040,6 @@
   "Allow microphone access to dictate.": "Permite accesul la microfon pentru a dicta.",
   "Check your microphone and try again.": "Verifică microfonul și încearcă din nou.",
   "Finish speech model setup in Yogurt.": "Finalizează configurarea modelului de vorbire în Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Text lipit. Nu s-a putut salva în Dictări recente."
+  "Pasted. Couldn’t save to Recent dictations.": "Text lipit. Nu s-a putut salva în Dictări recente.",
+  "Finishing…": "Se finalizează…"
 }

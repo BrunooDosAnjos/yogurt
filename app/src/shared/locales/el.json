@@ -1024,5 +1024,6 @@
   "Allow microphone access to dictate.": "Επιτρέψτε την πρόσβαση στο μικρόφωνο για υπαγόρευση.",
   "Check your microphone and try again.": "Ελέγξτε το μικρόφωνο και δοκιμάστε ξανά.",
   "Finish speech model setup in Yogurt.": "Ολοκληρώστε τη ρύθμιση του μοντέλου ομιλίας στο Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Έγινε επικόλληση. Η αποθήκευση στις Πρόσφατες υπαγορεύσεις απέτυχε."
+  "Pasted. Couldn’t save to Recent dictations.": "Έγινε επικόλληση. Η αποθήκευση στις Πρόσφατες υπαγορεύσεις απέτυχε.",
+  "Finishing…": "Ολοκλήρωση…"
 }

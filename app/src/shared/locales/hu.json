@@ -997,5 +997,6 @@
   "Allow microphone access to dictate.": "A diktáláshoz engedélyezd a mikrofon használatát.",
   "Check your microphone and try again.": "Ellenőrizd a mikrofont, és próbáld újra.",
   "Finish speech model setup in Yogurt.": "Fejezd be a beszédmodell beállítását a Yogurtban.",
-  "Pasted. Couldn’t save to Recent dictations.": "Beillesztve. A Legutóbbi diktálások közé nem sikerült menteni."
+  "Pasted. Couldn’t save to Recent dictations.": "Beillesztve. A Legutóbbi diktálások közé nem sikerült menteni.",
+  "Finishing…": "Befejezés…"
 }

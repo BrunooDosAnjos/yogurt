@@ -964,5 +964,6 @@
   "Allow microphone access to dictate.": "请允许访问麦克风以使用听写。",
   "Check your microphone and try again.": "请检查麦克风后重试。",
   "Finish speech model setup in Yogurt.": "请在 Yogurt 中完成语音模型设置。",
-  "Pasted. Couldn’t save to Recent dictations.": "已粘贴，但无法保存到“最近的听写”。"
+  "Pasted. Couldn’t save to Recent dictations.": "已粘贴，但无法保存到“最近的听写”。",
+  "Finishing…": "正在完成…"
 }

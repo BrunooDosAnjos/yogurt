@@ -1033,5 +1033,6 @@
   "Allow microphone access to dictate.": "כדי להכתיב, יש לאפשר גישה למיקרופון.",
   "Check your microphone and try again.": "יש לבדוק את המיקרופון ולנסות שוב.",
   "Finish speech model setup in Yogurt.": "יש להשלים את הגדרת מודל הדיבור ב־Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "הטקסט הודבק. השמירה בהכתבות האחרונות נכשלה."
+  "Pasted. Couldn’t save to Recent dictations.": "הטקסט הודבק. השמירה בהכתבות האחרונות נכשלה.",
+  "Finishing…": "לקראת סיום…"
 }

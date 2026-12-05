@@ -964,5 +964,6 @@
   "Allow microphone access to dictate.": "Cho phép truy cập micrô để đọc chính tả.",
   "Check your microphone and try again.": "Kiểm tra micrô rồi thử lại.",
   "Finish speech model setup in Yogurt.": "Hoàn tất thiết lập mô hình giọng nói trong Yogurt.",
-  "Pasted. Couldn’t save to Recent dictations.": "Đã dán. Không thể lưu vào mục Đọc chính tả gần đây."
+  "Pasted. Couldn’t save to Recent dictations.": "Đã dán. Không thể lưu vào mục Đọc chính tả gần đây.",
+  "Finishing…": "Đang hoàn tất…"
 }
