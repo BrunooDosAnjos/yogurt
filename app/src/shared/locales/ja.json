@@ -954,5 +954,6 @@
   "Recording…": "記録中…",
   "Shortcut": "ショートカット",
   "Turn on Yogurt in Accessibility so it can paste into other apps. Until then, your words are copied for you to paste.": "アクセシビリティでYogurtをオンにすると、ほかのアプリにペーストできるようになります。それまでは、言葉がコピーされるので自分でペーストしてください。",
-  "What you dictate shows up here, so you can copy it again.": "音声入力した内容はここに表示され、もう一度コピーできます。"
+  "What you dictate shows up here, so you can copy it again.": "音声入力した内容はここに表示され、もう一度コピーできます。",
+  "Saved to Recent dictations.": "「最近の音声入力」に保存しました。"
 }

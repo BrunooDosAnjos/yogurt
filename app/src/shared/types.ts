@@ -186,6 +186,7 @@ export type YogurtApi = {
     settings(): Promise<import('./dictation').DictationSettings>
     set(patch: { on?: boolean; shortcut?: string }): Promise<import('./dictation').DictationSettings>
     history(): Promise<import('./dictation').Dictation[]>
+    copy(id: string): Promise<boolean>
     remove(id: string): Promise<import('./dictation').Dictation[]>
     clear(): Promise<import('./dictation').Dictation[]>
     /** Mac: asks for Accessibility so Yogurt can press paste; true once it may */

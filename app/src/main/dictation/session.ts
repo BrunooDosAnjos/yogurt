@@ -89,7 +89,7 @@ export function createDictation(d: {
     if (run !== r) return
     end(r)
     if (typed === 'pasted') d.hide()
-    else note({ state: 'copied', text, reason: typed })
+    else note({ state: 'saved', text, reason: typed })
   }
 
   const cancel = () => {

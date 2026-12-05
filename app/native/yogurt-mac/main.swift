@@ -715,6 +715,9 @@ case "media-resume":
   out(["resumed": resumePlayers(Array(args.dropFirst()))])
 case "ax-auth":
   out(["trusted": AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)])
+case "dictation-clipboard":
+  guard args.count == 2, ["temporary", "copy"].contains(args[1]) else { exit(1) }
+  exit(dictationClipboard(.general, temporary: args[1] == "temporary") ? 0 : 1)
 case "paste":
   // without Accessibility the system drops the keys silently, so say so instead of pretending it worked
   guard AXIsProcessTrusted() else { exit(2) }
@@ -724,6 +727,7 @@ case "paste":
   let down = { !CGEventSource.flagsState(.hidSystemState).intersection(held).isEmpty || !CGEventSource.flagsState(.combinedSessionState).intersection(held).isEmpty }
   var waited = 0
   while waited < 20 && down() { usleep(20_000); waited += 1 }
+  if args.count > 1 && Int(args[1]) != NSPasteboard.general.changeCount { exit(1) }
   let src = CGEventSource(stateID: .privateState)
   for down in [true, false] {
     let key = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: down)  // 9 is V

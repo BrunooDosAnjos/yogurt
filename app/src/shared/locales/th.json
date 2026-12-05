@@ -954,5 +954,6 @@
   "Recording…": "กำลังบันทึก…",
   "Shortcut": "ปุ่มลัด",
   "Turn on Yogurt in Accessibility so it can paste into other apps. Until then, your words are copied for you to paste.": "เปิด Yogurt ในการช่วยการเข้าถึงเพื่อให้วางในแอปอื่นได้ ระหว่างนี้คำพูดของคุณจะถูกคัดลอกไว้ให้คุณวางเอง",
-  "What you dictate shows up here, so you can copy it again.": "สิ่งที่คุณพูดจะแสดงที่นี่ เพื่อให้คุณคัดลอกได้อีกครั้ง"
+  "What you dictate shows up here, so you can copy it again.": "สิ่งที่คุณพูดจะแสดงที่นี่ เพื่อให้คุณคัดลอกได้อีกครั้ง",
+  "Saved to Recent dictations.": "บันทึกในการป้อนตามคำบอกล่าสุดแล้ว"
 }

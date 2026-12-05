@@ -451,5 +451,6 @@
   "{count}m ago": {
     "one": "{count}m ago",
     "other": "{count}m ago"
-  }
+  },
+  "Saved to Recent dictations.": "Saved to Recent dictations."
 }

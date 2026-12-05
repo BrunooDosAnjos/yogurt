@@ -255,6 +255,7 @@ const api: YogurtApi = {
     settings: () => ipcRenderer.invoke('dictation:settings'),
     set: (patch) => ipcRenderer.invoke('dictation:set', patch),
     history: () => ipcRenderer.invoke('dictation:history'),
+    copy: (id) => ipcRenderer.invoke('dictation:copy', id),
     remove: (id) => ipcRenderer.invoke('dictation:remove', id),
     clear: () => ipcRenderer.invoke('dictation:clear'),
     allowPaste: () => ipcRenderer.invoke('dictation:allow-paste'),

@@ -1,17 +1,16 @@
-import { BrowserWindow, clipboard, ClipboardItem, globalShortcut, ipcMain, screen, shell, systemPreferences } from 'electron'
+import { BrowserWindow, globalShortcut, ipcMain, screen, shell, systemPreferences } from 'electron'
 import { join } from 'node:path'
 import { DEFAULT_SHORTCUT, dictationAvailable, heldKeys, type DictationSettings, type DictationView } from '../../shared/dictation'
 import { floatingType, floatOverFullScreen } from '../float'
 import { loadSettings, updateSettings } from '../settings'
 import { isFake } from '../paths'
 import { createHistory } from './history'
-import { pressPaste, untilReleased } from './paste'
+import { untilReleased } from './paste'
+import { createDictationClipboard } from './clipboard'
 import { createDictation } from './session'
 
 /** the pill's window: room for two lines of words under the shadow (the pill itself is drawn by CSS, see Dictation.tsx) */
 const W = 520, H = 132
-/** Chromium apps read the clipboard more than once and late: the person's own clipboard comes back after this */
-const RESTORE_AFTER_MS = 800
 
 /**
  * Dictation (Settings → Dictation, off until turned on): a shortcut in any app starts listening, the pill shows the words
@@ -50,24 +49,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
   }
   const send = (channel: string, v?: unknown) => { if (win && !win.isDestroyed()) win.webContents.send(channel, v) }
 
-  /** the clipboard holds the words for a moment, paste is pressed in the app in front, then the person's clipboard comes back */
-  const type = async (text: string, signal: AbortSignal) => {
-    // everything on the clipboard now (text, rich text, an image), to put back afterwards
-    // (read as plain data: this Electron won't write back the items read() returns)
-    const saved = await clipboard.read().then((items) => Promise.all(items.map(async (item) =>
-      Object.fromEntries(await Promise.all(item.types.map(async (type) => [type, await item.getType(type)] as const)))))).catch(() => [])
-    if (signal.aborted) return 'failed' as const
-    await clipboard.writeText(text)
-    const r = await pressPaste(process.platform, signal)
-    console.info('DICTATION', `paste: ${r}`)
-    // not pasted: the words stay on the clipboard so the person can paste them
-    if (r === 'pasted' || signal.aborted) setTimeout(() => {
-      void clipboard.readText().then(async (now) => { if (now === text) await (saved.length ? clipboard.write(saved.map((data) => new ClipboardItem(data))) : clipboard.clear()) })
-        .catch((e) => console.warn('dictation: putting the clipboard back failed', e))
-    }, RESTORE_AFTER_MS)
-    return r
-  }
-
+  const transfer = createDictationClipboard()
   const session = createDictation({
     async read(samples, partial, signal) {
       const t0 = Date.now()
@@ -77,7 +59,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
       return text
     },
     words: d.words,
-    type,
+    type: (text, signal) => isFake() ? Promise.resolve('pasted') : transfer.paste(text, signal),
     show() {
       const w = pill()
       // the screen the person is working on (the mouse is there), a little above the bottom
@@ -139,6 +121,10 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
     return settings()
   })
   ipcMain.handle('dictation:history', () => history.list())
+  ipcMain.handle('dictation:copy', (_e, id: unknown) => {
+    const item = history.list().find((d) => d.id === id)
+    return item ? transfer.copy(item.text) : false
+  })
   ipcMain.handle('dictation:remove', (_e, id: unknown) => { if (typeof id === 'string') history.remove(id); return history.list() })
   ipcMain.handle('dictation:clear', () => { history.clear(); return history.list() })
   ipcMain.handle('dictation:allow-paste', () => {

@@ -22,6 +22,8 @@ mod calls;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(windows)]
+mod clipboard;
+#[cfg(windows)]
 mod win;
 #[cfg(windows)]
 mod wincalls;
@@ -76,9 +78,18 @@ fn main() {
             #[cfg(not(windows))]
             fail("held: Windows only")
         }
+        Some("dictation-clipboard") => {
+            #[cfg(windows)]
+            match args.get(1).map(String::as_str) {
+                Some(mode @ ("temporary" | "copy")) if clipboard::transfer(mode == "temporary").is_some() => (),
+                _ => std::process::exit(1),
+            }
+            #[cfg(not(windows))]
+            fail("dictation-clipboard: Windows only")
+        }
         Some("paste") => {
             #[cfg(windows)]
-            if !win::paste() {
+            if !args.get(1).map_or(true, |s| s.parse::<u32>().is_ok_and(clipboard::owns)) || !win::paste() {
                 fail("paste: the keys were not sent")
             }
             #[cfg(not(windows))]

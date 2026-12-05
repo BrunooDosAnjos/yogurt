@@ -168,11 +168,11 @@ describe('a dictation', () => {
     expect(d.hide).toHaveBeenCalled()
   })
 
-  it('without permission to paste, says the words are copied and keeps them', async () => {
+  it('without permission to paste, keeps the words in Recent', async () => {
     const { d, s } = make({ paste: async () => 'no-permission' })
     s.press(); s.release(); s.audio(second(1)); s.press()
     await vi.advanceTimersByTimeAsync(100)
-    expect(views.at(-1)).toMatchObject({ state: 'copied', reason: 'no-permission' })
+    expect(views.at(-1)).toMatchObject({ state: 'saved', reason: 'no-permission' })
     expect(d.save).toHaveBeenCalled()
     await vi.runAllTimersAsync()
     expect(d.hide).toHaveBeenCalled()

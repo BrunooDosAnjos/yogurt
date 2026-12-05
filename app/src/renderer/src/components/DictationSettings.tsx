@@ -49,7 +49,7 @@ export function DictationSettings() {
   if (!s) return null
   if (!s.available) return <div className="settings-group"><div className="settings-row"><p className="settings-description" data-testid="dictation-unavailable">{t('Dictation is not available on Linux.')}</p></div></div>
 
-  const copy = (d: Dictation) => { void navigator.clipboard.writeText(d.text).then(() => { setCopied(d.id); setTimeout(() => setCopied((c) => (c === d.id ? undefined : c)), 1500) }) }
+  const copy = (d: Dictation) => { void window.yogurt.dictation.copy(d.id).then((ok) => { if (!ok) return; setCopied(d.id); setTimeout(() => setCopied((c) => (c === d.id ? undefined : c)), 1500) }) }
   const keys = shortcutLabel(s.shortcut, mac())
   return <>
     <div className="settings-group" data-testid="dictation-settings">
@@ -78,7 +78,7 @@ export function DictationSettings() {
       {s.on && !s.canPaste && <div className="settings-row" data-testid="dictation-paste-permission">
         <div className="settings-row-copy">
           <p className="settings-label">{t('Let Yogurt paste for you')}</p>
-          <p className="settings-description">{t('Turn on Yogurt in Accessibility so it can paste into other apps. Until then, your words are copied for you to paste.')}</p>
+          <p className="settings-description">{t('Turn on Yogurt in Accessibility so it can paste into other apps. Until then, copy your words from Recent dictations.')}</p>
         </div>
         <button className="workspace-button" data-testid="dictation-allow-paste" onClick={() => { void window.yogurt.dictation.allowPaste().then((ok) => { if (ok) void window.yogurt.dictation.settings().then(setS) }) }}>{t('Open System Settings')}</button>
       </div>}

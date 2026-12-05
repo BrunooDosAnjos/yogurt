@@ -9,12 +9,12 @@ export type PasteResult = 'pasted' | 'no-permission' | 'failed'
  * The text is already on the clipboard. Exit 2 is the Mac helper saying Accessibility is off, so nothing was pressed.
  * Linux has no way in yet, so it is failed without running anything.
  */
-export function pressPaste(platform: string = process.platform, signal?: AbortSignal): Promise<PasteResult> {
+export function pressPaste(platform: string = process.platform, signal?: AbortSignal, owner?: number): Promise<PasteResult> {
   if (signal?.aborted) return Promise.resolve('failed')
   if (isFake()) return Promise.resolve('pasted')
   if (platform !== 'darwin' && platform !== 'win32') return Promise.resolve('failed')
   return new Promise((resolve) => {
-    execFile(helperPath(), ['paste'], { timeout: 2000, windowsHide: true, ...(signal && { signal }) }, (err) => {
+    execFile(helperPath(), owner === undefined ? ['paste'] : ['paste', String(owner)], { timeout: 2000, windowsHide: true, ...(signal && { signal }) }, (err) => {
       if (!err) return resolve('pasted')
       resolve((err as { code?: unknown }).code === 2 ? 'no-permission' : 'failed')
     })

@@ -3,13 +3,13 @@
 export type Dictation = { id: string; text: string; at: number; /** how long the person talked */ ms: number }
 
 /**
- * What the pill shows. listening: the words so far; finishing: the last reading; copied: the words are on the
- * clipboard but couldn't be pasted (no Accessibility permission on a Mac, or pasting failed); error: nothing could be read.
+ * What the pill shows. listening: the words so far; finishing: the last reading; saved: the words are in Recent
+ * and couldn't be pasted (no Accessibility permission on a Mac, or pasting failed); error: nothing could be read.
  */
 export type DictationView =
   | { state: 'listening'; text: string }
   | { state: 'finishing'; text: string }
-  | { state: 'copied'; text: string; reason: 'no-permission' | 'failed' }
+  | { state: 'saved'; text: string; reason: 'no-permission' | 'failed' }
   | { state: 'error'; text: string }
 
 export type DictationSettings = {

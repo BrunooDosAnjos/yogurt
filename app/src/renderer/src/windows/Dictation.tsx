@@ -59,9 +59,8 @@ export function Dictation() {
     return () => { off(); mic?.abort() }
   }, [])
 
-  const mac = window.yogurt.platform === 'darwin'
-  const note = view.state === 'copied'
-    ? (view.reason === 'no-permission' ? t('Copied. Let Yogurt paste for you in Settings → Dictation.') : mac ? t('Copied. Press ⌘V to paste.') : t('Copied. Press Ctrl+V to paste.'))
+  const note = view.state === 'saved'
+    ? t('Saved to Recent dictations.')
     : view.state === 'error' ? t("Couldn't hear that. Try again.") : null
   const words = view.text || (view.state === 'listening' ? t('Listening…') : '')
   return (
