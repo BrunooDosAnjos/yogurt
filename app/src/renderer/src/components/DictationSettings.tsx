@@ -131,7 +131,7 @@ export function DictationSettings() {
         : <div className="settings-row dictation-permission" role="group" aria-labelledby="dictation-permission-title" aria-describedby="dictation-permission-why" data-testid="dictation-paste-permission">
         <div className="settings-row-copy">
           <p className="settings-label" id="dictation-permission-title">{t('Let Yogurt paste for you')}</p>
-          <p className="settings-description" id="dictation-permission-why">{t("To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.")}</p>
+          <p className="settings-description" id="dictation-permission-why">{t("To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.")}</p>
         </div>
         <div className="dictation-permission-actions">
           <button className="workspace-button primary" data-testid="dictation-allow-paste" onClick={() => { void window.yogurt.dictation.allowPaste().then(() => window.yogurt.dictation.settings()).then(setS) }}>{t('Allow pasting')}</button>

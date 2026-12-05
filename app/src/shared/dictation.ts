@@ -3,17 +3,15 @@
 export type Dictation = { id: string; text: string; at: number; /** how long the person talked */ ms: number }
 
 /**
- * What the pill shows. listening: the words so far; finishing: the last reading; saved: the words are in Recent
- * and couldn't be pasted (no Accessibility permission on a Mac, or pasting failed); error: nothing could be read.
+ * The pill shows a live preview, a slow final read, a confirmed clipboard copy, or a failure.
  */
 export class MissingDictationModel extends Error {}
-export type DictationProblem = 'microphone-blocked' | 'microphone-device' | 'model' | 'read' | 'history'
+export type DictationProblem = 'microphone-blocked' | 'microphone-device' | 'model' | 'read' | 'clipboard'
 
 export type DictationView =
   | { state: 'listening'; text: string }
   | { state: 'finishing' | 'pasting'; text: string }
-  | { state: 'saved'; text: string; reason: 'no-permission' | 'failed'; retained: boolean; copyFailed?: boolean; offerPaste?: boolean }
-  | { state: 'copied'; text: string; offerPaste?: boolean }
+  | { state: 'copied'; text: string }
   | { state: 'error'; text: string; problem: DictationProblem }
 
 export type DictationSettings = {

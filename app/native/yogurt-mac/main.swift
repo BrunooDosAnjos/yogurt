@@ -765,22 +765,26 @@ case "ax-auth":
   out(["trusted": AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)])
 case "dictation-clipboard":
   guard args.count == 2, ["temporary", "copy"].contains(args[1]) else { exit(1) }
-  exit(dictationClipboard(.general, temporary: args[1] == "temporary") ? 0 : 1)
+  exit(dictationClipboard(.general, temporary: args[1] == "temporary").rawValue)
 case "paste":
-  // without Accessibility the system drops the keys silently, so say so instead of pretending it worked
-  guard AXIsProcessTrusted() else { exit(2) }
   // the dictation shortcut's keys may still be down (⌘⇧ held a moment): an app then sees ⌘⇧V, or nothing. Wait for
   // them to come up (at most 0.4 s: a key the system wrongly thinks is down must not hold the words back), then press ⌘V alone, with keys of our own that don't mix with the keyboard's
   let held: CGEventFlags = [.maskCommand, .maskShift, .maskAlternate, .maskControl]
   let down = { !CGEventSource.flagsState(.hidSystemState).intersection(held).isEmpty || !CGEventSource.flagsState(.combinedSessionState).intersection(held).isEmpty }
   var waited = 0
   while waited < 20 && down() { usleep(20_000); waited += 1 }
+  switch DictationTarget.current() {
+  case .protected: exit(3)
+  case .copyOnly: exit(2)
+  case .editable: break
+  }
   if args.count > 1 && Int(args[1]) != NSPasteboard.general.changeCount { exit(1) }
   let src = CGEventSource(stateID: .privateState)
-  for down in [true, false] {
-    let key = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: down)  // 9 is V
-    key?.flags = .maskCommand
-    key?.post(tap: .cghidEventTap)
+  guard let keyDown = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: true),
+        let keyUp = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: false) else { exit(1) }
+  for key in [keyDown, keyUp] {
+    key.flags = .maskCommand
+    key.post(tap: .cghidEventTap)
     usleep(8_000)
   }
   // the keys go out before the helper ends

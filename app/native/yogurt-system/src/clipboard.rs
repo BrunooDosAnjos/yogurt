@@ -1,4 +1,5 @@
-//! Materialize the whole clipboard under its lock. Never empty it if a format cannot be duplicated.
+//! Materialize the clipboard under its lock. Only a permanent copy may replace an unrestorable format.
+use crate::win::{dictation_target, DictationTarget};
 use std::io::{self, BufRead, Write};
 use std::thread::sleep;
 use std::time::Duration;
@@ -100,7 +101,10 @@ unsafe fn private_text(utf16: &[u8]) -> Option<Vec<Item>> {
 
 pub fn owns(sequence: u32) -> bool { unsafe { GetClipboardSequenceNumber() == sequence } }
 
-pub fn transfer(temporary: bool) -> Option<()> {
+#[derive(Clone, Copy)]
+pub enum Transfer { Ok = 0, Failed = 1, Protected = 3 }
+
+pub fn transfer(temporary: bool) -> Option<Transfer> {
     let mut input = io::stdin().lock();
     let mut line = String::new();
     input.read_line(&mut line).ok()?;
@@ -109,25 +113,47 @@ pub fn transfer(temporary: bool) -> Option<()> {
     unsafe {
         let owner = Owner(CreateWindowExW(Default::default(), w!("STATIC"), None, WINDOW_STYLE(0),
             0, 0, 0, 0, HWND_MESSAGE, None, None, None).ok()?);
-        let lock = Lock::acquire(owner.0)?;
-        let mut saved = snapshot()?;
+        let destination = if temporary { dictation_target() } else { DictationTarget::CopyOnly };
+        if destination == DictationTarget::Protected { return Some(Transfer::Protected); }
+        let mut lock = Lock::acquire(owner.0)?;
+        let previous = GetClipboardSequenceNumber();
+        let mut saved = snapshot();
+        if !temporary && saved.is_none() { return None; }
+        let direct = temporary && (destination == DictationTarget::CopyOnly || saved.is_none());
+        if direct {
+            drop(lock);
+            writeln!(io::stdout(), "copy").and_then(|_| io::stdout().flush()).ok()?;
+            line.clear();
+            input.read_line(&mut line).ok()?;
+            if line.trim_end() != "keep" { return None; }
+            lock = Lock::acquire(owner.0)?;
+        }
         let mut written = private_text(&utf16)?;
+        if temporary && dictation_target() == DictationTarget::Protected { return Some(Transfer::Protected); }
+        if !owns(previous) { return None; }
         EmptyClipboard().ok()?;
         let success = written.iter_mut().all(|item| item.publish());
         let sequence = GetClipboardSequenceNumber();
         drop(lock);
-        let announced = success && writeln!(io::stdout(), "{sequence}").and_then(|_| io::stdout().flush()).is_ok();
-        if temporary && announced { line.clear(); let _ = input.read_line(&mut line); }
-        if temporary || !announced {
-            let _lock = Lock::acquire(owner.0)?;
-            if owns(sequence) {
+        let announced = success && (direct || writeln!(io::stdout(), "{sequence}").and_then(|_| io::stdout().flush()).is_ok());
+        let mut keep = direct || !temporary;
+        if temporary && !direct && announced {
+            line.clear();
+            keep = input.read_line(&mut line).is_ok() && line.trim_end() == "keep";
+        }
+        let protected = temporary && !direct && keep && dictation_target() == DictationTarget::Protected;
+        if announced && keep && !protected { return owns(sequence).then_some(Transfer::Ok); }
+        let _lock = Lock::acquire(owner.0)?;
+        if owns(sequence) {
+            if let Some(items) = saved.as_mut() {
                 EmptyClipboard().ok()?;
                 let mut complete = true;
-                for item in &mut saved { complete &= item.publish(); }
-                if !complete { return None; }
+                for item in items { complete &= item.publish(); }
+                if !complete && !protected { return None; }
             }
         }
-        announced.then_some(())
+        if protected { return Some(Transfer::Protected); }
+        announced.then_some(Transfer::Ok)
     }
 }
 

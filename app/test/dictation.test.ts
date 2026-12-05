@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { spellWords } from '../src/main/dictation/words'
 import { createHistory } from '../src/main/dictation/history'
 import { createDictation, HOLD_MS, PARTIAL_EVERY_MS, type DictationView } from '../src/main/dictation/session'
+import type { DictationDelivery } from '../src/main/dictation/clipboard'
 import { heldKeys } from '../src/shared/dictation'
 import { logLine } from '../src/main/log'
 
@@ -58,7 +59,7 @@ describe('dictation history', () => {
 describe('a dictation', () => {
   const second = (s = 1) => new Float32Array(16000 * s).fill(0.1)
   let views: DictationView[]
-  const make = (o: { read?: (s: Float32Array, partial: boolean) => Promise<string>; paste?: () => Promise<'pasted' | 'no-permission' | 'failed'> } = {}) => {
+  const make = (o: { read?: (s: Float32Array, partial: boolean) => Promise<string>; paste?: () => Promise<DictationDelivery> } = {}) => {
     views = []
     const d = {
       read: vi.fn(o.read ?? (async (s: Float32Array) => `heard ${Math.round(s.length / 16000)} s of frigade`)),
@@ -218,17 +219,51 @@ describe('a dictation', () => {
     s.press(); s.release(); s.audio(second(1)); s.press()
     await vi.runAllTimersAsync()
     expect(d.type).not.toHaveBeenCalled()
+    expect(d.save).not.toHaveBeenCalled()
     expect(d.hide).toHaveBeenCalled()
   })
 
-  it('without permission to paste, keeps the words in Recent', async () => {
-    const { d, s } = make({ paste: async () => 'no-permission' })
-    s.press(); s.release(); s.audio(second(1)); s.press()
-    await vi.advanceTimersByTimeAsync(100)
-    expect(views.at(-1)).toMatchObject({ state: 'saved', reason: 'no-permission' })
-    expect(d.save).toHaveBeenCalled()
-    await vi.runAllTimersAsync()
-    expect(d.hide).toHaveBeenCalled()
+  it('saves a clipboard fallback once, shows Copied for 1.2 seconds and closes', async () => {
+    const { d, s } = make({ paste: async () => 'copied' })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(d.save).toHaveBeenCalledExactlyOnceWith('heard 1 s of Frigade', 1000)
+    expect(d.save).toHaveBeenCalledBefore(d.type)
+    expect(views.at(-1)).toEqual({ state: 'copied', text: '' })
+    await vi.advanceTimersByTimeAsync(1199)
+    expect(d.hide).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(d.hide).toHaveBeenCalledOnce()
+  })
+
+  it('starting again during Copied clears the old dismissal', async () => {
+    const { d, s } = make({ paste: async () => 'copied' })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(600)
+    s.press(); s.release()
+    await vi.advanceTimersByTimeAsync(1200)
+    expect(views.at(-1)?.state).toBe('listening')
+    expect(d.hide).not.toHaveBeenCalled()
+    s.cancel()
+  })
+
+  it.each(['pasted', 'secure'] as const)('saves the final phrase once and closes quietly on %s', async result => {
+    const { d, s } = make({ paste: async () => result })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(d.save).toHaveBeenCalledExactlyOnceWith('heard 1 s of Frigade', 1000)
+    expect(d.save).toHaveBeenCalledBefore(d.type)
+    expect(d.hide).toHaveBeenCalledOnce()
+    expect(views.some(v => v.state === 'copied' || v.state === 'error')).toBe(false)
+  })
+
+  it('retains history and reports a real clipboard failure without claiming Copied', async () => {
+    const { d, s } = make({ paste: async () => 'failed' })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(d.save).toHaveBeenCalledOnce()
+    expect(views.at(-1)).toEqual({ state: 'error', text: '', problem: 'clipboard' })
+    expect(views.some(v => v.state === 'copied')).toBe(false)
   })
 
   it('still pastes if saving the history fails', async () => {
@@ -237,7 +272,8 @@ describe('a dictation', () => {
     s.press(); s.release(); s.audio(second()); s.press()
     await vi.advanceTimersByTimeAsync(10)
     expect(d.type).toHaveBeenCalledOnce()
-    expect(views.at(-1)).toMatchObject({ state: 'error', problem: 'history' })
+    expect(d.hide).toHaveBeenCalledOnce()
+    expect(views.some(v => v.state === 'error')).toBe(false)
   })
 
   it('keeps dictated words and raw error text out of the diagnostic log', async () => {

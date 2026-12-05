@@ -192,6 +192,52 @@ pub fn out_of_sight(hwnd: u64) -> bool {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum DictationTarget { Editable, CopyOnly, Protected }
+
+impl DictationTarget {
+    fn for_control(password: Option<bool>, can_edit: impl FnOnce() -> bool) -> Self {
+        if password != Some(false) { Self::Protected }
+        else if can_edit() { Self::Editable }
+        else { Self::CopyOnly }
+    }
+}
+
+pub fn dictation_target() -> DictationTarget {
+    use windows::Win32::UI::{Accessibility::*, WindowsAndMessaging::{GetGUIThreadInfo, GUITHREADINFO}};
+    unsafe {
+        let Ok(field) = crate::wincalls::automation(250).and_then(|uia| uia.GetFocusedElement()) else {
+            let mut info = GUITHREADINFO { cbSize: std::mem::size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+            if GetGUIThreadInfo(0, &mut info).is_ok() && info.hwndFocus.is_invalid() { return DictationTarget::CopyOnly; }
+            return DictationTarget::Protected;
+        };
+        DictationTarget::for_control(field.CurrentIsPassword().ok().map(|v| v.as_bool()), || {
+            if !field.CurrentIsEnabled().is_ok_and(|v| v.as_bool()) { return false; }
+            let Ok(kind) = field.CurrentControlType() else { return false };
+            if ![UIA_EditControlTypeId, UIA_DocumentControlTypeId, UIA_ComboBoxControlTypeId].contains(&kind) { return false; }
+            // Query the read-only attribute, never the value or contents of a text range.
+            if let Ok(pattern) = field.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) {
+                return pattern.CurrentIsReadOnly().is_ok_and(|v| !v.as_bool());
+            }
+            let read_only = field.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId)
+                .and_then(|p| p.DocumentRange()).and_then(|r| r.GetAttributeValue(UIA_IsReadOnlyAttributeId))
+                .and_then(|v| bool::try_from(&v));
+            matches!(read_only, Ok(false))
+        })
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn password_and_unreadable_controls_suppress_delivery() {
+    use DictationTarget::*;
+    for password in [Some(true), None] {
+        assert!(DictationTarget::for_control(password, || panic!("protected field inspected")) == Protected);
+    }
+    assert!(DictationTarget::for_control(Some(false), || true) == Editable);
+    assert!(DictationTarget::for_control(Some(false), || false) == CopyOnly);
+}
+
 /// Ctrl+V in the app in front, as one SendInput call so no real key press lands between them. The text is already on
 /// the clipboard. False when Windows took fewer than all four (another program blocks input, or a higher-integrity
 /// window is in front).

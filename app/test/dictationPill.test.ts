@@ -18,8 +18,16 @@ it('shows microphone levels only while listening and keeps the final preview dur
   expect(pasting).toContain('A sample phrase')
   expect(pasting).not.toContain('Finishing…')
   for (const view of [
-    { state: 'saved', text: 'Sample', reason: 'failed', retained: true },
-    { state: 'copied', text: '', offerPaste: true },
+    { state: 'copied', text: '' },
     { state: 'error', text: '', problem: 'microphone-blocked' },
   ] as const) expect(pill(view)).not.toContain('dictation-wave')
+})
+
+it('shows only a brief status after copying, with no action or history reference', () => {
+  const copied = pill({ state: 'copied', text: '' })
+  expect(copied).toContain('>Copied<')
+  expect(copied).not.toMatch(/<button|Recent dictations|Listening…|Finishing…|dictation-words/)
+  const failed = pill({ state: 'error', text: '', problem: 'clipboard' })
+  expect(failed).toContain('Couldn’t copy. Try again.')
+  expect(failed).not.toContain('>Copied<')
 })

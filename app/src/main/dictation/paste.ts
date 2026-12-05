@@ -2,11 +2,11 @@ import { execFile } from 'node:child_process'
 import { helperPath } from '../calendar'
 import { isFake } from '../paths'
 
-export type PasteResult = 'pasted' | 'no-permission' | 'failed'
+export type PasteResult = 'pasted' | 'secure' | 'failed'
 
 /**
  * Presses paste (⌘V on a Mac, Ctrl+V on Windows) in whatever app is in front, through yogurt-mac / yogurt-system paste.
- * The text is already on the clipboard. Exit 2 is the Mac helper saying Accessibility is off, so nothing was pressed.
+ * The text is already on the clipboard. Exit 3 suppresses delivery to protected fields. An ordinary refusal allows a copy.
  * Linux has no way in yet, so it is failed without running anything.
  */
 export function pressPaste(platform: string = process.platform, signal?: AbortSignal, owner?: number): Promise<PasteResult> {
@@ -16,7 +16,7 @@ export function pressPaste(platform: string = process.platform, signal?: AbortSi
   return new Promise((resolve) => {
     execFile(helperPath(), owner === undefined ? ['paste'] : ['paste', String(owner)], { timeout: 2000, windowsHide: true, ...(signal && { signal }) }, (err) => {
       if (!err) return resolve('pasted')
-      resolve((err as { code?: unknown }).code === 2 ? 'no-permission' : 'failed')
+      resolve((err as { code?: unknown }).code === 3 ? 'secure' : 'failed')
     })
   })
 }

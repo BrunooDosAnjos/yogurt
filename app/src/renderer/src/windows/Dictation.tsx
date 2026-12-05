@@ -53,14 +53,12 @@ export function Dictation() {
 export function DictationPill({ view }: { view: DictationView }) {
   let note: string | undefined
   if (view.state === 'copied') note = t('Copied')
-  if (view.state === 'saved') note = view.copyFailed ? t('Couldn’t copy. Try again.') : view.retained
-    ? t('Saved to Recent dictations.') : t('Couldn’t paste. Copy your words here.')
   if (view.state === 'error') {
     switch (view.problem) {
       case 'microphone-blocked': note = t('Allow microphone access to dictate.'); break
       case 'microphone-device': note = t('Check your microphone and try again.'); break
       case 'model': note = t('Finish speech model setup in Yogurt.'); break
-      case 'history': note = t('Pasted. Couldn’t save to Recent dictations.'); break
+      case 'clipboard': note = t('Couldn’t copy. Try again.'); break
       case 'read': note = t("Couldn't hear that. Try again."); break
     }
   }
@@ -76,8 +74,6 @@ export function DictationPill({ view }: { view: DictationView }) {
           : <p className="dictation-words" data-testid="dictation-words" data-empty={!view.text}><span>{words}</span></p>}
         {view.state === 'error' && view.problem === 'microphone-blocked' && <button className="dictation-pill-action" onClick={() => { void window.yogurt.permissions.open('mic') }}>{t('Open Settings')}</button>}
         {view.state === 'error' && view.problem === 'model' && <button className="dictation-pill-action" onClick={() => window.yogurt.nav.go('')}>{t('Open Yogurt')}</button>}
-        {view.state === 'saved' && <button className="dictation-pill-action" onClick={() => { void window.yogurt.dictation.copyCurrent() }}>{t('Copy')}</button>}
-        {(view.state === 'saved' || view.state === 'copied') && view.offerPaste && <button className="dictation-pill-action" onClick={() => { void window.yogurt.dictation.openPasteSettings() }}>{t('Allow pasting')}</button>}
       </div>
     </div>
   )

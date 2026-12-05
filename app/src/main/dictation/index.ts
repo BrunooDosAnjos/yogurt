@@ -17,7 +17,7 @@ const W = 520, H = 132
  * Dictation (Settings → Dictation, off until turned on): a shortcut in any app starts listening, the pill shows the words
  * as they come, and the shortcut again types them where the person was. Mac and Windows; never Linux.
  */
-export function hookDictation(d: { settingsFile: string; profile: string; canPaste(): Promise<boolean>; allowPaste(): Promise<void>; openSettings(): void; read(samples: Float32Array, partial: boolean, signal: AbortSignal, words: string[]): Promise<string>; words(): string[] }) {
+export function hookDictation(d: { settingsFile: string; profile: string; canPaste(): Promise<boolean>; allowPaste(): Promise<void>; read(samples: Float32Array, partial: boolean, signal: AbortSignal, words: string[]): Promise<string>; words(): string[] }) {
   const available = dictationAvailable(process.platform)
   const history = createHistory(join(d.profile, 'dictations.json'))
   let win: BrowserWindow | undefined
@@ -37,8 +37,8 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   const settings = async (): Promise<DictationSettings> => ({ ...conf(), taken, available, fnStatus,
     canPaste: process.platform !== 'darwin' || await d.canPaste(),
     pasteDeferred: loadSettings(d.settingsFile).dictation?.pasteDeferred === true })
-  const setPermission = (patch: { pasteDeferred?: boolean; pasteOfferSeen?: boolean }) => {
-    updateSettings(d.settingsFile, { dictation: { ...loadSettings(d.settingsFile).dictation, ...patch } })
+  const setPasteDeferred = (pasteDeferred: boolean) => {
+    updateSettings(d.settingsFile, { dictation: { ...loadSettings(d.settingsFile).dictation, pasteDeferred } })
     toSettingsWindows('dictation:settings-changed')
   }
   const toSettingsWindows = (channel: string, v?: unknown) => { for (const w of BrowserWindow.getAllWindows()) if (w !== win && !w.isDestroyed()) w.webContents.send(channel, v) }
@@ -94,15 +94,11 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       send('dictation:stop-listening'); globalShortcut.unregister('Escape')
     },
     send(view) {
-      if (view.state === 'saved' && view.reason === 'no-permission') {
-        const prefs = loadSettings(d.settingsFile).dictation
-        if (prefs?.pasteDeferred && !prefs.pasteOfferSeen) {
-          view = { ...view, offerPaste: true }
-          setPermission({ pasteOfferSeen: true })
-        }
-      }
       latest = view
-      if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(view.state !== 'saved' && view.state !== 'copied' && view.state !== 'error')
+      if (win && !win.isDestroyed()) {
+        const hasAction = view.state === 'error' && (view.problem === 'microphone-blocked' || view.problem === 'model')
+        win.setIgnoreMouseEvents(!hasAction)
+      }
       send('dictation:view', view)
     },
     save(text, ms) { history.add(text, ms); toSettingsWindows('dictation:history-changed') },
@@ -202,31 +198,16 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   ipcMain.handle('dictation:remove', (_e, id: unknown) => { if (typeof id === 'string') history.remove(id); return history.list() })
   ipcMain.handle('dictation:clear', () => { history.clear(); return history.list() })
   ipcMain.handle('dictation:paste-explanation', (_event, show) => {
-    if (typeof show === 'boolean' && conf().on) setPermission({ pasteDeferred: !show })
+    if (typeof show === 'boolean' && conf().on) setPasteDeferred(!show)
     return settings()
-  })
-  ipcMain.handle('dictation:open-paste-settings', (event) => {
-    if (event.sender !== win?.webContents || !latest || !('offerPaste' in latest) || !latest.offerPaste) return
-    setPermission({ pasteDeferred: false })
-    d.openSettings()
   })
   ipcMain.handle('dictation:allow-paste', async (event) => {
     if (process.platform !== 'darwin') return true
     if (event.sender === win?.webContents || !conf().on || loadSettings(d.settingsFile).dictation?.pasteDeferred) return false
     if (await d.canPaste()) return true
-    setPermission({ pasteDeferred: true, pasteOfferSeen: true })
+    setPasteDeferred(true)
     await d.allowPaste()
     return d.canPaste()
-  })
-  ipcMain.handle('dictation:copy-current', async (event) => {
-    const view = latest
-    if (event.sender !== win?.webContents || view?.state !== 'saved') return false
-    const ok = await transfer.copy(view.text).catch(() => false)
-    if (latest === view) {
-      latest = ok ? { state: 'copied', text: '', offerPaste: view.offerPaste } : { ...view, copyFailed: true }
-      send('dictation:view', latest)
-    }
-    return ok
   })
   ipcMain.on('dictation:ready', (event) => {
     if (event.sender !== win?.webContents) return

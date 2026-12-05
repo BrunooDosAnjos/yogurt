@@ -81,7 +81,10 @@ fn main() {
         Some("dictation-clipboard") => {
             #[cfg(windows)]
             match args.get(1).map(String::as_str) {
-                Some(mode @ ("temporary" | "copy")) if clipboard::transfer(mode == "temporary").is_some() => (),
+                Some(mode @ ("temporary" | "copy")) => {
+                    let result = clipboard::transfer(mode == "temporary").unwrap_or(clipboard::Transfer::Failed);
+                    std::process::exit(result as i32);
+                }
                 _ => std::process::exit(1),
             }
             #[cfg(not(windows))]
@@ -89,8 +92,15 @@ fn main() {
         }
         Some("paste") => {
             #[cfg(windows)]
-            if !args.get(1).map_or(true, |s| s.parse::<u32>().is_ok_and(clipboard::owns)) || !win::paste() {
-                fail("paste: the keys were not sent")
+            {
+                match win::dictation_target() {
+                    win::DictationTarget::Protected => std::process::exit(3),
+                    win::DictationTarget::CopyOnly => std::process::exit(2),
+                    win::DictationTarget::Editable => (),
+                }
+                if !args.get(1).map_or(true, |s| s.parse::<u32>().is_ok_and(clipboard::owns)) || !win::paste() {
+                    fail("paste: the keys were not sent")
+                }
             }
             #[cfg(not(windows))]
             fail("paste: Windows only")

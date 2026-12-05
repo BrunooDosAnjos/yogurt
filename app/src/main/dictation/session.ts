@@ -1,5 +1,6 @@
 import { MissingDictationModel, type DictationProblem, type DictationView } from '../../shared/dictation'
 import { pcmLevel, micFloor, silentSpeech, speechSample, type MeterPacket, type SpeechAnchor } from '../../shared/speechWave'
+import type { DictationDelivery } from './clipboard'
 import { spellWords } from './words'
 
 export type { DictationView }
@@ -14,8 +15,8 @@ const ESCAPE_TWICE_MS = 800
 const TOO_SHORT = 16000 * 0.3
 /** held at least this long, the shortcut is push to talk: letting go types it. Shorter is a tap: press again to finish */
 export const HOLD_MS = 400
-/** how long a note (copied, couldn't read) stays up */
-const NOTE_MS = 2500
+/** A confirmed clipboard fallback gets a short, noninteractive acknowledgment. */
+const COPIED_MS = 1200
 
 /**
  * One dictation at a time: the shortcut starts listening, the words so far show in the pill, the shortcut again reads
@@ -27,7 +28,7 @@ export function createDictation(d: {
   /** the person's own words, spelled as typed (Settings → Language) */
   words(): string[]
   /** puts the text into the app in front */
-  type(text: string, signal: AbortSignal, beforePaste: () => void): Promise<'pasted' | 'no-permission' | 'failed'>
+  type(text: string, signal: AbortSignal, beforePaste: () => void): Promise<DictationDelivery>
   show(): void; hide(): void
   /** the pill's microphone */
   listen(signal: AbortSignal): void; stopListening(): void
@@ -62,7 +63,7 @@ export function createDictation(d: {
   const note = (view: DictationView) => {
     d.send(view)
     clearTimeout(noteTimer)
-    noteTimer = setTimeout(() => { if (!run) d.hide() }, view.state === 'saved' || view.state === 'error' ? 8500 : NOTE_MS)
+    noteTimer = setTimeout(() => { if (!run) d.hide() }, view.state === 'copied' ? COPIED_MS : 8500)
   }
 
   const preview = async (r: Run) => {
@@ -96,8 +97,7 @@ export function createDictation(d: {
     }
     if (run !== r) return
     if (!text) { end(r); d.hide(); return }
-    let retained = true
-    try { d.save(text, ms) } catch { retained = false; console.warn('DICTATION history-write-failed') }
+    try { d.save(text, ms) } catch { console.warn('DICTATION history-write-failed') }
     const typed = await d.type(text, r.abort.signal, () => {
       if (run !== r) return
       clearTimeout(r.finishingTimer)
@@ -106,8 +106,8 @@ export function createDictation(d: {
     }).catch(() => 'failed' as const)
     if (run !== r) return
     end(r)
-    if (typed !== 'pasted') note({ state: 'saved', text, reason: typed, retained })
-    else if (!retained) note({ state: 'error', text: '', problem: 'history' })
+    if (typed === 'copied') note({ state: 'copied', text: '' })
+    else if (typed === 'failed') note({ state: 'error', text: '', problem: 'clipboard' })
     else d.hide()
   }
 

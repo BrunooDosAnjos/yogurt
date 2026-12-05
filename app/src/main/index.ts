@@ -801,7 +801,7 @@ app.whenReady().then(() => {
   // Settings → Dictation: the same speech models type into any app (Mac and Windows)
   const dictation = hookDictation({ settingsFile, profile: userDataDir(),
     canPaste: async () => (await permissions.status()).accessibility === 'granted',
-    allowPaste: () => permissions.openSettings('accessibility'), openSettings: () => goTo('/settings/dictation'),
+    allowPaste: () => permissions.openSettings('accessibility'),
     words: () => cleanJargon(loadSettings(settingsFile).jargon),
     read: (samples, partial, signal, words) => readDictation(samples, { partial, signal, words }) })
   app.on('will-quit', () => dictation.stop())

@@ -37,10 +37,10 @@ it('explains on enable, defers once, and requests Accessibility only on an expli
   const actual = process
   vi.stubGlobal('process', new Proxy(actual, { get: (obj, key) => key === 'platform' ? 'darwin' : Reflect.get(obj, key) }))
   const dir = mkdtempSync(join(tmpdir(), 'dictation-permission-'))
-  const request = vi.fn(async () => {}), open = vi.fn()
-  ipc.paste.mockResolvedValue('no-permission'); ipc.copy.mockResolvedValue(true)
+  const request = vi.fn(async () => {})
+  ipc.paste.mockResolvedValue('copied'); ipc.copy.mockResolvedValue(true)
   const service = hookDictation({ profile: dir, settingsFile: join(dir, 'settings.json'), words: () => [],
-    read: async () => 'fixture', canPaste: async () => false, allowPaste: request, openSettings: open })
+    read: async () => 'fixture', canPaste: async () => false, allowPaste: request })
   const call = (key: string, sender: object, ...values: unknown[]) => ipc.handlers.get('dictation:' + key)!({ sender }, ...values)
   const main = {}, peek = () => ipc.send.mock.calls.filter(([k]) => k === 'dictation:view').at(-1)?.[1]
   const dictate = async () => {
@@ -52,14 +52,14 @@ it('explains on enable, defers once, and requests Accessibility only on an expli
   expect(await call('set', main, { on: true })).toMatchObject({ on: true, canPaste: false, pasteDeferred: false })
   await call('paste-explanation', main, false)
   await dictate()
-  expect(peek()).toMatchObject({ state: 'saved', offerPaste: true })
-  await call('copy-current', contents)
-  expect(peek()).toMatchObject({ state: 'copied', offerPaste: true })
-  await call('open-paste-settings', contents)
-  expect(open).toHaveBeenCalledOnce()
-  await call('paste-explanation', main, false)
-  await dictate()
-  expect(peek().offerPaste).toBeUndefined()
+  expect(peek()).toEqual({ state: 'copied', text: '' })
+  expect(ipc.paste).toHaveBeenCalledOnce()
+  expect(ipc.copy).not.toHaveBeenCalled()
+  const [item] = await call('history', main)
+  expect(item.text).toBe('fixture')
+  expect(await call('copy', main, item.id)).toBe(true)
+  expect(ipc.copy).toHaveBeenCalledExactlyOnceWith('fixture')
+  expect(request).not.toHaveBeenCalled()
   await call('allow-paste', main)
   expect(request).not.toHaveBeenCalled()
   await call('paste-explanation', main, true)
@@ -74,7 +74,7 @@ it('learns one physical Fn tap, toggles on two taps, supports holds, and persist
   vi.stubGlobal('process', new Proxy(actual, { get: (obj, key) => key === 'platform' ? 'darwin' : Reflect.get(obj, key) }))
   const dir = mkdtempSync(join(tmpdir(), 'dictation-fn-'))
   const d = { profile: dir, settingsFile: join(dir, 'settings.json'), words: () => [], read: async () => 'fixture',
-    canPaste: async () => true, allowPaste: async () => {}, openSettings: () => {} }
+    canPaste: async () => true, allowPaste: async () => {} }
   const owner = Object.assign(new EventEmitter(), { webContents: { send: vi.fn() }, isFocused: () => true })
   ipc.owner.mockReturnValue(owner)
   const stopWatch = vi.fn()

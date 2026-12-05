@@ -16,9 +16,12 @@ it.each(['darwin', 'win32'])('presses paste through the helper on %s', async pla
   expect(await pressPaste(platform)).toBe('pasted')
   expect(execFile).toHaveBeenCalledWith('/fixture/yogurt-mac', ['paste'], { timeout: 2000, windowsHide: true }, expect.any(Function))
 })
-it('exit code 2 means Accessibility is off', async () => {
+it.each(['darwin', 'win32'])('reports protected targets separately from an ordinary refusal on %s', async platform => {
   exits(2)
-  expect(await pressPaste('darwin')).toBe('no-permission')
+  expect(await pressPaste(platform)).toBe('failed')
+  exits(3)
+  expect(await pressPaste(platform, undefined, 17)).toBe('secure')
+  expect(execFile).toHaveBeenLastCalledWith('/fixture/yogurt-mac', ['paste', '17'], expect.any(Object), expect.any(Function))
 })
 it.each([1, 127])('any other failure is failed (exit %s)', async code => {
   exits(code)
