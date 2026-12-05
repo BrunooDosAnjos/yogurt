@@ -11,6 +11,8 @@ const PARTIAL_TAIL = 16000 * 15
 const ESCAPE_TWICE_MS = 800
 /** under this, the shortcut was pressed twice by mistake: nothing to read */
 const TOO_SHORT = 16000 * 0.3
+/** held at least this long, the shortcut is push to talk: letting go types it. Shorter is a tap: press again to finish */
+export const HOLD_MS = 400
 /** how long a note (copied, couldn't read) stays up */
 const NOTE_MS = 2500
 
@@ -34,6 +36,7 @@ export function createDictation(d: {
   type Run = { chunks: Float32Array[]; length: number; read: number; text: string; abort: AbortController; timer?: ReturnType<typeof setInterval>; escapeAt: number; finishing: boolean }
   let run: Run | undefined
   let noteTimer: ReturnType<typeof setTimeout> | undefined
+  let holding = false, pressedAt = 0
 
   const join = (r: Run, from = 0): Float32Array => {
     const all = new Float32Array(r.length - from)
@@ -88,9 +91,12 @@ export function createDictation(d: {
   }
 
   return {
-    /** the shortcut: start, or finish the one going */
-    toggle() {
+    /** the shortcut went down: start, or finish the one going (the keys repeat while held: those presses don't count) */
+    press() {
+      if (holding) return
       if (run) { if (!run.finishing) void finish(run); return }
+      holding = true
+      pressedAt = Date.now()
       clearTimeout(noteTimer)
       const r: Run = { chunks: [], length: 0, read: 0, text: '', abort: new AbortController(), escapeAt: 0, finishing: false }
       run = r
@@ -99,6 +105,11 @@ export function createDictation(d: {
       d.listen()
       let busy = false
       r.timer = setInterval(() => { if (busy) return; busy = true; void preview(r).finally(() => { busy = false }) }, PARTIAL_EVERY_MS)
+    },
+    /** the shortcut's keys came up: after a hold, that's the end of the dictation */
+    release() {
+      holding = false
+      if (run && !run.finishing && Date.now() - pressedAt >= HOLD_MS) void finish(run)
     },
     /** audio from the pill's microphone, 16 kHz mono */
     audio(samples: Float32Array) {

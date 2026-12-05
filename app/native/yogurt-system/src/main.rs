@@ -34,7 +34,7 @@ use win as os;
 use serde_json::{json, Value};
 use std::io::Write;
 
-const USAGE: &str = "yogurt-system mic-apps | running-apps APP_ID... | browser-title APP_ID | call-watch MS APP_ID... | paste";
+const USAGE: &str = "yogurt-system mic-apps | running-apps APP_ID... | browser-title APP_ID | call-watch MS APP_ID... | paste | held KEYS";
 
 fn out(v: Value) {
     let mut stdout = std::io::stdout().lock();
@@ -69,6 +69,12 @@ fn main() {
             wincalls::watch(every, &args[2..]);
             #[cfg(not(any(target_os = "linux", windows)))]
             fail(&format!("call-watch {every}: Linux and Windows only"))
+        }
+        Some("held") => {
+            #[cfg(windows)]
+            win::held(args.get(1).map(String::as_str).unwrap_or(""));
+            #[cfg(not(windows))]
+            fail("held: Windows only")
         }
         Some("paste") => {
             #[cfg(windows)]

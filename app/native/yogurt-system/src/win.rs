@@ -207,3 +207,20 @@ pub fn paste() -> bool {
     let inputs = [key(VK_CONTROL, none), key(VK_V, none), key(VK_V, KEYEVENTF_KEYUP), key(VK_CONTROL, KEYEVENTF_KEYUP)];
     unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) as usize == inputs.len() }
 }
+
+/// Push to talk: returns once any of the shortcut's modifier keys ("ctrl,alt,shift,win") is let go, at most 10 minutes.
+pub fn held(keys: &str) {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT};
+    let down = |vk: VIRTUAL_KEY| unsafe { GetAsyncKeyState(vk.0 as i32) } as u16 & 0x8000 != 0;
+    let wanted: Vec<Vec<VIRTUAL_KEY>> = keys.split(',').filter_map(|k| match k {
+        "ctrl" => Some(vec![VK_CONTROL]),
+        "alt" => Some(vec![VK_MENU]),
+        "shift" => Some(vec![VK_SHIFT]),
+        "win" => Some(vec![VK_LWIN, VK_RWIN]),
+        _ => None,
+    }).collect();
+    let start = std::time::Instant::now();
+    while !wanted.is_empty() && wanted.iter().all(|either| either.iter().any(|&vk| down(vk))) && start.elapsed().as_secs() < 600 {
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+}

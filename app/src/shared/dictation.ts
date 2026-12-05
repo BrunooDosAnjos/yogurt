@@ -60,3 +60,9 @@ export function shortcutLabel(accel: string, mac: boolean): string {
   const sym: Record<string, string> = { CommandOrControl: '⌘', Command: '⌘', Control: '⌃', Alt: '⌥', Shift: '⇧' }
   return parts.map((p) => sym[p] ?? (p === 'Space' ? ' Space' : p)).join('').trim()
 }
+
+/** The shortcut's modifier keys as the helpers name them (cmd, ctrl, alt, shift, win): while they're down, it's held */
+export function heldKeys(accel: string, mac: boolean): string {
+  const names: Record<string, string> = { CommandOrControl: mac ? 'cmd' : 'ctrl', Command: 'cmd', Control: 'ctrl', Alt: 'alt', Shift: 'shift', Super: 'win' }
+  return accel.split('+').flatMap((k) => names[k] ?? []).join(',')
+}

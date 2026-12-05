@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { spellWords } from '../src/main/dictation/words'
 import { createHistory } from '../src/main/dictation/history'
-import { createDictation, PARTIAL_EVERY_MS, type DictationView } from '../src/main/dictation/session'
+import { createDictation, HOLD_MS, PARTIAL_EVERY_MS, type DictationView } from '../src/main/dictation/session'
+import { heldKeys } from '../src/shared/dictation'
 
 describe('custom words in a dictation', () => {
   it('spells a word as the person typed it, whatever case the model heard', () => {
@@ -26,6 +27,15 @@ describe('custom words in a dictation', () => {
   })
   it('keeps the text when there are no words', () => {
     expect(spellWords('hello there', [])).toBe('hello there')
+  })
+})
+
+describe('the shortcut\'s keys to watch while held', () => {
+  it('names the modifiers each computer has', () => {
+    expect(heldKeys('CommandOrControl+Shift+Space', true)).toBe('cmd,shift')
+    expect(heldKeys('CommandOrControl+Alt+K', false)).toBe('ctrl,alt')
+    expect(heldKeys('Control+Super+D', false)).toBe('ctrl,win')
+    expect(heldKeys('F5', true)).toBe('')
   })
 })
 
@@ -64,13 +74,13 @@ describe('a dictation', () => {
 
   it('shows what is heard while the person talks, then types the whole of it with their spelling', async () => {
     const { d, s } = make()
-    s.toggle()
+    s.press(); s.release()
     expect(d.show).toHaveBeenCalled(); expect(d.listen).toHaveBeenCalled()
     s.audio(second(2))
     await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
     expect(views.at(-1)).toMatchObject({ state: 'listening', text: 'heard 2 s of Frigade' })
     s.audio(second(1))
-    s.toggle()
+    s.press()
     await vi.runAllTimersAsync()
     expect(d.stopListening).toHaveBeenCalled()
     expect(d.type).toHaveBeenCalledWith('heard 3 s of Frigade')
@@ -78,9 +88,31 @@ describe('a dictation', () => {
     expect(d.hide).toHaveBeenCalled()
   })
 
+  it('held down: letting go types it (push to talk)', async () => {
+    const { d, s } = make()
+    s.press(); s.audio(second(2))
+    await vi.advanceTimersByTimeAsync(HOLD_MS + 100)
+    s.release()
+    await vi.runAllTimersAsync()
+    expect(d.type).toHaveBeenCalledWith('heard 2 s of Frigade')
+  })
+
+  it('a quick tap keeps listening until the next press; presses while the keys are still down count once', async () => {
+    const { d, s } = make()
+    s.press(); s.audio(second(2))
+    s.press()
+    await vi.advanceTimersByTimeAsync(100)
+    s.release()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(s.active()).toBe(true)
+    s.press()
+    await vi.runAllTimersAsync()
+    expect(d.type).toHaveBeenCalledOnce()
+  })
+
   it('escape twice throws a dictation away: nothing typed or kept', async () => {
     const { d, s } = make()
-    s.toggle(); s.audio(second(2))
+    s.press(); s.audio(second(2))
     s.escape(); s.escape()
     await vi.runAllTimersAsync()
     expect(d.type).not.toHaveBeenCalled(); expect(d.save).not.toHaveBeenCalled()
@@ -90,14 +122,14 @@ describe('a dictation', () => {
 
   it('one escape alone does nothing', async () => {
     const { s } = make()
-    s.toggle(); s.escape()
+    s.press(); s.escape()
     await vi.advanceTimersByTimeAsync(2000)
     expect(s.active()).toBe(true)
   })
 
   it('nothing said: nothing typed', async () => {
     const { d, s } = make({ read: async () => '' })
-    s.toggle(); s.audio(second(1)); s.toggle()
+    s.press(); s.release(); s.audio(second(1)); s.press()
     await vi.runAllTimersAsync()
     expect(d.type).not.toHaveBeenCalled()
     expect(d.hide).toHaveBeenCalled()
@@ -105,7 +137,7 @@ describe('a dictation', () => {
 
   it('without permission to paste, says the words are copied and keeps them', async () => {
     const { d, s } = make({ paste: async () => 'no-permission' })
-    s.toggle(); s.audio(second(1)); s.toggle()
+    s.press(); s.release(); s.audio(second(1)); s.press()
     await vi.advanceTimersByTimeAsync(100)
     expect(views.at(-1)).toMatchObject({ state: 'copied', reason: 'no-permission' })
     expect(d.save).toHaveBeenCalled()
@@ -115,7 +147,7 @@ describe('a dictation', () => {
 
   it('a reading that fails says so instead of typing something half done', async () => {
     const { d, s } = make({ read: async (_s, partial) => { if (partial) return 'part'; throw new Error('server gone') } })
-    s.toggle(); s.audio(second(1)); s.toggle()
+    s.press(); s.release(); s.audio(second(1)); s.press()
     await vi.advanceTimersByTimeAsync(100)
     expect(views.at(-1)).toMatchObject({ state: 'error' })
     expect(d.type).not.toHaveBeenCalled()

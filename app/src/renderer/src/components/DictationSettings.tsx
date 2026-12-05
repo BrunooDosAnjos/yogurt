@@ -56,7 +56,7 @@ export function DictationSettings() {
       <div className="settings-row">
         <div className="settings-row-copy">
           <p className="settings-label">{t('Dictate in any app')}</p>
-          <p className="settings-description">{t('Press your shortcut, talk, and press it again. Yogurt types what you said where you were typing. Your voice never leaves this computer.')}</p>
+          <p className="settings-description">{t('Hold your shortcut and talk, or tap it to start and again to stop. Yogurt types what you said where you were typing. Your voice never leaves this computer.')}</p>
         </div>
         <SettingsToggle data-testid="dictation-toggle" role="switch" aria-checked={s.on} aria-label={t('Dictate in any app')} className="settings-toggle"
           onClick={() => { void window.yogurt.dictation.set({ on: !s.on }).then(setS) }}>
@@ -67,7 +67,7 @@ export function DictationSettings() {
         <div className="settings-row-copy">
           <p className="settings-label">{t('Shortcut')}</p>
           <p className="settings-description" data-testid="dictation-shortcut-hint">
-            {recording ? t('Press the keys you want to use.') : s.taken ? t('Another app uses this shortcut. Pick a different one.') : t('Press Escape twice while talking to cancel.')}
+            {recording ? t('Press the keys you want to use.') : s.taken ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')}
           </p>
         </div>
         <button data-testid="dictation-shortcut" className="dictation-shortcut" data-recording={recording} data-taken={s.taken && !recording} onClick={() => setRecording((r) => !r)}

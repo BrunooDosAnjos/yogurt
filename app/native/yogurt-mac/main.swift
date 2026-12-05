@@ -23,6 +23,7 @@
 //   yogurt-mac ax-auth               → asks for Accessibility once (the system's own prompt), then {"trusted":bool}
 //   yogurt-mac paste                 → presses ⌘V in the app in front (dictation: the words are on the clipboard);
 //                                       exit 2 without pressing when Accessibility is off, so Yogurt can ask for it
+//   yogurt-mac held cmd,shift        → returns once one of those keys is let go (dictation's push to talk)
 //   yogurt-mac call-watch MS [--pid N]... ID...
 //                                    → one JSON line every MS ms until stdin closes: the call app's meeting windows as
 //                                       accessibility trees {"t","app","windows":[{"title","id","tree"}]}, or {"t","error"};
@@ -733,6 +734,14 @@ case "paste":
   // the keys go out before the helper ends
   usleep(30_000)
   exit(0)
+case "held":
+  // push to talk: ends once any of the shortcut's modifier keys (cmd, ctrl, alt, shift) is let go, at most 10 minutes
+  guard args.count >= 2 else { fail("held KEYS") }
+  let names: [String: CGEventFlags] = ["cmd": .maskCommand, "ctrl": .maskControl, "alt": .maskAlternate, "shift": .maskShift]
+  let wanted = CGEventFlags(args[1].split(separator: ",").compactMap { names[String($0)] })
+  let start = Date()
+  while !wanted.isEmpty && CGEventSource.flagsState(.combinedSessionState).contains(wanted) && Date().timeIntervalSince(start) < 600 { usleep(15_000) }
+  exit(0)
 case "call-watch":
   guard args.count >= 3, let every = Int(args[1]) else { fail("call-watch MS [--pid N]... BUNDLE_ID...") }
   var rest = Array(args.dropFirst(2)), pids: [pid_t] = []
@@ -741,5 +750,5 @@ case "call-watch":
 case "mic-devices":
   out(["devices": inputDevices()])
 default:
-  fail("usage: yogurt-mac computer-name | calendar-status | calendar-auth | events FROM TO | mic-apps | mic-watch | running-apps ID... | browser-title ID | permissions | media-auth | mic-auth | audio-auth | media-pause | media-resume ID... | mic-devices | ax-auth | paste | call-watch MS [--pid N]... ID...")
+  fail("usage: yogurt-mac computer-name | calendar-status | calendar-auth | events FROM TO | mic-apps | mic-watch | running-apps ID... | browser-title ID | permissions | media-auth | mic-auth | audio-auth | media-pause | media-resume ID... | mic-devices | ax-auth | paste | held KEYS | call-watch MS [--pid N]... ID...")
 }

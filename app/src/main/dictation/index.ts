@@ -1,11 +1,11 @@
 import { BrowserWindow, clipboard, ClipboardItem, globalShortcut, ipcMain, screen, shell, systemPreferences } from 'electron'
 import { join } from 'node:path'
-import { DEFAULT_SHORTCUT, dictationAvailable, type DictationSettings, type DictationView } from '../../shared/dictation'
+import { DEFAULT_SHORTCUT, dictationAvailable, heldKeys, type DictationSettings, type DictationView } from '../../shared/dictation'
 import { floatingType, floatOverFullScreen } from '../float'
 import { loadSettings, updateSettings } from '../settings'
 import { isFake } from '../paths'
 import { createHistory } from './history'
-import { pressPaste } from './paste'
+import { pressPaste, untilReleased } from './paste'
 import { createDictation } from './session'
 
 /** the pill's window: room for two lines of words under the shadow (the pill itself is drawn by CSS, see Dictation.tsx) */
@@ -110,7 +110,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
     if (registered && (!c.on || registered !== c.shortcut)) { globalShortcut.unregister(registered); registered = null }
     taken = false
     if (c.on && !registered) {
-      try { taken = !globalShortcut.register(c.shortcut, () => session.toggle()) } catch { taken = true }
+      const keys = heldKeys(c.shortcut, process.platform === 'darwin')
+      const pressed = () => {
+        const started = !session.active()
+        session.press()
+        // held, it's push to talk: letting go finishes; a tap leaves it listening for the next press
+        if (started && session.active()) void untilReleased(keys).then(() => session.release())
+      }
+      try { taken = !globalShortcut.register(c.shortcut, pressed) } catch { taken = true }
       if (!taken) registered = c.shortcut
       else console.warn(`dictation: the shortcut ${c.shortcut} is taken by another app`)
       // the pill loads ahead, so the first dictation starts listening at once
@@ -158,14 +165,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
   // end-to-end tests: a dictation of so many seconds, as if spoken, without a microphone
   if (isFake()) Object.assign(((globalThis as Record<string, unknown>).__fake__ ??= {}) as object, {
     dictate: async (seconds: number) => {
-      session.toggle()
+      session.press(); session.release()
       session.audio(new Float32Array(16000 * seconds).fill(0.05))
       await new Promise((r) => setTimeout(r, 900))
-      session.toggle()
+      session.press()
     },
     dictationWindow: () => !!win && !win.isDestroyed() && win.isVisible(),
   })
 
   apply()
-  return { apply, toggle: () => session.toggle(), stop() { globalShortcut.unregisterAll(); win?.destroy() } }
+  return { apply, stop() { globalShortcut.unregisterAll(); win?.destroy() } }
 }
