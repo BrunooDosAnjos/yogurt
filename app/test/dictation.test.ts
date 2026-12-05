@@ -6,6 +6,7 @@ import { spellWords } from '../src/main/dictation/words'
 import { createHistory } from '../src/main/dictation/history'
 import { createDictation, HOLD_MS, PARTIAL_EVERY_MS, type DictationView } from '../src/main/dictation/session'
 import { heldKeys } from '../src/shared/dictation'
+import { logLine } from '../src/main/log'
 
 describe('custom words in a dictation', () => {
   it('spells a word as the person typed it, whatever case the model heard', () => {
@@ -176,6 +177,25 @@ describe('a dictation', () => {
     expect(d.save).toHaveBeenCalled()
     await vi.runAllTimersAsync()
     expect(d.hide).toHaveBeenCalled()
+  })
+
+  it('keeps dictated words and raw error text out of the diagnostic log', async () => {
+    const sentinel = 'SENTINEL PRIVATE TEST PHRASE'
+    const recorded: string[] = []
+    const spies = (['warn', 'info', 'error'] as const).map(level =>
+      vi.spyOn(console, level).mockImplementation((...args) => { recorded.push(logLine(level, args)) }))
+    try {
+      const { s } = make({ read: async (_samples, partial) => {
+        if (partial) return sentinel
+        throw new Error(sentinel)
+      } })
+      s.press(); s.release(); s.audio(second())
+      await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+      expect(views.at(-1)?.text).toBe(sentinel)
+      s.press(); await vi.runAllTimersAsync()
+      expect(recorded.join('')).toContain('DICTATION read-failed')
+      expect(recorded.join('')).not.toContain(sentinel)
+    } finally { spies.forEach(spy => spy.mockRestore()) }
   })
 
   it('a reading that fails says so instead of typing something half done', async () => {

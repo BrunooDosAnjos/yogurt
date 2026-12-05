@@ -192,7 +192,7 @@ export type YogurtApi = {
     /** Mac: asks for Accessibility so Yogurt can press paste; true once it may */
     allowPaste(): Promise<boolean>
     audio(samples: Float32Array): void
-    micError(message: string): void
+    micError(): void
     onView(fn: (v: import('./dictation').DictationView) => void): () => void
     onListen(fn: (on: boolean) => void): () => void
     onHistory(fn: () => void): () => void

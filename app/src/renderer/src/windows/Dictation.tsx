@@ -50,10 +50,10 @@ export function Dictation() {
         levels.current = [l[1], l[2] * 0.6 + v * 0.4, v, l[2] * 0.6 + v * 0.4, l[3]].map((x) => x * 0.92)
         levels.current[2] = v
         setBars(levels.current)
-      }).catch((e: Error) => {
+      }).catch(() => {
         if (current.signal.aborted) return
         current.abort(); mic = undefined
-        window.yogurt.dictation.micError(e.message)
+        window.yogurt.dictation.micError()
       })
     })
     return () => { off(); mic?.abort() }

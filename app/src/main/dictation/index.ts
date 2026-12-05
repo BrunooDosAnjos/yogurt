@@ -51,13 +51,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
 
   const transfer = createDictationClipboard()
   const session = createDictation({
-    async read(samples, partial, signal) {
-      const t0 = Date.now()
-      const text = await d.read(samples, partial, signal, d.words())
-      // never the words themselves: how long it took and how much came back
-      if (!partial) console.info('DICTATION', `read ${(samples.length / 16000).toFixed(1)} s in ${Date.now() - t0} ms: ${text.length} characters`)
-      return text
-    },
+    read: (samples, partial, signal) => d.read(samples, partial, signal, d.words()),
     words: d.words,
     type: (text, signal) => isFake() ? Promise.resolve('pasted') : transfer.paste(text, signal),
     show() {
@@ -72,7 +66,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
       // a Mac hands a page without microphone access silence, not an error: ask first (once; System Settings after that)
       if (process.platform === 'darwin') {
         const status = systemPreferences.getMediaAccessStatus('microphone')
-        if (status !== 'granted') { console.warn(`dictation: microphone access is ${status}`); void systemPreferences.askForMediaAccess('microphone') }
+        if (status === 'not-determined') void systemPreferences.askForMediaAccess('microphone').catch(() => {})
       }
       send('dictation:listen')
       // escape twice throws the dictation away; only while listening, so the key stays every app's the rest of the time
@@ -80,8 +74,6 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
     },
     stopListening() {
       send('dictation:stop-listening'); globalShortcut.unregister('Escape')
-      if (heard.samples) console.info('DICTATION', `${(heard.samples / 16000).toFixed(1)} s heard, loudest ${heard.peak.toFixed(3)}`)
-      heard = { samples: 0, peak: 0 }
     },
     send: (view: DictationView) => send('dictation:view', view),
     save(text, ms) { history.add(text, ms); toSettingsWindows('dictation:history-changed') },
@@ -101,7 +93,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
       }
       try { taken = !globalShortcut.register(c.shortcut, pressed) } catch { taken = true }
       if (!taken) registered = c.shortcut
-      else console.warn(`dictation: the shortcut ${c.shortcut} is taken by another app`)
+      else console.warn('DICTATION shortcut-taken')
       // the pill loads ahead, so the first dictation starts listening at once
       pill()
     }
@@ -135,16 +127,13 @@ export function hookDictation(d: { settingsFile: string; profile: string; read(s
     return false
   })
   // the pill's microphone: 16 kHz mono floats
-  // how much audio came in and how loud, for the log: a page without microphone access gets silence, not an error
-  let heard = { samples: 0, peak: 0 }
-  ipcMain.on('dictation:audio', (_e, samples: unknown) => {
-    if (!(samples instanceof Float32Array)) return
-    heard.samples += samples.length
-    for (const v of samples) heard.peak = Math.max(heard.peak, Math.abs(v))
+  ipcMain.on('dictation:audio', (event, samples: unknown) => {
+    if (event.sender !== win?.webContents || !(samples instanceof Float32Array)) return
     session.audio(samples)
   })
-  ipcMain.on('dictation:mic-error', (_e, message: unknown) => {
-    console.warn('dictation: the microphone could not be opened', message)
+  ipcMain.on('dictation:mic-error', (event) => {
+    if (event.sender !== win?.webContents || !session.active()) return
+    console.warn('DICTATION microphone-unavailable')
     session.fail()
   })
 

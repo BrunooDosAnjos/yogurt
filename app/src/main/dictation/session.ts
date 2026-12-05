@@ -77,15 +77,15 @@ export function createDictation(d: {
     if (r.length < TOO_SHORT) { end(r); d.hide(); return }
     d.send({ state: 'finishing', text: r.text })
     let text: string
-    try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch (e) {
+    try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch {
       if (run !== r) return
-      console.error('dictation: reading failed', e)
+      console.warn('DICTATION read-failed')
       end(r); note({ state: 'error', text: '' }); return
     }
     if (run !== r) return
     if (!text) { end(r); d.hide(); return }
     d.save(text, ms)
-    const typed = await d.type(text, r.abort.signal)
+    const typed = await d.type(text, r.abort.signal).catch(() => 'failed' as const)
     if (run !== r) return
     end(r)
     if (typed === 'pasted') d.hide()
