@@ -20,6 +20,7 @@ export function DictationSettings() {
   const [s, setS] = useState<Settings>()
   const [items, setItems] = useState<Dictation[]>([])
   const [recording, setRecording] = useState(false)
+  const [shortcutFocused, setShortcutFocused] = useState(false)
   const picking = useRef(false)
   const shortcutButton = useRef<HTMLButtonElement>(null)
   const [invalid, setInvalid] = useState(false)
@@ -56,7 +57,7 @@ export function DictationSettings() {
     window.addEventListener('blur', cancel)
     return () => { api.pick(false); off(); window.removeEventListener('blur', cancel) }
   }, [recording, cancel, choose])
-  const showFn = mac() && (recording || s?.shortcut === 'Fn')
+  const showFn = mac() && (shortcutFocused || recording || s?.shortcut === 'Fn')
   useEffect(() => {
     if (!showFn) return
     let current = true
@@ -101,7 +102,8 @@ export function DictationSettings() {
           <span className="settings-toggle-knob" />
         </SettingsToggle>
       </div>
-      <div className="settings-row">
+      <div className="settings-row" onFocus={() => setShortcutFocused(true)}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setShortcutFocused(false) }}>
         <div className="settings-row-copy">
           <p className="settings-label">{t('Shortcut')}</p>
           <p className="settings-description" data-testid="dictation-shortcut-hint">
@@ -109,7 +111,7 @@ export function DictationSettings() {
           </p>
           <div id="dictation-key-feedback" aria-live="polite">
             {invalid && <p className="settings-description">{t('That key can’t be used. Try another shortcut.')}</p>}
-            {showFn && (s.fnStatus === 'permission' || !s.canPaste) && <button className="text-action" onClick={() => { void window.yogurt.permissions.request('accessibility').then(() => window.yogurt.dictation.settings()).then(setS) }}>{t('Allow Accessibility to use Fn.')}</button>}
+            {showFn && (s.fnStatus === 'permission' || !s.canPaste) && <button className="text-action" onMouseDown={e => e.preventDefault()} onClick={() => { cancel(); void window.yogurt.permissions.open('accessibility').then(() => window.yogurt.dictation.settings()).then(setS) }}>{t('Allow Accessibility to use Fn.')}</button>}
             {showFn && s.fnStatus === 'unavailable' && <p className="settings-description">{t('Fn is unavailable.')}</p>}
             {showFn && fnAction !== undefined && fnAction !== false && <p className="settings-description">{fnAction && t('macOS also uses Fn.')} {t('In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.')}</p>}
           </div>
