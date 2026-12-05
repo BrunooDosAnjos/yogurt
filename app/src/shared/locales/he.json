@@ -1032,5 +1032,9 @@
   "Shared with meeting transcripts.": "הרשימה משמשת גם לתמלילי פגישות.",
   "No shortcut set.": "לא הוגדר קיצור מקשים.",
   "Clear shortcut": "ניקוי קיצור המקשים",
-  "That key can’t be used. Try another shortcut.": "אי אפשר להשתמש במקש הזה. אפשר לנסות קיצור אחר."
+  "That key can’t be used. Try another shortcut.": "אי אפשר להשתמש במקש הזה. אפשר לנסות קיצור אחר.",
+  "Allow Accessibility to use Fn.": "כדי להשתמש ב־Fn, יש לאפשר גישת נגישות.",
+  "Fn is unavailable.": "המקש Fn אינו זמין.",
+  "macOS also uses Fn.": "גם macOS משתמשת ב־Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "בהגדרות המערכת ← מקלדת, יש לבחור ״ללא פעולה״ עבור ״לחיצה על מקש 🌐 כדי״."
 }

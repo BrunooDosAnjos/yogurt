@@ -1020,5 +1020,9 @@
   "Shared with meeting transcripts.": "Diese Liste gilt auch für Meetingtranskripte.",
   "No shortcut set.": "Kein Tastenkürzel festgelegt.",
   "Clear shortcut": "Tastenkürzel löschen",
-  "That key can’t be used. Try another shortcut.": "Diese Taste lässt sich nicht verwenden. Versuche ein anderes Tastenkürzel."
+  "That key can’t be used. Try another shortcut.": "Diese Taste lässt sich nicht verwenden. Versuche ein anderes Tastenkürzel.",
+  "Allow Accessibility to use Fn.": "Erlaube den Zugriff auf Bedienungshilfen, um Fn zu verwenden.",
+  "Fn is unavailable.": "Fn ist nicht verfügbar.",
+  "macOS also uses Fn.": "macOS verwendet Fn ebenfalls.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Wähle in den Systemeinstellungen → Tastatur für „Beim Drücken der 🌐-Taste“ die Option „Keine Aktion“."
 }

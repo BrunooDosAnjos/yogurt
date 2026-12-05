@@ -996,5 +996,9 @@
   "Shared with meeting transcripts.": "A lista a megbeszélések átirataira is érvényes.",
   "No shortcut set.": "Nincs beállítva billentyűparancs.",
   "Clear shortcut": "Billentyűparancs törlése",
-  "That key can’t be used. Try another shortcut.": "Ez a billentyű nem használható. Próbáljon másik billentyűparancsot."
+  "That key can’t be used. Try another shortcut.": "Ez a billentyű nem használható. Próbáljon másik billentyűparancsot.",
+  "Allow Accessibility to use Fn.": "Az Fn használatához engedélyezze a Kisegítő lehetőségekhez való hozzáférést.",
+  "Fn is unavailable.": "Az Fn nem érhető el.",
+  "macOS also uses Fn.": "A macOS is használja az Fn billentyűt.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "A Rendszerbeállítások → Billentyűzet részen állítsa a „🌐 billentyű lenyomása” beállítást a „Semmittevés” lehetőségre."
 }

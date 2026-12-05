@@ -1020,5 +1020,9 @@
   "Shared with meeting transcripts.": "Listan används även för mötesutskrifter.",
   "No shortcut set.": "Inget kortkommando är inställt.",
   "Clear shortcut": "Rensa kortkommando",
-  "That key can’t be used. Try another shortcut.": "Den här tangenten kan inte användas. Prova ett annat kortkommando."
+  "That key can’t be used. Try another shortcut.": "Den här tangenten kan inte användas. Prova ett annat kortkommando.",
+  "Allow Accessibility to use Fn.": "Tillåt Hjälpmedel för att använda Fn.",
+  "Fn is unavailable.": "Fn är inte tillgänglig.",
+  "macOS also uses Fn.": "macOS använder också Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "I Systeminställningar → Tangentbord ställer du in ”Tryck på 🌐-tangenten för att” på ”Gör ingenting”."
 }

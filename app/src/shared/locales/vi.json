@@ -963,5 +963,9 @@
   "Shared with meeting transcripts.": "Danh sách này cũng được dùng cho bản chép lời cuộc họp.",
   "No shortcut set.": "Chưa đặt phím tắt.",
   "Clear shortcut": "Xóa phím tắt",
-  "That key can’t be used. Try another shortcut.": "Không thể dùng phím này. Hãy thử phím tắt khác."
+  "That key can’t be used. Try another shortcut.": "Không thể dùng phím này. Hãy thử phím tắt khác.",
+  "Allow Accessibility to use Fn.": "Cho phép truy cập Trợ năng để dùng Fn.",
+  "Fn is unavailable.": "Không thể dùng Fn.",
+  "macOS also uses Fn.": "macOS cũng đang dùng Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Trong Cài đặt hệ thống → Bàn phím, đặt “Nhấn phím 🌐 để” thành “Không làm gì”."
 }

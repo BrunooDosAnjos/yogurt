@@ -1020,5 +1020,9 @@
   "Shared with meeting transcripts.": "Listen brukes også i møteutskrifter.",
   "No shortcut set.": "Ingen snarvei er angitt.",
   "Clear shortcut": "Fjern snarvei",
-  "That key can’t be used. Try another shortcut.": "Denne tasten kan ikke brukes. Prøv en annen snarvei."
+  "That key can’t be used. Try another shortcut.": "Denne tasten kan ikke brukes. Prøv en annen snarvei.",
+  "Allow Accessibility to use Fn.": "Tillat Tilgjengelighet for å bruke Fn.",
+  "Fn is unavailable.": "Fn er ikke tilgjengelig.",
+  "macOS also uses Fn.": "macOS bruker også Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "I Systeminnstillinger → Tastatur setter du «Trykk på 🌐-tasten for å» til «Ikke gjør noe»."
 }

@@ -1038,5 +1038,9 @@
   "Shared with meeting transcripts.": "Esta lista também é usada nas transcrições de reuniões.",
   "No shortcut set.": "Nenhum atalho definido.",
   "Clear shortcut": "Limpar atalho",
-  "That key can’t be used. Try another shortcut.": "Não é possível usar esta tecla. Tente outro atalho."
+  "That key can’t be used. Try another shortcut.": "Não é possível usar esta tecla. Tente outro atalho.",
+  "Allow Accessibility to use Fn.": "Permita o acesso à Acessibilidade para usar Fn.",
+  "Fn is unavailable.": "Fn não está disponível.",
+  "macOS also uses Fn.": "O macOS também usa Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Em Ajustes do Sistema → Teclado, defina “Pressionar a tecla 🌐 para” como “Não fazer nada”."
 }

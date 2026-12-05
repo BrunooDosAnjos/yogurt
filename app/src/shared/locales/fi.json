@@ -1026,5 +1026,9 @@
   "Shared with meeting transcripts.": "Samaa luetteloa käytetään myös kokouslitteroinneissa.",
   "No shortcut set.": "Pikanäppäintä ei ole asetettu.",
   "Clear shortcut": "Tyhjennä pikanäppäin",
-  "That key can’t be used. Try another shortcut.": "Tätä näppäintä ei voi käyttää. Kokeile toista pikanäppäintä."
+  "That key can’t be used. Try another shortcut.": "Tätä näppäintä ei voi käyttää. Kokeile toista pikanäppäintä.",
+  "Allow Accessibility to use Fn.": "Salli käyttöapu, jotta voit käyttää Fn-näppäintä.",
+  "Fn is unavailable.": "Fn-näppäin ei ole käytettävissä.",
+  "macOS also uses Fn.": "Myös macOS käyttää Fn-näppäintä.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Valitse Järjestelmäasetukset → Näppäimistö ja aseta ”Painamalla 🌐-näppäintä” arvoon ”Älä tee mitään”."
 }

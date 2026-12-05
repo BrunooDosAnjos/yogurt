@@ -255,6 +255,9 @@ const api: YogurtApi = {
   },
   dictation: {
     settings: () => ipcRenderer.invoke('dictation:settings'),
+    pick: (start) => ipcRenderer.send('dictation:pick', start),
+    fnSystemAction: () => ipcRenderer.invoke('dictation:fn-system-action'),
+    onFnPicked: (cb) => { const f = (_e: unknown, valid: boolean) => cb(valid); ipcRenderer.on('dictation:fn-picked', f); return () => { ipcRenderer.off('dictation:fn-picked', f) } },
     set: (patch) => ipcRenderer.invoke('dictation:set', patch),
     history: () => ipcRenderer.invoke('dictation:history'),
     copy: (id) => ipcRenderer.invoke('dictation:copy', id),

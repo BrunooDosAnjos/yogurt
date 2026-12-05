@@ -963,5 +963,9 @@
   "Shared with meeting transcripts.": "รายการนี้ใช้กับข้อความถอดเสียงการประชุมด้วย",
   "No shortcut set.": "ยังไม่ได้ตั้งค่าปุ่มลัด",
   "Clear shortcut": "ล้างปุ่มลัด",
-  "That key can’t be used. Try another shortcut.": "ใช้ปุ่มนี้ไม่ได้ ลองใช้ปุ่มลัดอื่น"
+  "That key can’t be used. Try another shortcut.": "ใช้ปุ่มนี้ไม่ได้ ลองใช้ปุ่มลัดอื่น",
+  "Allow Accessibility to use Fn.": "อนุญาตการช่วยการเข้าถึงเพื่อใช้ Fn",
+  "Fn is unavailable.": "ไม่สามารถใช้ Fn ได้",
+  "macOS also uses Fn.": "macOS ใช้ Fn อยู่ด้วย",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "ในการตั้งค่าระบบ → แป้นพิมพ์ ตั้งค่า “กดปุ่ม 🌐 เพื่อ” เป็น “ไม่ต้องทำอะไร”"
 }

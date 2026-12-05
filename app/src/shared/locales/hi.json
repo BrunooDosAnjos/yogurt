@@ -1005,5 +1005,9 @@
   "Shared with meeting transcripts.": "यह सूची मीटिंग के ट्रांसक्रिप्ट में भी इस्तेमाल होती है।",
   "No shortcut set.": "कोई शॉर्टकट सेट नहीं है।",
   "Clear shortcut": "शॉर्टकट हटाएँ",
-  "That key can’t be used. Try another shortcut.": "इस कुंजी का उपयोग नहीं किया जा सकता। कोई दूसरा शॉर्टकट आज़माएँ।"
+  "That key can’t be used. Try another shortcut.": "इस कुंजी का उपयोग नहीं किया जा सकता। कोई दूसरा शॉर्टकट आज़माएँ।",
+  "Allow Accessibility to use Fn.": "Fn का उपयोग करने के लिए सुलभता की अनुमति दें।",
+  "Fn is unavailable.": "Fn उपलब्ध नहीं है।",
+  "macOS also uses Fn.": "macOS भी Fn का उपयोग करता है।",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "सिस्टम सेटिंग्ज़ → कीबोर्ड में “🌐 कुंजी दबाने पर” को “कुछ न करें” पर सेट करें।"
 }

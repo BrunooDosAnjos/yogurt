@@ -1039,5 +1039,9 @@
   "Shared with meeting transcripts.": "Lista este folosită și pentru transcrierile ședințelor.",
   "No shortcut set.": "Nu este setată nicio scurtătură.",
   "Clear shortcut": "Șterge scurtătura",
-  "That key can’t be used. Try another shortcut.": "Această tastă nu poate fi folosită. Încearcă altă scurtătură."
+  "That key can’t be used. Try another shortcut.": "Această tastă nu poate fi folosită. Încearcă altă scurtătură.",
+  "Allow Accessibility to use Fn.": "Permite accesul la Accesibilitate pentru a folosi Fn.",
+  "Fn is unavailable.": "Fn nu este disponibilă.",
+  "macOS also uses Fn.": "Și macOS folosește Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "În Configurări sistem → Tastatură, setează „Apasă tasta 🌐 pentru” la „Nicio acțiune”."
 }

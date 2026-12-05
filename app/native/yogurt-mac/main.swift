@@ -23,6 +23,7 @@
 //   yogurt-mac ax-auth               → asks for Accessibility once (the system's own prompt), then {"trusted":bool}
 //   yogurt-mac paste                 → presses ⌘V in the app in front (dictation: the words are on the clipboard);
 //                                       exit 2 without pressing when Accessibility is off, so Yogurt can ask for it
+//   yogurt-mac fn-watch              → standalone Fn down/up/cancel until stdin closes; requires Accessibility
 //   yogurt-mac held cmd,shift        → returns once one of those keys is let go (dictation's push to talk)
 //   yogurt-mac call-watch MS [--pid N]... ID...
 //                                    → one JSON line every MS ms until stdin closes: the call app's meeting windows as
@@ -30,6 +31,7 @@
 //                                       with --pid, only the app processes those mic processes belong to
 import AVFoundation
 import AppKit
+import Carbon.HIToolbox
 import CoreAudio
 import EventKit
 import Foundation
@@ -630,6 +632,52 @@ func watchMic() {
   dispatchMain()
 }
 
+// Only modifier changes enter this tap. The aggregate key-down count disqualifies a chord without reading its keys.
+private final class FnWatch {
+  var tap: CFMachPort?
+  var downAt: UInt32?
+  func send(_ edge: String) { FileHandle.standardOutput.write(Data((edge + "\n").utf8)) }
+  func cancel() { if downAt != nil { downAt = nil; send("cancel") } }
+  func update(_ type: CGEventType, _ event: CGEvent) {
+    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+      cancel()
+      if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+      return
+    }
+    guard type == .flagsChanged else { return }
+    let flags = event.flags
+    guard event.getIntegerValueField(.keyboardEventKeycode) == Int64(kVK_Function),
+          flags.intersection([.maskCommand, .maskControl, .maskAlternate, .maskShift]).isEmpty else {
+      cancel()
+      return
+    }
+    let count = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
+    if flags.contains(.maskSecondaryFn) {
+      if downAt == nil { downAt = count; send("down") }
+    } else if let down = downAt {
+      downAt = nil
+      send(down == count ? "up" : "cancel")
+    }
+  }
+}
+func watchFn() {
+  // A session default tap uses the same Accessibility grant as paste. Never ask for a grant from the helper.
+  guard AXIsProcessTrusted() else { exit(2) }
+  let watch = FnWatch()
+  let mask = CGEventMask(1) << CGEventType.flagsChanged.rawValue
+  guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+    eventsOfInterest: mask, callback: { _, type, event, context in
+      if let context { Unmanaged<FnWatch>.fromOpaque(context).takeUnretainedValue().update(type, event) }
+      return Unmanaged.passUnretained(event)
+    }, userInfo: Unmanaged.passUnretained(watch).toOpaque()) else { exit(1) }
+  watch.tap = tap
+  CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+  CGEvent.tapEnable(tap: tap, enable: true)
+  DispatchQueue.global().async { while readLine() != nil {}; exit(0) }
+  watch.send("ready")
+  withExtendedLifetime(watch) { CFRunLoopRun() }
+}
+
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first {
 case "computer-name":
@@ -738,6 +786,8 @@ case "paste":
   // the keys go out before the helper ends
   usleep(30_000)
   exit(0)
+case "fn-watch":
+  watchFn()
 case "held":
   // push to talk: ends once any of the shortcut's modifier keys (cmd, ctrl, alt, shift) is let go, at most 10 minutes
   guard args.count >= 2 else { fail("held KEYS") }

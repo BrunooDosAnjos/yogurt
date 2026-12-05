@@ -468,5 +468,9 @@
   "Shared with meeting transcripts.": "Shared with meeting transcripts.",
   "No shortcut set.": "No shortcut set.",
   "Clear shortcut": "Clear shortcut",
-  "That key can’t be used. Try another shortcut.": "That key can’t be used. Try another shortcut."
+  "That key can’t be used. Try another shortcut.": "That key can’t be used. Try another shortcut.",
+  "Allow Accessibility to use Fn.": "Allow Accessibility to use Fn.",
+  "Fn is unavailable.": "Fn is unavailable.",
+  "macOS also uses Fn.": "macOS also uses Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”."
 }

@@ -1041,5 +1041,9 @@
   "Shared with meeting transcripts.": "L’elenco viene usato anche nelle trascrizioni delle riunioni.",
   "No shortcut set.": "Nessuna scorciatoia impostata.",
   "Clear shortcut": "Cancella scorciatoia",
-  "That key can’t be used. Try another shortcut.": "Questo tasto non può essere usato. Prova un’altra scorciatoia."
+  "That key can’t be used. Try another shortcut.": "Questo tasto non può essere usato. Prova un’altra scorciatoia.",
+  "Allow Accessibility to use Fn.": "Consenti l’accesso ad Accessibilità per usare Fn.",
+  "Fn is unavailable.": "Fn non è disponibile.",
+  "macOS also uses Fn.": "Anche macOS usa Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "In Impostazioni di Sistema → Tastiera, imposta «Premi il tasto 🌐 per» su «Non fare nulla»."
 }

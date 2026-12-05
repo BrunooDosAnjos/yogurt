@@ -18,10 +18,11 @@ export type DictationView =
 
 export type DictationSettings = {
   on: boolean
-  /** an Electron accelerator, e.g. CommandOrControl+Shift+Space */
+  /** An Electron accelerator, standalone Mac Fn, or the empty string for an explicitly cleared binding. */
   shortcut: string
   /** the shortcut could not be claimed: another app has it */
   taken: boolean
+  fnStatus?: 'ready' | 'permission' | 'unavailable'
   /** Mac: Yogurt may press paste in other apps (Accessibility) */
   canPaste: boolean
   pasteDeferred: boolean
@@ -60,6 +61,7 @@ export function acceleratorOf(e: { key: string; code: string; metaKey: boolean; 
 
 /** An accelerator as the keys a person sees: ⌘⇧Space on a Mac, Ctrl+Shift+Space elsewhere */
 export function shortcutLabel(accel: string, mac: boolean): string {
+  if (mac && accel === 'Fn') return '🌐 Fn'
   const parts = accel.split('+')
   if (!mac) return parts.map((p) => ({ CommandOrControl: 'Ctrl', Control: 'Ctrl', Super: 'Win' } as Record<string, string>)[p] ?? p).join('+')
   const sym: Record<string, string> = { CommandOrControl: '⌘', Command: '⌘', Control: '⌃', Alt: '⌥', Shift: '⇧' }

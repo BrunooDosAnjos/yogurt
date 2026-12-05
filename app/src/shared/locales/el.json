@@ -1023,5 +1023,9 @@
   "Shared with meeting transcripts.": "Η λίστα χρησιμοποιείται και στις απομαγνητοφωνήσεις συσκέψεων.",
   "No shortcut set.": "Δεν έχει οριστεί συντόμευση.",
   "Clear shortcut": "Εκκαθάριση συντόμευσης",
-  "That key can’t be used. Try another shortcut.": "Αυτό το πλήκτρο δεν μπορεί να χρησιμοποιηθεί. Δοκιμάστε άλλη συντόμευση."
+  "That key can’t be used. Try another shortcut.": "Αυτό το πλήκτρο δεν μπορεί να χρησιμοποιηθεί. Δοκιμάστε άλλη συντόμευση.",
+  "Allow Accessibility to use Fn.": "Επιτρέψτε την πρόσβαση στην Προσβασιμότητα για να χρησιμοποιήσετε το Fn.",
+  "Fn is unavailable.": "Το Fn δεν είναι διαθέσιμο.",
+  "macOS also uses Fn.": "Το macOS χρησιμοποιεί επίσης το Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Στις Ρυθμίσεις συστήματος → Πληκτρολόγιο, ορίστε το «Πάτημα πλήκτρου 🌐 για» σε «Καμία ενέργεια»."
 }

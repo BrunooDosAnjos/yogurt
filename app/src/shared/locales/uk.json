@@ -1058,5 +1058,9 @@
   "Shared with meeting transcripts.": "Цей список також використовується для розшифровок зустрічей.",
   "No shortcut set.": "Сполучення клавіш не задано.",
   "Clear shortcut": "Очистити сполучення клавіш",
-  "That key can’t be used. Try another shortcut.": "Цю клавішу не можна використати. Спробуйте інше сполучення."
+  "That key can’t be used. Try another shortcut.": "Цю клавішу не можна використати. Спробуйте інше сполучення.",
+  "Allow Accessibility to use Fn.": "Дозвольте доступ до функцій доступності, щоб використовувати Fn.",
+  "Fn is unavailable.": "Клавіша Fn недоступна.",
+  "macOS also uses Fn.": "macOS також використовує Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "У Системних параметрах → Клавіатура для параметра «При натисканні клавіші 🌐» виберіть «Нічого не робити»."
 }

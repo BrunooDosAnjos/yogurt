@@ -1011,5 +1011,9 @@
   "Shared with meeting transcripts.": "Ginagamit din ang listahang ito sa mga transcript ng pulong.",
   "No shortcut set.": "Walang nakatakdang shortcut.",
   "Clear shortcut": "Alisin ang shortcut",
-  "That key can’t be used. Try another shortcut.": "Hindi magagamit ang key na ito. Subukan ang ibang shortcut."
+  "That key can’t be used. Try another shortcut.": "Hindi magagamit ang key na ito. Subukan ang ibang shortcut.",
+  "Allow Accessibility to use Fn.": "Payagan ang Accessibility para magamit ang Fn.",
+  "Fn is unavailable.": "Hindi magagamit ang Fn.",
+  "macOS also uses Fn.": "Ginagamit din ng macOS ang Fn.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Sa System Settings → Keyboard, itakda ang “Press 🌐 key to” sa “Do Nothing”."
 }

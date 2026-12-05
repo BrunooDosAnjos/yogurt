@@ -996,5 +996,9 @@
   "Shared with meeting transcripts.": "Bu liste toplantı dökümlerinde de kullanılır.",
   "No shortcut set.": "Kısayol ayarlanmamış.",
   "Clear shortcut": "Kısayolu temizle",
-  "That key can’t be used. Try another shortcut.": "Bu tuş kullanılamaz. Başka bir kısayol deneyin."
+  "That key can’t be used. Try another shortcut.": "Bu tuş kullanılamaz. Başka bir kısayol deneyin.",
+  "Allow Accessibility to use Fn.": "Fn kullanmak için Erişilebilirlik izni verin.",
+  "Fn is unavailable.": "Fn kullanılamıyor.",
+  "macOS also uses Fn.": "macOS de Fn tuşunu kullanıyor.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "Sistem Ayarları → Klavye bölümünde “🌐 tuşuna basıldığında” seçeneğini “Hiçbir Şey Yapma” olarak ayarlayın."
 }

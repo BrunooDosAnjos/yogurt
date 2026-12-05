@@ -23,6 +23,7 @@ export function DictationSettings() {
   const picking = useRef(false)
   const shortcutButton = useRef<HTMLButtonElement>(null)
   const [invalid, setInvalid] = useState(false)
+  const [fnAction, setFnAction] = useState<boolean | null>()
   const [copyError, setCopyError] = useState<string>()
   const [copied, setCopied] = useState<string>()
   const refresh = useCallback(() => { void window.yogurt.dictation.history().then(setItems) }, [])
@@ -45,9 +46,25 @@ export function DictationSettings() {
   }, [cancel])
   useEffect(() => {
     if (!recording) return
+    const api = window.yogurt.dictation
+    const off = api.onFnPicked(valid => {
+      if (!picking.current) return
+      if (valid) choose('Fn')
+      else setInvalid(true)
+    })
+    api.pick(true)
     window.addEventListener('blur', cancel)
-    return () => window.removeEventListener('blur', cancel)
-  }, [recording, cancel])
+    return () => { api.pick(false); off(); window.removeEventListener('blur', cancel) }
+  }, [recording, cancel, choose])
+  const showFn = mac() && (recording || s?.shortcut === 'Fn')
+  useEffect(() => {
+    if (!showFn) return
+    let current = true
+    const check = () => { void window.yogurt.dictation.fnSystemAction().then(value => { if (current) setFnAction(value) }) }
+    check()
+    window.addEventListener('focus', check)
+    return () => { current = false; window.removeEventListener('focus', check) }
+  }, [showFn])
 
   function keyDown(e: React.KeyboardEvent) {
     if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) choose(''); return }
@@ -59,11 +76,12 @@ export function DictationSettings() {
     if (e.key !== 'Fn' && e.getModifierState('Fn')) { setInvalid(true); return }
     const accel = acceleratorOf(e, mac())
     if (accel) choose(accel)
-    else if (!['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) setInvalid(true)
+    else if (!['Control', 'Alt', 'Shift', 'Meta'].includes(e.key) && !(mac() && e.key === 'Fn')) setInvalid(true)
   }
   function keyUp(e: React.KeyboardEvent) {
     if (!picking.current) return
-    if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) setInvalid(true)
+    if (mac() && e.key === 'Fn' && !invalid && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) choose('Fn')
+    else if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) setInvalid(true)
   }
 
   if (!s) return null
@@ -91,6 +109,9 @@ export function DictationSettings() {
           </p>
           <div id="dictation-key-feedback" aria-live="polite">
             {invalid && <p className="settings-description">{t('That key can’t be used. Try another shortcut.')}</p>}
+            {showFn && (s.fnStatus === 'permission' || !s.canPaste) && <button className="text-action" onClick={() => { void window.yogurt.permissions.request('accessibility').then(() => window.yogurt.dictation.settings()).then(setS) }}>{t('Allow Accessibility to use Fn.')}</button>}
+            {showFn && s.fnStatus === 'unavailable' && <p className="settings-description">{t('Fn is unavailable.')}</p>}
+            {showFn && fnAction !== undefined && fnAction !== false && <p className="settings-description">{fnAction && t('macOS also uses Fn.')} {t('In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.')}</p>}
           </div>
         </div>
         <div className="dictation-shortcut" data-recording={recording} data-taken={s.taken && !recording} onKeyDownCapture={keyDown} onKeyUp={keyUp}>

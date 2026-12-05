@@ -1075,5 +1075,9 @@
   "Shared with meeting transcripts.": "هذه القائمة مشتركة مع نصوص الاجتماعات.",
   "No shortcut set.": "لم يُعيّن أي اختصار.",
   "Clear shortcut": "مسح الاختصار",
-  "That key can’t be used. Try another shortcut.": "لا يمكن استخدام هذا المفتاح. جرّب اختصارًا آخر."
+  "That key can’t be used. Try another shortcut.": "لا يمكن استخدام هذا المفتاح. جرّب اختصارًا آخر.",
+  "Allow Accessibility to use Fn.": "اسمح بإمكانية الوصول لاستخدام Fn.",
+  "Fn is unavailable.": "مفتاح Fn غير متاح.",
+  "macOS also uses Fn.": "يستخدم macOS مفتاح Fn أيضًا.",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "في إعدادات النظام ← لوحة المفاتيح، اضبط «الضغط على مفتاح 🌐 من أجل» على «عدم القيام بأي شيء»."
 }

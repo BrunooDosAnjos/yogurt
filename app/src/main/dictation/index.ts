@@ -7,6 +7,7 @@ import { isFake } from '../paths'
 import { createHistory } from './history'
 import { untilReleased } from './paste'
 import { createDictationClipboard } from './clipboard'
+import { fnSystemAction, watchFn, type FnEvent } from './fn'
 import { createDictation } from './session'
 
 /** the pill's window: room for two lines of words under the shadow (the pill itself is drawn by CSS, see Dictation.tsx) */
@@ -21,6 +22,10 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   const history = createHistory(join(d.profile, 'dictations.json'))
   let win: BrowserWindow | undefined
   let registered: string | null = null
+  let picker: BrowserWindow | undefined
+  let stopFn: (() => void) | undefined
+  let fnStatus: DictationSettings['fnStatus']
+  let fnDown: 'pick' | 'start' | 'stop' | undefined
   let taken = false
   let latest: DictationView | undefined
   let listening = false
@@ -29,7 +34,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     const s = loadSettings(d.settingsFile)
     return { on: available && s.dictation?.on === true, shortcut: s.dictation?.shortcut ?? DEFAULT_SHORTCUT }
   }
-  const settings = async (): Promise<DictationSettings> => ({ ...conf(), taken, available,
+  const settings = async (): Promise<DictationSettings> => ({ ...conf(), taken, available, fnStatus,
     canPaste: process.platform !== 'darwin' || await d.canPaste(),
     pasteDeferred: loadSettings(d.settingsFile).dictation?.pasteDeferred === true })
   const setPermission = (patch: { pasteDeferred?: boolean; pasteOfferSeen?: boolean }) => {
@@ -103,12 +108,41 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     save(text, ms) { history.add(text, ms); toSettingsWindows('dictation:history-changed') },
   })
 
-  /** claims the shortcut while dictation is on; another app holding it is said in Settings */
-  const apply = () => {
+  function cancelFnPress() {
+    if (fnDown === 'start' && session.active()) session.cancel()
+    fnDown = undefined
+  }
+  function fnEvent(edge: FnEvent) {
+    if (edge === 'ready' || edge === 'permission' || edge === 'unavailable') {
+      if (edge !== 'ready') cancelFnPress()
+      if (edge !== fnStatus) { fnStatus = edge; toSettingsWindows('dictation:settings-changed') }
+    } else if (edge === 'cancel') {
+      if (fnDown === 'pick') picker?.webContents.send('dictation:fn-picked', false)
+      cancelFnPress()
+    } else if (edge === 'down' && !fnDown) {
+      if (picker) fnDown = 'pick'
+      else if (session.active()) fnDown = 'stop'
+      else if (session.press()) fnDown = 'start'
+    } else if (edge === 'up') {
+      if (fnDown === 'pick' && picker?.isFocused()) picker.webContents.send('dictation:fn-picked', true)
+      if (fnDown === 'start') session.release()
+      if (fnDown === 'stop' && session.active()) session.press()
+      fnDown = undefined
+    }
+  }
+
+  /** Suspend the current binding while the field learns its replacement. */
+  const apply = (retryFn = false) => {
     const c = conf()
-    if (registered && (!c.on || registered !== c.shortcut)) { globalShortcut.unregister(registered); registered = null }
+    if (registered && (picker || !c.on || registered !== c.shortcut)) { globalShortcut.unregister(registered); registered = null }
     taken = false
-    if (c.on && c.shortcut && !registered) {
+    const useFn = process.platform === 'darwin' && (!!picker || (c.on && c.shortcut === 'Fn'))
+    if (stopFn && (!useFn || (retryFn && (fnStatus === 'permission' || fnStatus === 'unavailable')))) {
+      stopFn(); stopFn = undefined; cancelFnPress()
+      if (!useFn) fnStatus = undefined
+    }
+    if (useFn && !stopFn && !isFake()) stopFn = watchFn(fnEvent)
+    if (c.on && c.shortcut && !picker && !registered && c.shortcut !== 'Fn') {
       const keys = heldKeys(c.shortcut, process.platform === 'darwin')
       const pressed = () => {
         const signal = session.press()
@@ -118,12 +152,34 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       try { taken = !globalShortcut.register(c.shortcut, pressed) } catch { taken = true }
       if (!taken) registered = c.shortcut
       else console.warn('DICTATION shortcut-taken')
-      // the pill loads ahead, so the first dictation starts listening at once
-      pill()
     }
+    if (c.on && c.shortcut && !picker) pill()
     if ((!c.on || !c.shortcut) && win && !win.isDestroyed()) { session.cancel(); win.destroy(); win = undefined }
   }
 
+  function leavePicker() {
+    picker?.removeListener('blur', endPick)
+    picker?.removeListener('closed', endPick)
+    picker = undefined
+    cancelFnPress()
+  }
+  function endPick() { leavePicker(); apply() }
+  ipcMain.on('dictation:pick', (event, start) => {
+    const owner = BrowserWindow.fromWebContents(event.sender)
+    if (!owner || owner === win || (picker && picker !== owner)) return
+    if (start === true && owner.isFocused() && !picker) {
+      if (session.active()) session.cancel()
+      cancelFnPress()
+      picker = owner
+      owner.once('blur', endPick); owner.once('closed', endPick)
+      apply(true)
+    } else if (start === false && picker === owner) endPick()
+  })
+  ipcMain.handle('dictation:fn-system-action', () => {
+    if (process.platform !== 'darwin' || isFake()) return null
+    apply(true)
+    return fnSystemAction()
+  })
   ipcMain.handle('dictation:settings', () => settings())
   ipcMain.handle('dictation:set', (_e, patch: unknown) => {
     const p = (patch ?? {}) as { on?: unknown; shortcut?: unknown }
@@ -200,5 +256,5 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   })
 
   apply()
-  return { apply, stop() { session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
+  return { apply, stop() { leavePicker(); stopFn?.(); session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
 }

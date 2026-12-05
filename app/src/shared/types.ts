@@ -184,6 +184,9 @@ export type YogurtApi = {
   /** Settings → Dictation and its pill (shared/dictation.ts) */
   dictation: {
     settings(): Promise<import('./dictation').DictationSettings>
+    pick(start: boolean): void
+    fnSystemAction(): Promise<boolean | null>
+    onFnPicked(cb: (valid: boolean) => void): () => void
     set(patch: { on?: boolean; shortcut?: string }): Promise<import('./dictation').DictationSettings>
     history(): Promise<import('./dictation').Dictation[]>
     copy(id: string): Promise<boolean>

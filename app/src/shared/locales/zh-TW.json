@@ -963,5 +963,9 @@
   "Shared with meeting transcripts.": "此列表也用於會議逐字稿。",
   "No shortcut set.": "尚未設定快速鍵。",
   "Clear shortcut": "清除快速鍵",
-  "That key can’t be used. Try another shortcut.": "無法使用此按鍵。請嘗試其他快速鍵。"
+  "That key can’t be used. Try another shortcut.": "無法使用此按鍵。請嘗試其他快速鍵。",
+  "Allow Accessibility to use Fn.": "請允許輔助使用權限以使用 Fn。",
+  "Fn is unavailable.": "無法使用 Fn。",
+  "macOS also uses Fn.": "macOS 也在使用 Fn。",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "在「系統設定」→「鍵盤」中，將「按下 🌐 鍵來」設為「不執行任何動作」。"
 }

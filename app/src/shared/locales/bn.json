@@ -996,5 +996,9 @@
   "Shared with meeting transcripts.": "এই তালিকা মিটিংয়ের প্রতিলিপিতেও ব্যবহৃত হয়।",
   "No shortcut set.": "কোনো শর্টকাট সেট করা নেই।",
   "Clear shortcut": "শর্টকাট মুছুন",
-  "That key can’t be used. Try another shortcut.": "এই কী ব্যবহার করা যাবে না। অন্য শর্টকাট চেষ্টা করুন।"
+  "That key can’t be used. Try another shortcut.": "এই কী ব্যবহার করা যাবে না। অন্য শর্টকাট চেষ্টা করুন।",
+  "Allow Accessibility to use Fn.": "Fn ব্যবহার করতে অ্যাক্সেসিবিলিটির অনুমতি দিন।",
+  "Fn is unavailable.": "Fn উপলভ্য নয়।",
+  "macOS also uses Fn.": "macOS-ও Fn ব্যবহার করে।",
+  "In System Settings → Keyboard, set “Press 🌐 key to” to “Do Nothing”.": "সিস্টেম সেটিংস → কীবোর্ডে «🌐 কী চাপলে» বিকল্পে «কিছুই করবেন না» বেছে নিন।"
 }
