@@ -21,7 +21,7 @@ async function openMic(signal: AbortSignal): Promise<void> {
   const node = ctx.createScriptProcessor(1024, 1, 1)
   node.onaudioprocess = (e) => {
     const samples = new Float32Array(e.inputBuffer.getChannelData(0))
-    window.yogurt.dictation.audio(samples)
+    window.yogurt.dictation.audio(samples, performance.timeOrigin + performance.now() - samples.length * 1000 / RATE)
   }
   source.connect(node); node.connect(ctx.destination)
   signal.addEventListener('abort', () => { node.disconnect(); source.disconnect() }, { once: true })

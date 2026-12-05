@@ -2,6 +2,7 @@ import { MissingDictationModel, type DictationProblem, type DictationView } from
 import { pcmLevel, micFloor, silentSpeech, speechSample, type MeterPacket, type SpeechAnchor } from '../../shared/speechWave'
 import type { DictationDelivery } from './clipboard'
 import { spellWords } from './words'
+import { duckPurr, findPurr, outsidePurr, PURR_SEARCH_SAMPLES } from './purr'
 
 export type { DictationView }
 
@@ -21,6 +22,7 @@ export const HOLD_MS = 400
  * the whole of it, spells the person's own words as they typed them and types it into the app they're in.
  */
 export function createDictation(d: {
+  hasSpeech(samples: Float32Array, signal: AbortSignal): Promise<boolean>
   /** reads 16 kHz mono audio (partial: a quick look while the person is still talking) */
   read(samples: Float32Array, partial: boolean, signal: AbortSignal): Promise<string>
   /** the person's own words, spelled as typed (Settings → Language) */
@@ -34,7 +36,13 @@ export function createDictation(d: {
   send(view: DictationView): void
   save(text: string, ms: number): void
 }) {
-  type Run = { chunks: Float32Array[]; length: number; read: number; voiced: number; floor: number[]; speech: SpeechAnchor; text: string; abort: AbortController; timer?: ReturnType<typeof setInterval>; finishingTimer?: ReturnType<typeof setTimeout>; escapeAt: number; finishing: boolean }
+  type Run = {
+    chunks: Float32Array[]; length: number; firstSampleAt?: number
+    purrRequestedAt?: number; purrSample?: number; previewSpeechFrom?: number
+    read: number; voiced: number; floor: number[]; speech: SpeechAnchor; text: string
+    abort: AbortController; timer?: ReturnType<typeof setInterval>; finishingTimer?: ReturnType<typeof setTimeout>
+    escapeAt: number; finishing: boolean
+  }
   let run: Run | undefined
   let noteTimer: ReturnType<typeof setTimeout> | undefined
   let holding = false, pressedAt = 0
@@ -49,6 +57,25 @@ export function createDictation(d: {
       start = end
     }
     return all
+  }
+  const read = async (r: Run, partial: boolean, from = 0, to = r.length) => {
+    const samples = join(r, from, to)
+    if (r.purrSample === undefined && r.purrRequestedAt !== undefined && r.firstSampleAt !== undefined) {
+      const expected = Math.round((r.purrRequestedAt - r.firstSampleAt) * 16) - from
+      const onset = findPurr(samples, expected)
+      if (onset !== undefined) {
+        r.purrSample = from + onset
+        r.previewSpeechFrom = undefined
+      } else if (from === 0 && samples.length >= expected + PURR_SEARCH_SAMPLES) r.purrRequestedAt = undefined
+    }
+    const onset = r.purrSample === undefined ? undefined : r.purrSample - from
+    if (!partial || r.previewSpeechFrom !== from) {
+      const speech = await d.hasSpeech(onset === undefined ? samples : outsidePurr(samples, onset), r.abort.signal)
+      if (!speech || run !== r || (partial && r.finishing)) return ''
+      if (partial) r.previewSpeechFrom = from
+    }
+    if (onset !== undefined) duckPurr(samples, onset)
+    return d.read(samples, partial, r.abort.signal)
   }
   const end = (r: Run) => {
     clearInterval(r.timer)
@@ -70,7 +97,7 @@ export function createDictation(d: {
     // A quiet tail can finish the last word, but silence must not slide the preview past it.
     const upTo = Math.min(r.length, voiced + TOO_SHORT)
     try {
-      const text = spellWords(await d.read(join(r, Math.max(0, upTo - PARTIAL_TAIL), upTo), true, r.abort.signal), d.words())
+      const text = spellWords(await read(r, true, Math.max(0, upTo - PARTIAL_TAIL), upTo), d.words())
       if (run !== r || r.finishing) return
       r.read = voiced
       if (!text.trim()) return
@@ -87,7 +114,7 @@ export function createDictation(d: {
     if (r.length < TOO_SHORT) { end(r); d.hide(); return }
     r.finishingTimer = setTimeout(() => d.send({ state: 'finishing', text: r.text }), 150)
     let text: string
-    try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch (error) {
+    try { text = spellWords((await read(r, false)).trim(), d.words()) } catch (error) {
       if (run !== r) return
       const problem = error instanceof MissingDictationModel ? 'model' : 'read'
       console.warn(problem === 'model' ? 'DICTATION model-missing' : 'DICTATION read-failed')
@@ -138,9 +165,14 @@ export function createDictation(d: {
       holding = false
       if (run && !run.finishing && Date.now() - pressedAt >= HOLD_MS) void finish(run)
     },
-    /** audio from the pill's microphone, 16 kHz mono */
-    audio(samples: Float32Array) {
-      if (!run || run.finishing) return
+    /** The helper can start before or after the mic. Only its sound in this capture gets ducked. */
+    purrRequested(at: number, signal: AbortSignal) {
+      if (run?.abort.signal === signal && !signal.aborted) run.purrRequestedAt = at
+    },
+    /** Time of the first sample in this 16 kHz mono microphone packet, in epoch milliseconds. */
+    audio(samples: Float32Array, startedAt = performance.timeOrigin + performance.now() - samples.length / 16) {
+      if (!run || run.finishing || !samples.length) return
+      run.firstSampleAt ??= startedAt
       run.chunks.push(samples)
       run.length += samples.length
       const levels = { me: pcmLevel(samples), them: 0 }

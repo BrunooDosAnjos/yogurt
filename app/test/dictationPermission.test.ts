@@ -10,7 +10,7 @@ import { DEFAULT_SHORTCUT } from '../src/shared/dictation'
 const ipc = vi.hoisted(() => ({
   handlers: new Map<string, (...args: any[]) => any>(), keys: new Map<string, () => void>(),
   send: vi.fn(), paste: vi.fn(), copy: vi.fn(), watchFn: vi.fn<(event: (edge: FnEvent) => void) => () => void>(),
-  owner: vi.fn(), hide: vi.fn(), sound: vi.fn<(cue: 'start' | 'done', signal: AbortSignal) => Promise<void>>(),
+  owner: vi.fn(), hide: vi.fn(), sound: vi.fn<(cue: 'start' | 'done', signal: AbortSignal, started?: (at: number) => void) => Promise<void>>(),
 }))
 vi.mock('electron', () => ({
   ipcMain: { handle: (k: string, f: () => void) => ipc.handlers.set(k, f), on: (k: string, f: () => void) => ipc.handlers.set(k, f) },
@@ -24,6 +24,7 @@ vi.mock('electron', () => ({
   systemPreferences: { getMediaAccessStatus: () => 'granted' },
   screen: { getCursorScreenPoint: () => ({}), getDisplayNearestPoint: () => ({ workArea: { x: 0, y: 0, width: 1000, height: 700 } }) },
 }))
+vi.mock('../src/main/dictation/speech', async original => ({ ...await original<object>(), hasDictationSpeech: async () => true }))
 vi.mock('../src/main/dictation/sound', () => ({ playDictationSound: ipc.sound }))
 vi.mock('../src/main/dictation/fn', () => ({ watchFn: ipc.watchFn, fnSystemAction: async () => true }))
 vi.mock('../src/main/float', () => ({ floatingType: vi.fn(), floatOverFullScreen: vi.fn() }))

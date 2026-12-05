@@ -196,7 +196,7 @@ export type YogurtApi = {
     allowPaste(): Promise<boolean>
     pasteExplanation(show: boolean): Promise<import('./dictation').DictationSettings>
     onSettings(fn: () => void): () => void
-    audio(samples: Float32Array): void
+    audio(samples: Float32Array, startedAt: number): void
     micError(blocked: boolean): void
     onView(fn: (v: import('./dictation').DictationView) => void): () => void
     onLevel(cb: (packet: MeterPacket) => void): () => void

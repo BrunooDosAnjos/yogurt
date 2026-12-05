@@ -9,6 +9,7 @@ import { untilReleased } from './paste'
 import { createDictationClipboard } from './clipboard'
 import { fnSystemAction, watchFn, type FnEvent } from './fn'
 import { createDictation } from './session'
+import { hasDictationSpeech } from './speech'
 import { playDictationSound } from './sound'
 
 /** the pill's window: room for two lines of words under the shadow (the pill itself is drawn by CSS, see Dictation.tsx) */
@@ -66,15 +67,16 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   }
   const send = (channel: string, v?: unknown) => { if (win && !win.isDestroyed()) win.webContents.send(channel, v) }
 
-  const play = (which: 'start' | 'done') => {
+  const play = (which: 'start' | 'done', started?: (at: number) => void) => {
     cue?.abort()
     if (!conf().playSounds || isFake()) return
     const controller = cue = new AbortController()
     // Serialize only the sounds. Capture starts independently, including on a quick restart.
-    quiet = quiet.then(() => playDictationSound(which, controller.signal)).catch(() => {})
+    quiet = quiet.then(() => playDictationSound(which, controller.signal, started)).catch(() => {})
   }
   const transfer = createDictationClipboard()
   const session = createDictation({
+    hasSpeech: (samples, signal) => isFake() ? Promise.resolve(true) : hasDictationSpeech(samples, signal),
     read: (samples, partial, signal) => d.read(samples, partial, signal, d.words()),
     words: d.words,
     level: packet => send('dictation:level', packet),
@@ -95,7 +97,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
         if (!granted) { session.fail('microphone-blocked'); return }
         listening = true
         send('dictation:listen')
-        play('start')
+        play('start', process.platform === 'darwin' ? at => session.purrRequested(at, signal) : undefined)
       }
       if (!globalShortcut.isRegistered('Escape')) globalShortcut.register('Escape', () => session.escape())
       const status = process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted'
@@ -234,9 +236,9 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     if (listening) send('dictation:listen')
   })
   // the pill's microphone: 16 kHz mono floats
-  ipcMain.on('dictation:audio', (event, samples: unknown) => {
+  ipcMain.on('dictation:audio', (event, samples: unknown, startedAt: unknown) => {
     if (!listening || event.sender !== win?.webContents || !(samples instanceof Float32Array)) return
-    session.audio(samples)
+    session.audio(samples, typeof startedAt === 'number' && Number.isFinite(startedAt) ? startedAt : undefined)
   })
   ipcMain.on('dictation:mic-error', (event, blocked: unknown) => {
     if (event.sender !== win?.webContents || !session.active()) return

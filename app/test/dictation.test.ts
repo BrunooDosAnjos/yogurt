@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { spellWords } from '../src/main/dictation/words'
 import { createHistory } from '../src/main/dictation/history'
+import * as purr from '../src/main/dictation/purr'
 import { createDictation, HOLD_MS, PARTIAL_EVERY_MS, type DictationView } from '../src/main/dictation/session'
 import type { DictationDelivery } from '../src/main/dictation/clipboard'
 import { heldKeys } from '../src/shared/dictation'
@@ -59,9 +60,10 @@ describe('dictation history', () => {
 describe('a dictation', () => {
   const second = (s = 1) => new Float32Array(16000 * s).fill(0.1)
   let views: DictationView[]
-  const make = (o: { read?: (s: Float32Array, partial: boolean) => Promise<string>; paste?: () => Promise<DictationDelivery> } = {}) => {
+  const make = (o: { hasSpeech?: (samples: Float32Array, signal: AbortSignal) => Promise<boolean>; read?: (s: Float32Array, partial: boolean) => Promise<string>; paste?: () => Promise<DictationDelivery> } = {}) => {
     views = []
     const d = {
+      hasSpeech: vi.fn(o.hasSpeech ?? (async () => true)),
       read: vi.fn(o.read ?? (async (s: Float32Array) => `heard ${Math.round(s.length / 16000)} s of frigade`)),
       words: () => ['Frigade'],
       type: vi.fn(async (_text: string, _signal: AbortSignal, beforePaste: () => void) => {
@@ -213,6 +215,92 @@ describe('a dictation', () => {
     s.press(); s.escape()
     await vi.advanceTimersByTimeAsync(2000)
     expect(s.active()).toBe(true)
+  })
+
+  it('a cue that the recognizer would call “Yeah.” closes like silence, including in the live preview', async () => {
+    const { d, s } = make({ hasSpeech: async () => false, read: async () => 'Yeah.' })
+    s.press(); s.release(); s.audio(second())
+    await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    s.press(); await vi.runAllTimersAsync()
+    expect(d.hasSpeech).toHaveBeenCalledTimes(2)
+    expect(d.read).not.toHaveBeenCalled()
+    expect(d.type).not.toHaveBeenCalled()
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.doneSound).not.toHaveBeenCalled()
+    expect(views.every(v => !v.text)).toBe(true)
+    expect(d.hide).toHaveBeenCalledOnce()
+  })
+
+  it('keeps a genuinely spoken “Yeah.” and checks the final capture after a positive partial', async () => {
+    const { d, s } = make({ read: async () => 'Yeah.' })
+    s.press(); s.release(); s.audio(second())
+    await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    s.audio(second()); await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    s.press(); await vi.runAllTimersAsync()
+    expect(d.hasSpeech).toHaveBeenCalledTimes(2)
+    expect(d.type).toHaveBeenCalledWith('Yeah.', expect.any(AbortSignal), expect.any(Function))
+    expect(d.save).toHaveBeenCalledWith('Yeah.', 2000)
+  })
+
+  it('aligns the requested cue to the microphone and gives Silero and transcription their own audio', async () => {
+    const match = vi.spyOn(purr, 'findPurr').mockReturnValue(320)
+    try {
+      const { d, s } = make(), mic = second()
+      const signal = s.press()!
+      s.release()
+      s.audio(mic, 5000)
+      s.purrRequested(5020, signal)
+      s.press(); await vi.runAllTimersAsync()
+      expect(match).toHaveBeenCalledWith(expect.any(Float32Array), 320)
+      const checked = d.hasSpeech.mock.calls[0][0]
+      expect(checked.subarray(0, 192)).toEqual(new Float32Array(192))
+      expect(checked.subarray(192)).toHaveLength(mic.length - 1120)
+      const decoded = d.read.mock.calls[0][0]
+      expect(decoded).toHaveLength(mic.length)
+      expect(decoded[320 + 500]).toBeCloseTo(0.1 * 10 ** (-18 / 20), 5)
+      expect(mic[320 + 500]).toBeCloseTo(0.1, 5)
+
+      const next = make()
+      next.s.press(); next.s.release()
+      next.s.purrRequested(5020, signal)
+      next.s.audio(mic, 5000); next.s.press(); await vi.runAllTimersAsync()
+      expect(match).toHaveBeenCalledOnce()
+      expect(next.d.hasSpeech.mock.calls[0][0]).toEqual(mic)
+      expect(next.d.read.mock.calls[0][0]).toEqual(mic)
+    } finally { match.mockRestore() }
+  })
+
+  it('checks the preview again after its 15-second window slides past the confirmed speech', async () => {
+    const { d, s } = make({ hasSpeech: async samples => samples[0] > 0.05 })
+    s.press(); s.release(); s.audio(second())
+    await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    s.audio(new Float32Array(16 * 16000).fill(0.04))
+    await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    expect(d.hasSpeech).toHaveBeenCalledTimes(2)
+    expect(d.read).toHaveBeenCalledOnce()
+    s.cancel()
+  })
+
+  it('cancelling during the speech check cannot start a stale read', async () => {
+    let result!: (present: boolean) => void
+    const { d, s } = make({ hasSpeech: () => new Promise(resolve => { result = resolve }) })
+    s.press(); s.release(); s.audio(second()); s.press(); s.cancel()
+    result(true); await vi.runAllTimersAsync()
+    expect(d.read).not.toHaveBeenCalled()
+    expect(d.type).not.toHaveBeenCalled()
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.doneSound).not.toHaveBeenCalled()
+  })
+
+  it('suppresses delivery when the detector fails', async () => {
+    const { d, s } = make({ hasSpeech: async () => { throw Error('fixture') } })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(views.at(-1)).toMatchObject({ state: 'error', problem: 'read', text: '' })
+    expect(d.read).not.toHaveBeenCalled()
+    expect(d.type).not.toHaveBeenCalled()
+    expect(d.save).not.toHaveBeenCalled()
+    expect(d.doneSound).not.toHaveBeenCalled()
   })
 
   it('nothing said: nothing typed', async () => {

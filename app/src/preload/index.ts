@@ -266,7 +266,7 @@ const api: YogurtApi = {
     allowPaste: () => ipcRenderer.invoke('dictation:allow-paste'),
     pasteExplanation: (show) => ipcRenderer.invoke('dictation:paste-explanation', show),
     onSettings: (fn) => { const f = () => fn(); ipcRenderer.on('dictation:settings-changed', f); return () => { ipcRenderer.off('dictation:settings-changed', f) } },
-    audio: (samples) => ipcRenderer.send('dictation:audio', samples),
+    audio: (samples, startedAt) => ipcRenderer.send('dictation:audio', samples, startedAt),
     micError: (blocked) => ipcRenderer.send('dictation:mic-error', blocked),
     onView: (fn) => { const f = (_e: unknown, v: DictationView) => fn(v); ipcRenderer.on('dictation:view', f); return () => { ipcRenderer.off('dictation:view', f) } },
     onLevel: (cb) => onLevel('dictation:level', cb),
