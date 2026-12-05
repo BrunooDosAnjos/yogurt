@@ -9,6 +9,7 @@ import { untilReleased } from './paste'
 import { createDictationClipboard } from './clipboard'
 import { fnSystemAction, watchFn, type FnEvent } from './fn'
 import { createDictation } from './session'
+import { playDictationSound } from './sound'
 
 /** the pill's window: room for two lines of words under the shadow (the pill itself is drawn by CSS, see Dictation.tsx) */
 const W = 520, H = 132
@@ -29,10 +30,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   let taken = false
   let latest: DictationView | undefined
   let listening = false
+  let micRequest: AbortSignal | undefined
+  let cue: AbortController | undefined
+  let quiet = Promise.resolve()
 
   const conf = () => {
     const s = loadSettings(d.settingsFile)
-    return { on: available && s.dictation?.on === true, shortcut: s.dictation?.shortcut ?? DEFAULT_SHORTCUT }
+    return { on: available && s.dictation?.on === true, shortcut: s.dictation?.shortcut ?? DEFAULT_SHORTCUT,
+      playSounds: s.dictation?.playSounds !== false }
   }
   const settings = async (): Promise<DictationSettings> => ({ ...conf(), taken, available, fnStatus,
     canPaste: process.platform !== 'darwin' || await d.canPaste(),
@@ -61,6 +66,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   }
   const send = (channel: string, v?: unknown) => { if (win && !win.isDestroyed()) win.webContents.send(channel, v) }
 
+  const play = (which: 'start' | 'done') => {
+    cue?.abort()
+    if (!conf().playSounds || isFake()) return quiet
+    const controller = cue = new AbortController()
+    // A quick restart also waits for the previous done sound to stop before the mic opens.
+    quiet = quiet.then(() => playDictationSound(which, controller.signal)).catch(() => {})
+    return quiet
+  }
   const transfer = createDictationClipboard()
   const session = createDictation({
     read: (samples, partial, signal) => d.read(samples, partial, signal, d.words()),
@@ -75,10 +88,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       w.showInactive()
     },
     hide() { latest = undefined; if (win && !win.isDestroyed()) win.hide(); globalShortcut.unregister('Escape') },
+    doneSound() { void play('done') },
     listen(signal) {
-      const startMic = (granted: boolean) => {
-        if (signal.aborted || !session.active()) return
+      micRequest = signal
+      const startMic = async (granted: boolean) => {
+        if (micRequest !== signal || signal.aborted) return
         if (!granted) { session.fail('microphone-blocked'); return }
+        await play('start')
+        if (micRequest !== signal || signal.aborted) return
         listening = true
         send('dictation:listen')
       }
@@ -86,10 +103,12 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       const status = process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted'
       if (status === 'not-determined') {
         void systemPreferences.askForMediaAccess('microphone').then(startMic, () => startMic(false))
-      } else if (status === 'granted') startMic(true)
+      } else if (status === 'granted') void startMic(true)
       else queueMicrotask(() => startMic(false))
     },
     stopListening() {
+      micRequest = undefined
+      cue?.abort()
       listening = false
       send('dictation:stop-listening'); globalShortcut.unregister('Escape')
     },
@@ -178,15 +197,17 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   })
   ipcMain.handle('dictation:settings', () => settings())
   ipcMain.handle('dictation:set', (_e, patch: unknown) => {
-    const p = (patch ?? {}) as { on?: unknown; shortcut?: unknown }
+    const p = (patch ?? {}) as { on?: unknown; shortcut?: unknown; playSounds?: unknown }
     const now = loadSettings(d.settingsFile).dictation ?? {}
     if (typeof p.shortcut === 'string' && p.shortcut !== conf().shortcut && session.active()) session.cancel()
     updateSettings(d.settingsFile, { dictation: {
       ...now,
       ...(p.on === true && !now.on ? { pasteDeferred: false } : {}),
       ...(typeof p.on === 'boolean' ? { on: p.on } : {}),
+      ...(typeof p.playSounds === 'boolean' ? { playSounds: p.playSounds } : {}),
       ...(typeof p.shortcut === 'string' && p.shortcut.length < 60 ? { shortcut: p.shortcut } : {}),
     } })
+    if (p.playSounds === false || p.on === false) cue?.abort()
     apply()
     return settings()
   })
@@ -216,7 +237,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   })
   // the pill's microphone: 16 kHz mono floats
   ipcMain.on('dictation:audio', (event, samples: unknown) => {
-    if (event.sender !== win?.webContents || !(samples instanceof Float32Array)) return
+    if (!listening || event.sender !== win?.webContents || !(samples instanceof Float32Array)) return
     session.audio(samples)
   })
   ipcMain.on('dictation:mic-error', (event, blocked: unknown) => {
@@ -237,5 +258,5 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   })
 
   apply()
-  return { apply, stop() { leavePicker(); stopFn?.(); session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
+  return { apply, stop() { cue?.abort(); leavePicker(); stopFn?.(); session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
 }

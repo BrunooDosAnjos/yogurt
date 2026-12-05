@@ -68,7 +68,7 @@ describe('a dictation', () => {
         beforePaste()
         return o.paste ? o.paste() : 'pasted' as const
       }),
-      show: vi.fn(), hide: vi.fn(), listen: vi.fn(), stopListening: vi.fn(),
+      show: vi.fn(), hide: vi.fn(), doneSound: vi.fn(), listen: vi.fn(), stopListening: vi.fn(),
       level: vi.fn(),
       send: (v: DictationView) => { views.push(v) },
       save: vi.fn(),
@@ -122,6 +122,7 @@ describe('a dictation', () => {
     s.escape(); s.escape()
     await vi.runAllTimersAsync()
     expect(d.type).not.toHaveBeenCalled(); expect(d.save).not.toHaveBeenCalled()
+    expect(d.doneSound).not.toHaveBeenCalled()
     expect(d.hide).toHaveBeenCalled()
     expect(s.active()).toBe(false)
   })
@@ -223,38 +224,22 @@ describe('a dictation', () => {
     expect(d.hide).toHaveBeenCalled()
   })
 
-  it('saves a clipboard fallback once, shows Copied for 1.2 seconds and closes', async () => {
-    const { d, s } = make({ paste: async () => 'copied' })
-    s.press(); s.release(); s.audio(second()); s.press()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(d.save).toHaveBeenCalledExactlyOnceWith('heard 1 s of Frigade', 1000)
-    expect(d.save).toHaveBeenCalledBefore(d.type)
-    expect(views.at(-1)).toEqual({ state: 'copied', text: '' })
-    await vi.advanceTimersByTimeAsync(1199)
-    expect(d.hide).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(1)
-    expect(d.hide).toHaveBeenCalledOnce()
-  })
-
-  it('starting again during Copied clears the old dismissal', async () => {
-    const { d, s } = make({ paste: async () => 'copied' })
-    s.press(); s.release(); s.audio(second()); s.press()
-    await vi.advanceTimersByTimeAsync(600)
-    s.press(); s.release()
-    await vi.advanceTimersByTimeAsync(1200)
-    expect(views.at(-1)?.state).toBe('listening')
-    expect(d.hide).not.toHaveBeenCalled()
-    s.cancel()
-  })
-
-  it.each(['pasted', 'secure'] as const)('saves the final phrase once and closes quietly on %s', async result => {
+  it.each(['pasted', 'copied', 'secure'] as const)('saves once and closes immediately on %s', async result => {
     const { d, s } = make({ paste: async () => result })
     s.press(); s.release(); s.audio(second()); s.press()
     await vi.advanceTimersByTimeAsync(0)
     expect(d.save).toHaveBeenCalledExactlyOnceWith('heard 1 s of Frigade', 1000)
     expect(d.save).toHaveBeenCalledBefore(d.type)
     expect(d.hide).toHaveBeenCalledOnce()
-    expect(views.some(v => v.state === 'copied' || v.state === 'error')).toBe(false)
+    expect(views.map(v => v.state)).not.toContain('copied')
+    expect(views.some(v => v.state === 'error')).toBe(false)
+    if (result === 'secure') expect(d.doneSound).not.toHaveBeenCalled()
+    else {
+      expect(d.doneSound).toHaveBeenCalledOnce()
+      expect(d.hide).toHaveBeenCalledBefore(d.doneSound)
+    }
+    expect(s.press()).toBeInstanceOf(AbortSignal)
+    s.cancel()
   })
 
   it('retains history and reports a real clipboard failure without claiming Copied', async () => {
@@ -263,7 +248,7 @@ describe('a dictation', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(d.save).toHaveBeenCalledOnce()
     expect(views.at(-1)).toEqual({ state: 'error', text: '', problem: 'clipboard' })
-    expect(views.some(v => v.state === 'copied')).toBe(false)
+    expect(d.doneSound).not.toHaveBeenCalled()
   })
 
   it('still pastes if saving the history fails', async () => {

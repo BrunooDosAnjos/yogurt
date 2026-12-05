@@ -950,6 +950,7 @@
   "Allow pasting": "允许粘贴",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Yogurt 需要 macOS 的辅助功能权限，才能在你输入的位置按下 ⌘V。如果没有此权限，你说的话会被复制，你可以按 ⌘V 粘贴。",
   "Try it in any text field.": "在任意文本框中试试。",
+  "Play sounds": "播放提示音",
   "Couldn’t copy. Try again.": "无法复制。请重试。",
   "Allow microphone access to dictate.": "请允许访问麦克风以使用听写。",
   "Check your microphone and try again.": "请检查麦克风后重试。",

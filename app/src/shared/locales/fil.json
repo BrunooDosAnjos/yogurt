@@ -998,6 +998,7 @@
   "Allow pasting": "Payagan ang pag-paste",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Kailangan ng Yogurt ng pahintulot sa Accessibility sa macOS para pindutin ang ⌘V kung saan ka nagta-type. Kung walang pahintulot, awtomatikong kinokopya ang sinabi mo at maaari mo itong i-paste gamit ang ⌘V.",
   "Try it in any text field.": "Subukan ito sa anumang text field.",
+  "Play sounds": "Magpatugtog ng mga tunog",
   "Couldn’t copy. Try again.": "Hindi makopya. Subukang muli.",
   "Allow microphone access to dictate.": "Payagan ang paggamit ng mikropono para makapagdikta.",
   "Check your microphone and try again.": "Suriin ang mikropono at subukang muli.",

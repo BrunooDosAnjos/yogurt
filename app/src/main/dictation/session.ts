@@ -15,8 +15,6 @@ const ESCAPE_TWICE_MS = 800
 const TOO_SHORT = 16000 * 0.3
 /** held at least this long, the shortcut is push to talk: letting go types it. Shorter is a tap: press again to finish */
 export const HOLD_MS = 400
-/** A confirmed clipboard fallback gets a short, noninteractive acknowledgment. */
-const COPIED_MS = 1200
 
 /**
  * One dictation at a time: the shortcut starts listening, the words so far show in the pill, the shortcut again reads
@@ -29,7 +27,7 @@ export function createDictation(d: {
   words(): string[]
   /** puts the text into the app in front */
   type(text: string, signal: AbortSignal, beforePaste: () => void): Promise<DictationDelivery>
-  show(): void; hide(): void
+  show(): void; hide(): void; doneSound(): void
   /** the pill's microphone */
   listen(signal: AbortSignal): void; stopListening(): void
   level(packet: MeterPacket): void
@@ -60,10 +58,10 @@ export function createDictation(d: {
     if (!r.finishing) d.stopListening()
     if (run === r) run = undefined
   }
-  const note = (view: DictationView) => {
-    d.send(view)
+  const note = (problem: DictationProblem) => {
+    d.send({ state: 'error', text: '', problem })
     clearTimeout(noteTimer)
-    noteTimer = setTimeout(() => { if (!run) d.hide() }, view.state === 'copied' ? COPIED_MS : 8500)
+    noteTimer = setTimeout(() => { if (!run) d.hide() }, 8500)
   }
 
   const preview = async (r: Run) => {
@@ -93,7 +91,7 @@ export function createDictation(d: {
       if (run !== r) return
       const problem = error instanceof MissingDictationModel ? 'model' : 'read'
       console.warn(problem === 'model' ? 'DICTATION model-missing' : 'DICTATION read-failed')
-      end(r); note({ state: 'error', text: '', problem }); return
+      end(r); note(problem); return
     }
     if (run !== r) return
     if (!text) { end(r); d.hide(); return }
@@ -106,9 +104,9 @@ export function createDictation(d: {
     }).catch(() => 'failed' as const)
     if (run !== r) return
     end(r)
-    if (typed === 'copied') note({ state: 'copied', text: '' })
-    else if (typed === 'failed') note({ state: 'error', text: '', problem: 'clipboard' })
-    else d.hide()
+    if (typed === 'failed') { note('clipboard'); return }
+    d.hide()
+    if (typed === 'pasted' || typed === 'copied') d.doneSound()
   }
 
   const cancel = () => {
@@ -158,7 +156,7 @@ export function createDictation(d: {
       r.escapeAt = now
     },
     /** the microphone couldn't be opened: this dictation ends and the pill says so */
-    fail(problem: DictationProblem) { if (!run || run.finishing) return; end(run); note({ state: 'error', text: '', problem }) },
+    fail(problem: DictationProblem) { if (!run || run.finishing) return; end(run); note(problem) },
     active: () => !!run,
   }
 }

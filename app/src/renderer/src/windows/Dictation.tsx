@@ -52,7 +52,6 @@ export function Dictation() {
 
 export function DictationPill({ view }: { view: DictationView }) {
   let note: string | undefined
-  if (view.state === 'copied') note = t('Copied')
   if (view.state === 'error') {
     switch (view.problem) {
       case 'microphone-blocked': note = t('Allow microphone access to dictate.'); break

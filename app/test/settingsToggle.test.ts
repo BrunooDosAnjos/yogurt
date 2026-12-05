@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { isValidElement, type ReactElement, type ReactNode } from 'react'
 import { Settings } from '../src/renderer/src/screens/Settings'
 import { SettingsToggle } from '../src/renderer/src/components/SettingsToggle'
+import { DictationSettings } from '../src/renderer/src/components/DictationSettings'
 
 // Exercise the real component handlers with persistent hook state, without a browser.
 const hooks = vi.hoisted(() => ({ cells: [] as unknown[], index: 0 }))
@@ -92,4 +93,21 @@ it.each([false, true])('AI app toggles save independently without overwriting si
   expect(readToggle().props['aria-checked']).toBe(fail)
   expect(appState[0].changes).toBe(true)
   expect(retryToast).toHaveBeenCalledTimes(fail ? 1 : 0)
+})
+
+it('the Dictation sound switch uses its visible label and saves only the sound preference', async () => {
+  const initial = { on: false, playSounds: true, available: true, shortcut: 'F8', canPaste: true }
+  const set = vi.fn(async (patch: { playSounds: boolean }) => ({ ...initial, ...patch }))
+  vi.stubGlobal('window', { yogurt: { platform: 'darwin', dictation: { set } } })
+  const settings = host(DictationSettings, [initial, []])
+  const find = () => elements(settings()).find(e => e.props['data-testid'] === 'dictation-sounds')!
+  const toggle = host(() => SettingsToggle(find().props as any))
+  expect(find().type).toBe(SettingsToggle)
+  const label = elements(settings()).find(e => e.props.id === toggle().props['aria-labelledby'])
+  expect(label?.props.children).toBe('Play sounds')
+  expect(toggle().props.role).toBe('switch')
+  expect(toggle().props['aria-checked']).toBe(true)
+  await toggle().props.onClick()
+  expect(set).toHaveBeenCalledExactlyOnceWith({ playSounds: false })
+  expect(toggle().props['aria-checked']).toBe(false)
 })

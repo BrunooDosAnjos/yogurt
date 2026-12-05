@@ -1048,6 +1048,7 @@
   "Allow pasting": "Povolit vložení",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Aby mohl Yogurt na místě, kde píšete, stisknout ⌘V, potřebuje v macOS oprávnění Zpřístupnění. Bez tohoto oprávnění se text zkopíruje a můžete ho vložit pomocí ⌘V.",
   "Try it in any text field.": "Vyzkoušejte to v libovolném textovém poli.",
+  "Play sounds": "Přehrávat zvuky",
   "Couldn’t copy. Try again.": "Kopírování se nezdařilo. Zkuste to znovu.",
   "Allow microphone access to dictate.": "Pro diktování povolte přístup k mikrofonu.",
   "Check your microphone and try again.": "Zkontrolujte mikrofon a zkuste to znovu.",

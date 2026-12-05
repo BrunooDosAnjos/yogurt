@@ -1013,6 +1013,7 @@
   "Allow pasting": "Salli liittäminen",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS tarvitsee käyttöapuluvan, jotta Yogurt voi painaa ⌘V siinä kohdassa, johon kirjoitat. Ilman lupaa sanat kopioidaan, ja voit liittää ne painamalla ⌘V.",
   "Try it in any text field.": "Kokeile missä tahansa tekstikentässä.",
+  "Play sounds": "Toista äänet",
   "Couldn’t copy. Try again.": "Kopiointi epäonnistui. Yritä uudelleen.",
   "Allow microphone access to dictate.": "Salli mikrofonin käyttö sanelua varten.",
   "Check your microphone and try again.": "Tarkista mikrofoni ja yritä uudelleen.",

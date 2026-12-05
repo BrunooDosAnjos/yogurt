@@ -983,6 +983,7 @@
   "Allow pasting": "Beillesztés engedélyezése",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "A macOS Kisegítő lehetőségek engedélyével a Yogurt lenyomhatja a ⌘V billentyűket ott, ahol épp gépelsz. Az engedély nélkül a szöveg a vágólapra kerül, és a ⌘V billentyűkkel illesztheted be.",
   "Try it in any text field.": "Próbáld ki bármelyik szövegmezőben.",
+  "Play sounds": "Hangok lejátszása",
   "Couldn’t copy. Try again.": "Nem sikerült a másolás. Próbáld újra.",
   "Allow microphone access to dictate.": "A diktáláshoz engedélyezd a mikrofon használatát.",
   "Check your microphone and try again.": "Ellenőrizd a mikrofont, és próbáld újra.",

@@ -950,6 +950,7 @@
   "Allow pasting": "Cho phép dán",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS cần quyền Trợ năng để Yogurt có thể nhấn ⌘V tại nơi bạn đang nhập. Nếu không cấp quyền, văn bản của bạn sẽ được sao chép và bạn có thể nhấn ⌘V để dán.",
   "Try it in any text field.": "Hãy thử trong một ô văn bản bất kỳ.",
+  "Play sounds": "Phát âm thanh",
   "Couldn’t copy. Try again.": "Không thể sao chép. Hãy thử lại.",
   "Allow microphone access to dictate.": "Cho phép truy cập micrô để đọc chính tả.",
   "Check your microphone and try again.": "Kiểm tra micrô rồi thử lại.",

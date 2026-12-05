@@ -992,6 +992,7 @@
   "Allow pasting": "पेस्ट करने की अनुमति दें",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "आप जहाँ टाइप कर रहे हैं वहाँ Yogurt को ⌘V दबाने देने के लिए macOS में ऐक्सेसिबिलिटी की अनुमति चाहिए। अनुमति के बिना आपके शब्द कॉपी हो जाते हैं और आप उन्हें ⌘V दबाकर पेस्ट कर सकते हैं।",
   "Try it in any text field.": "इसे किसी भी टेक्स्ट फ़ील्ड में आज़माएँ।",
+  "Play sounds": "ध्वनियाँ चलाएँ",
   "Couldn’t copy. Try again.": "कॉपी नहीं हो सका। फिर कोशिश करें।",
   "Allow microphone access to dictate.": "डिक्टेशन के लिए माइक्रोफ़ोन की अनुमति दें।",
   "Check your microphone and try again.": "अपना माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",

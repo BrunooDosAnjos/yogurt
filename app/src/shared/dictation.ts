@@ -3,7 +3,7 @@
 export type Dictation = { id: string; text: string; at: number; /** how long the person talked */ ms: number }
 
 /**
- * The pill shows a live preview, a slow final read, a confirmed clipboard copy, or a failure.
+ * The pill shows a live preview, a slow final read, or a failure.
  */
 export class MissingDictationModel extends Error {}
 export type DictationProblem = 'microphone-blocked' | 'microphone-device' | 'model' | 'read' | 'clipboard'
@@ -11,11 +11,11 @@ export type DictationProblem = 'microphone-blocked' | 'microphone-device' | 'mod
 export type DictationView =
   | { state: 'listening'; text: string }
   | { state: 'finishing' | 'pasting'; text: string }
-  | { state: 'copied'; text: string }
   | { state: 'error'; text: string; problem: DictationProblem }
 
 export type DictationSettings = {
   on: boolean
+  playSounds: boolean
   /** An Electron accelerator, standalone Mac Fn, or the empty string for an explicitly cleared binding. */
   shortcut: string
   /** the shortcut could not be claimed: another app has it */

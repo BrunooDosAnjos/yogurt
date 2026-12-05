@@ -1025,6 +1025,7 @@
   "Allow pasting": "Permitir colagem",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "O macOS precisa da permissão de Acessibilidade para que o Yogurt pressione ⌘V onde você estiver digitando. Sem essa permissão, seu texto é copiado e você pode colá-lo com ⌘V.",
   "Try it in any text field.": "Experimente em qualquer campo de texto.",
+  "Play sounds": "Reproduzir sons",
   "Couldn’t copy. Try again.": "Não foi possível copiar. Tente novamente.",
   "Allow microphone access to dictate.": "Permita o acesso ao microfone para ditar.",
   "Check your microphone and try again.": "Verifique o microfone e tente novamente.",

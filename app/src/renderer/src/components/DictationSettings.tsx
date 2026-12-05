@@ -126,6 +126,13 @@ export function DictationSettings() {
             onMouseDown={e => e.preventDefault()} onClick={() => { choose(''); shortcutButton.current?.focus() }}><X size={13} aria-hidden="true" /></button>}
         </div>
       </div>
+      <div className="settings-row">
+        <div className="settings-row-copy"><p className="settings-label" id="dictation-sounds-label">{t('Play sounds')}</p></div>
+        <SettingsToggle data-testid="dictation-sounds" role="switch" aria-checked={s.playSounds} aria-labelledby="dictation-sounds-label" className="settings-toggle"
+          onClick={() => window.yogurt.dictation.set({ playSounds: !s.playSounds }).then(setS)}>
+          <span className="settings-toggle-knob" />
+        </SettingsToggle>
+      </div>
       {s.on && !s.canPaste && (s.pasteDeferred
         ? <div className="settings-row"><button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(true).then(setS) }}>{t('Allow pasting')}</button></div>
         : <div className="settings-row dictation-permission" role="group" aria-labelledby="dictation-permission-title" aria-describedby="dictation-permission-why" data-testid="dictation-paste-permission">

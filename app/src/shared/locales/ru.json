@@ -1045,6 +1045,7 @@
   "Allow pasting": "Разрешить вставку",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Чтобы Yogurt мог нажимать ⌘V там, где вы печатаете, macOS требуется разрешение в разделе «Универсальный доступ». Без этого разрешения текст копируется, и вы можете вставить его с помощью ⌘V.",
   "Try it in any text field.": "Попробуйте в любом текстовом поле.",
+  "Play sounds": "Воспроизводить звуки",
   "Couldn’t copy. Try again.": "Не удалось скопировать. Попробуйте ещё раз.",
   "Allow microphone access to dictate.": "Чтобы диктовать, разрешите доступ к микрофону.",
   "Check your microphone and try again.": "Проверьте микрофон и попробуйте ещё раз.",

@@ -983,6 +983,7 @@
   "Allow pasting": "Yapıştırmaya izin ver",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Yogurt’un yazdığın yerde ⌘V tuşlarına basabilmesi için macOS’te Erişilebilirlik izni gerekir. Bu izin olmadan metnin kopyalanır ve ⌘V ile yapıştırabilirsin.",
   "Try it in any text field.": "Herhangi bir metin alanında dene.",
+  "Play sounds": "Sesleri çal",
   "Couldn’t copy. Try again.": "Kopyalanamadı. Tekrar dene.",
   "Allow microphone access to dictate.": "Dikte etmek için mikrofon erişimine izin ver.",
   "Check your microphone and try again.": "Mikrofonunu kontrol edip tekrar dene.",

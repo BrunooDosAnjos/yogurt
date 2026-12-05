@@ -78,6 +78,20 @@ fn main() {
             #[cfg(not(windows))]
             fail("held: Windows only")
         }
+        Some("dictation-sound") => {
+            #[cfg(windows)]
+            {
+                use windows::{core::w, Win32::Media::Audio::{PlaySoundW, SND_ALIAS, SND_NODEFAULT, SND_SYNC, SND_SYSTEM}};
+                let name = match args.get(1).map(String::as_str) {
+                    Some("start") => w!("SystemDefault"),
+                    Some("done") => w!("SystemAsterisk"),
+                    _ => fail("dictation-sound start|done"),
+                };
+                unsafe { let _ = PlaySoundW(name, None, SND_ALIAS | SND_SYNC | SND_NODEFAULT | SND_SYSTEM); }
+            }
+            #[cfg(not(windows))]
+            fail("dictation-sound: Windows only")
+        }
         Some("dictation-clipboard") => {
             #[cfg(windows)]
             match args.get(1).map(String::as_str) {

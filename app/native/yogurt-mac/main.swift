@@ -1,6 +1,7 @@
 // Yogurt's Mac helper: the calendars this Mac already has (iCloud, Google, Exchange… added in System Settings →
 // Internet Accounts) through EventKit, and which apps are using the microphone (Core Audio, macOS 14+).
 // Prints JSON; errors go to stderr with exit 1.
+//   yogurt-mac dictation-sound start|done  → plays the system cue and exits when it ends
 //   yogurt-mac computer-name         → {"name":string}: the name in System Settings, or empty if unavailable
 //   yogurt-mac calendar-status       → {"status":"granted"|"denied"|"notDetermined"}
 //   yogurt-mac calendar-auth         → asks once (the system's own prompt), then the status
@@ -763,6 +764,21 @@ case "media-resume":
   out(["resumed": resumePlayers(Array(args.dropFirst()))])
 case "ax-auth":
   out(["trusted": AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)])
+case "dictation-sound":
+  guard args.count == 2, let name = ["start": "Purr", "done": "Glass"][args[1]] else { fail("dictation-sound start|done") }
+  if let sound = NSSound(named: NSSound.Name(name)) {
+    final class Completion: NSObject, NSSoundDelegate {
+      var finished = false
+      func sound(_ sound: NSSound, didFinishPlaying flag: Bool) { finished = true }
+    }
+    let playback = Completion()
+    sound.delegate = playback
+    if sound.play() {
+      withExtendedLifetime(sound) {
+        while !playback.finished { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.02)) }
+      }
+    }
+  }
 case "dictation-clipboard":
   guard args.count == 2, ["temporary", "copy"].contains(args[1]) else { exit(1) }
   exit(dictationClipboard(.general, temporary: args[1] == "temporary").rawValue)

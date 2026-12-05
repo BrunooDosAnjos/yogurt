@@ -1026,6 +1026,7 @@
   "Allow pasting": "Permite lipirea",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS necesită permisiunea de Accesibilitate pentru ca Yogurt să poată apăsa ⌘V acolo unde scrii. Fără această permisiune, textul este copiat și îl poți lipi cu ⌘V.",
   "Try it in any text field.": "Încearcă în orice câmp de text.",
+  "Play sounds": "Redă sunete",
   "Couldn’t copy. Try again.": "Copierea a eșuat. Încearcă din nou.",
   "Allow microphone access to dictate.": "Permite accesul la microfon pentru a dicta.",
   "Check your microphone and try again.": "Verifică microfonul și încearcă din nou.",

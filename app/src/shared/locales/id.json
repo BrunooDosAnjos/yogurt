@@ -950,6 +950,7 @@
   "Allow pasting": "Izinkan penempelan",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS memerlukan izin Aksesibilitas agar Yogurt dapat menekan ⌘V di tempat Anda mengetik. Tanpa izin ini, teks Anda akan disalin dan Anda dapat menempelkannya dengan ⌘V.",
   "Try it in any text field.": "Coba di kolom teks mana pun.",
+  "Play sounds": "Putar suara",
   "Couldn’t copy. Try again.": "Gagal menyalin. Coba lagi.",
   "Allow microphone access to dictate.": "Izinkan akses mikrofon untuk mendikte.",
   "Check your microphone and try again.": "Periksa mikrofon Anda dan coba lagi.",

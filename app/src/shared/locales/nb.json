@@ -1007,6 +1007,7 @@
   "Allow pasting": "Tillat innliming",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS krever tilgang til Tilgjengelighet for at Yogurt skal kunne trykke på ⌘V der du skriver. Uten tillatelsen blir teksten din kopiert, og du kan lime den inn med ⌘V.",
   "Try it in any text field.": "Prøv det i et hvilket som helst tekstfelt.",
+  "Play sounds": "Spill av lyder",
   "Couldn’t copy. Try again.": "Kunne ikke kopiere. Prøv igjen.",
   "Allow microphone access to dictate.": "Gi tilgang til mikrofonen for å diktere.",
   "Check your microphone and try again.": "Sjekk mikrofonen og prøv igjen.",
