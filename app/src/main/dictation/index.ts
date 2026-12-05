@@ -68,11 +68,10 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
 
   const play = (which: 'start' | 'done') => {
     cue?.abort()
-    if (!conf().playSounds || isFake()) return quiet
+    if (!conf().playSounds || isFake()) return
     const controller = cue = new AbortController()
-    // A quick restart also waits for the previous done sound to stop before the mic opens.
+    // Serialize only the sounds. Capture starts independently, including on a quick restart.
     quiet = quiet.then(() => playDictationSound(which, controller.signal)).catch(() => {})
-    return quiet
   }
   const transfer = createDictationClipboard()
   const session = createDictation({
@@ -88,22 +87,21 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       w.showInactive()
     },
     hide() { latest = undefined; if (win && !win.isDestroyed()) win.hide(); globalShortcut.unregister('Escape') },
-    doneSound() { void play('done') },
+    doneSound() { play('done') },
     listen(signal) {
       micRequest = signal
-      const startMic = async (granted: boolean) => {
+      const startMic = (granted: boolean) => {
         if (micRequest !== signal || signal.aborted) return
         if (!granted) { session.fail('microphone-blocked'); return }
-        await play('start')
-        if (micRequest !== signal || signal.aborted) return
         listening = true
         send('dictation:listen')
+        play('start')
       }
       if (!globalShortcut.isRegistered('Escape')) globalShortcut.register('Escape', () => session.escape())
       const status = process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted'
       if (status === 'not-determined') {
         void systemPreferences.askForMediaAccess('microphone').then(startMic, () => startMic(false))
-      } else if (status === 'granted') void startMic(true)
+      } else if (status === 'granted') startMic(true)
       else queueMicrotask(() => startMic(false))
     },
     stopListening() {

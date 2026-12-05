@@ -130,33 +130,35 @@ function soundFixture() {
   return { service, deps, call, press, audio, read }
 }
 
-it('opens the mic after the start sound ends and excludes every earlier sample from the final transcript', async () => {
+it('opens the mic at the shortcut and retains the first samples while the start sound is still playing', async () => {
   const { service, call, press, audio, read } = soundFixture()
   let finishStart!: () => void, finishDone!: () => void
   ipc.sound.mockImplementationOnce(() => new Promise(resolve => { finishStart = resolve }))
     .mockImplementationOnce(() => new Promise(resolve => { finishDone = resolve }))
   ipc.paste.mockResolvedValue('copied')
-  press(); await vi.advanceTimersByTimeAsync(0)
+  press()
+  expect(ipc.send).toHaveBeenCalledWith('dictation:listen', undefined)
+  audio(0.75) // Speech at the shortcut, before the sound worker even starts.
+  await vi.advanceTimersByTimeAsync(0)
   expect(ipc.sound.mock.calls.map(([cue]) => cue)).toEqual(['start'])
   call('ready', contents)
-  expect(ipc.send).not.toHaveBeenCalledWith('dictation:listen', undefined)
-  audio(0.75) // Even stale IPC during the cue cannot become a transcription sample.
-  expect(ipc.send).not.toHaveBeenCalledWith('dictation:level', expect.anything())
+  audio(0.5) // Speech over the still-playing cue.
   finishStart(); await vi.advanceTimersByTimeAsync(0)
-  expect(ipc.send).toHaveBeenCalledWith('dictation:listen', undefined)
   audio(0.125)
   press(); await vi.advanceTimersByTimeAsync(0)
   expect(read).toHaveBeenCalledOnce()
   const [samples] = read.mock.calls[0]
-  expect(samples.length).toBe(16000)
-  expect(samples.every(value => value === 0.125)).toBe(true)
+  expect(samples.length).toBe(48000)
+  for (const [i, value] of [0.75, 0.5, 0.125].entries()) {
+    expect(samples.subarray(i * 16000, (i + 1) * 16000).every(sample => sample === value)).toBe(true)
+  }
   expect(ipc.sound.mock.calls.map(([cue]) => cue)).toEqual(['start', 'done'])
   expect(ipc.hide).toHaveBeenCalledOnce() // Done is still playing.
   finishDone()
   service.stop()
 })
 
-it('cancels a pending start sound on a quick stop and never reopens the microphone', async () => {
+it('stops the microphone and cancels the cue on a quick stop without reopening capture', async () => {
   const { service, press, read } = soundFixture()
   let finish!: () => void
   ipc.sound.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
@@ -164,7 +166,8 @@ it('cancels a pending start sound on a quick stop and never reopens the micropho
   press(); await vi.advanceTimersByTimeAsync(0)
   expect(ipc.sound.mock.calls[0][1].aborted).toBe(true)
   finish(); await vi.advanceTimersByTimeAsync(0)
-  expect(ipc.send).not.toHaveBeenCalledWith('dictation:listen', undefined)
+  expect(ipc.send.mock.calls.filter(([channel]) => channel === 'dictation:listen')).toHaveLength(1)
+  expect(ipc.send).toHaveBeenCalledWith('dictation:stop-listening', undefined)
   expect(ipc.sound).toHaveBeenCalledTimes(1)
   expect(read).not.toHaveBeenCalled()
   service.stop()
@@ -194,7 +197,7 @@ it('defaults existing profiles to sounds on, applies changes to the active dicta
   reopened.stop()
 })
 
-it('waits for an interrupted finish sound to stop before opening the next microphone', async () => {
+it('opens the next microphone even while an interrupted finish sound is still stopping', async () => {
   const { service, call, press, audio } = soundFixture()
   let ended!: () => void
   ipc.sound.mockResolvedValueOnce(undefined).mockImplementationOnce(() => new Promise(resolve => { ended = resolve }))
@@ -204,8 +207,9 @@ it('waits for an interrupted finish sound to stop before opening the next microp
   await call('set', {}, { playSounds: false })
   press(); await vi.advanceTimersByTimeAsync(0)
   expect(ipc.sound.mock.calls[1][1].aborted).toBe(true)
-  expect(ipc.send).not.toHaveBeenCalledWith('dictation:listen', undefined)
-  ended(); await vi.advanceTimersByTimeAsync(0)
   expect(ipc.send).toHaveBeenCalledWith('dictation:listen', undefined)
+  audio(0.125)
+  ended(); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.send.mock.calls.filter(([channel]) => channel === 'dictation:listen')).toHaveLength(1)
   service.stop()
 })

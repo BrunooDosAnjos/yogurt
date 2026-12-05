@@ -7,7 +7,7 @@ import { Logo } from '../components/Logo'
 const RATE = 16000
 
 /**
- * The microphone, at 16 kHz mono (Chromium resamples), sent to the main process in small pieces. Echo cancellation off: nothing is playing back, and it dulls a voice close to the mic.
+ * Send microphone audio to main in small 16 kHz mono chunks from the start of capture, including speech over the start cue.
  */
 async function openMic(signal: AbortSignal): Promise<void> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } })

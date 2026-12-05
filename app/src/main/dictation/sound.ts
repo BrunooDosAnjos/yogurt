@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { helperPath } from '../calendar'
 
-/** The native helper exits when playback ends. On cancellation, wait for it to actually close before opening the mic. */
+/** Keep successive cues from overlapping. Microphone capture runs independently. */
 export function playDictationSound(cue: 'start' | 'done', signal: AbortSignal): Promise<void> {
   if (signal.aborted) return Promise.resolve()
   return new Promise(resolve => {
