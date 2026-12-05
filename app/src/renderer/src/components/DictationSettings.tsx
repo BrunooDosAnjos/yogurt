@@ -19,6 +19,7 @@ export function DictationSettings() {
   const [s, setS] = useState<Settings>()
   const [items, setItems] = useState<Dictation[]>([])
   const [recording, setRecording] = useState(false)
+  const [copyError, setCopyError] = useState<string>()
   const [copied, setCopied] = useState<string>()
   const refresh = useCallback(() => { void window.yogurt.dictation.history().then(setItems) }, [])
   useEffect(() => {
@@ -50,7 +51,7 @@ export function DictationSettings() {
   if (!s) return null
   if (!s.available) return <div className="settings-group"><div className="settings-row"><p className="settings-description" data-testid="dictation-unavailable">{t('Dictation is not available on Linux.')}</p></div></div>
 
-  const copy = (d: Dictation) => { void window.yogurt.dictation.copy(d.id).then((ok) => { if (!ok) return; setCopied(d.id); setTimeout(() => setCopied((c) => (c === d.id ? undefined : c)), 1500) }) }
+  const copy = (d: Dictation) => { void window.yogurt.dictation.copy(d.id).then((ok) => { setCopyError(ok ? undefined : d.id); if (!ok) return; setCopied(d.id); setTimeout(() => setCopied((c) => (c === d.id ? undefined : c)), 1500) }) }
   const keys = shortcutLabel(s.shortcut, mac())
   return <>
     <div className="settings-group" data-testid="dictation-settings">
@@ -105,6 +106,7 @@ export function DictationSettings() {
             <div className="settings-row-copy">
               <p className="dictation-text">{d.text}</p>
               <p className="settings-description">{when(d.at)}</p>
+              {copyError === d.id && <p role="alert" className="settings-description">{t('Couldn’t copy. Try again.')}</p>}
             </div>
             <div className="dictation-actions">
               <button className="ghost-btn" aria-label={t('Copy')} title={t('Copy')} onClick={() => copy(d)}>{copied === d.id ? <Check size={14} /> : <Copy size={14} />}</button>

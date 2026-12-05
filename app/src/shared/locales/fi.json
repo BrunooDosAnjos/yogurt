@@ -1021,5 +1021,11 @@
   "Saved to Recent dictations.": "Tallennettu viimeisimpiin saneluihin.",
   "Allow pasting": "Salli liittäminen",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS tarvitsee käyttöapuluvan, jotta Yogurt voi painaa ⌘V siinä kohdassa, johon kirjoitat. Voit myös kopioida tekstin viimeisimmistä saneluista.",
-  "Try it in any text field.": "Kokeile missä tahansa tekstikentässä."
+  "Try it in any text field.": "Kokeile missä tahansa tekstikentässä.",
+  "Couldn’t copy. Try again.": "Kopiointi epäonnistui. Yritä uudelleen.",
+  "Couldn’t paste. Copy your words here.": "Liittäminen epäonnistui. Kopioi tekstisi tästä.",
+  "Allow microphone access to dictate.": "Salli mikrofonin käyttö sanelua varten.",
+  "Check your microphone and try again.": "Tarkista mikrofoni ja yritä uudelleen.",
+  "Finish speech model setup in Yogurt.": "Viimeistele puhemallin käyttöönotto Yogurtissa.",
+  "Pasted. Couldn’t save to Recent dictations.": "Liitetty. Tallennus viimeisimpiin saneluihin epäonnistui."
 }

@@ -14,6 +14,7 @@ import { whisperLanguage, type Spoken } from '../../shared/spoken'
 import { basename, dirname, join } from 'node:path'
 import { createWhisperServer, parakeetServerPath, recoverer, vadModelPath, whisperServerPath, type WhisperServer } from './server'
 import { clipStart, hearsClip } from './speedCheck'
+import { MissingDictationModel } from '../../shared/dictation'
 import { createParakeetReader, createTranscriber, type Line, type Target, type Transcribe } from './transcribe'
 import { engineFor, parakeetCovers } from './parakeet'
 import { meetingWords, respell, whisperPrompt } from '../vocab'
@@ -166,7 +167,7 @@ export async function readDictation(samples: Float32Array, o: { partial: boolean
   if (isFake()) return (await import('./fake')).fakeDictation(samples)
   const p = dictationDeps
   const model = p?.modelPath()
-  if (!p || !model) throw new Error('No speech model yet')
+  if (!p || !model) throw new MissingDictationModel()
   const told = whisperLanguage(spokenNow())
   const pk = parakeetTrouble ? undefined : p.parakeet?.()
   const pidBeside = (name: string) => (p.pidFile ? join(dirname(p.pidFile), name) : undefined)

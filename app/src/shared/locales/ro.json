@@ -1034,5 +1034,11 @@
   "Saved to Recent dictations.": "Salvat în Dictări recente.",
   "Allow pasting": "Permite lipirea",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS necesită permisiunea de Accesibilitate pentru ca Yogurt să poată apăsa ⌘V acolo unde scrii. Poți copia textul și din Dictări recente.",
-  "Try it in any text field.": "Încearcă în orice câmp de text."
+  "Try it in any text field.": "Încearcă în orice câmp de text.",
+  "Couldn’t copy. Try again.": "Copierea a eșuat. Încearcă din nou.",
+  "Couldn’t paste. Copy your words here.": "Lipirea a eșuat. Copiază textul de aici.",
+  "Allow microphone access to dictate.": "Permite accesul la microfon pentru a dicta.",
+  "Check your microphone and try again.": "Verifică microfonul și încearcă din nou.",
+  "Finish speech model setup in Yogurt.": "Finalizează configurarea modelului de vorbire în Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Text lipit. Nu s-a putut salva în Dictări recente."
 }

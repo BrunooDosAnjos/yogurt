@@ -991,5 +991,11 @@
   "Saved to Recent dictations.": "সাম্প্রতিক ডিকটেশনে সংরক্ষিত হয়েছে।",
   "Allow pasting": "পেস্ট করার অনুমতি দিন",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "আপনি যেখানে টাইপ করছেন সেখানে Yogurt-কে ⌘V চাপতে দিতে macOS-এর অ্যাক্সেসিবিলিটি অনুমতি প্রয়োজন। সাম্প্রতিক ডিকটেশন থেকেও আপনার কথাগুলো কপি করতে পারেন।",
-  "Try it in any text field.": "যেকোনো টেক্সট ফিল্ডে চেষ্টা করে দেখুন।"
+  "Try it in any text field.": "যেকোনো টেক্সট ফিল্ডে চেষ্টা করে দেখুন।",
+  "Couldn’t copy. Try again.": "কপি করা যায়নি। আবার চেষ্টা করুন।",
+  "Couldn’t paste. Copy your words here.": "পেস্ট করা যায়নি। এখান থেকে আপনার কথাগুলো কপি করুন।",
+  "Allow microphone access to dictate.": "ডিকটেশনের জন্য মাইক্রোফোন ব্যবহারের অনুমতি দিন।",
+  "Check your microphone and try again.": "মাইক্রোফোন পরীক্ষা করে আবার চেষ্টা করুন।",
+  "Finish speech model setup in Yogurt.": "Yogurt-এ স্পিচ মডেল সেটআপ সম্পূর্ণ করুন।",
+  "Pasted. Couldn’t save to Recent dictations.": "পেস্ট হয়েছে। সাম্প্রতিক ডিকটেশনে সংরক্ষণ করা যায়নি।"
 }

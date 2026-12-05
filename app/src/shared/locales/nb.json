@@ -1015,5 +1015,11 @@
   "Saved to Recent dictations.": "Lagret i Nylige dikteringer.",
   "Allow pasting": "Tillat innliming",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS krever tilgang til Tilgjengelighet for at Yogurt skal kunne trykke på ⌘V der du skriver. Du kan også kopiere teksten fra Nylige dikteringer.",
-  "Try it in any text field.": "Prøv det i et hvilket som helst tekstfelt."
+  "Try it in any text field.": "Prøv det i et hvilket som helst tekstfelt.",
+  "Couldn’t copy. Try again.": "Kunne ikke kopiere. Prøv igjen.",
+  "Couldn’t paste. Copy your words here.": "Kunne ikke lime inn. Kopier teksten din her.",
+  "Allow microphone access to dictate.": "Gi tilgang til mikrofonen for å diktere.",
+  "Check your microphone and try again.": "Sjekk mikrofonen og prøv igjen.",
+  "Finish speech model setup in Yogurt.": "Fullfør oppsettet av talemodellen i Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Limt inn. Kunne ikke lagre i Nylige dikteringer."
 }

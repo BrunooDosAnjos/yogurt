@@ -69,16 +69,19 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       w.showInactive()
     },
     hide() { latest = undefined; if (win && !win.isDestroyed()) win.hide(); globalShortcut.unregister('Escape') },
-    listen() {
-      listening = true
-      // a Mac hands a page without microphone access silence, not an error: ask first (once; System Settings after that)
-      if (process.platform === 'darwin') {
-        const status = systemPreferences.getMediaAccessStatus('microphone')
-        if (status === 'not-determined') void systemPreferences.askForMediaAccess('microphone').catch(() => {})
+    listen(signal) {
+      const startMic = (granted: boolean) => {
+        if (signal.aborted || !session.active()) return
+        if (!granted) { session.fail('microphone-blocked'); return }
+        listening = true
+        send('dictation:listen')
       }
-      send('dictation:listen')
-      // escape twice throws the dictation away; only while listening, so the key stays every app's the rest of the time
       if (!globalShortcut.isRegistered('Escape')) globalShortcut.register('Escape', () => session.escape())
+      const status = process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted'
+      if (status === 'not-determined') {
+        void systemPreferences.askForMediaAccess('microphone').then(startMic, () => startMic(false))
+      } else if (status === 'granted') startMic(true)
+      else queueMicrotask(() => startMic(false))
     },
     stopListening() {
       listening = false
@@ -93,7 +96,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
         }
       }
       latest = view
-      if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(view.state !== 'saved' && view.state !== 'copied')
+      if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(view.state !== 'saved' && view.state !== 'copied' && view.state !== 'error')
       send('dictation:view', view)
     },
     save(text, ms) { history.add(text, ms); toSettingsWindows('dictation:history-changed') },
@@ -136,7 +139,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   ipcMain.handle('dictation:history', () => history.list())
   ipcMain.handle('dictation:copy', (_e, id: unknown) => {
     const item = history.list().find((d) => d.id === id)
-    return item ? transfer.copy(item.text) : false
+    return item ? transfer.copy(item.text).catch(() => false) : false
   })
   ipcMain.handle('dictation:remove', (_e, id: unknown) => { if (typeof id === 'string') history.remove(id); return history.list() })
   ipcMain.handle('dictation:clear', () => { history.clear(); return history.list() })
@@ -160,9 +163,9 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   ipcMain.handle('dictation:copy-current', async (event) => {
     const view = latest
     if (event.sender !== win?.webContents || view?.state !== 'saved') return false
-    const ok = await transfer.copy(view.text)
-    if (ok && latest === view) {
-      latest = { state: 'copied', text: '', offerPaste: view.offerPaste }
+    const ok = await transfer.copy(view.text).catch(() => false)
+    if (latest === view) {
+      latest = ok ? { state: 'copied', text: '', offerPaste: view.offerPaste } : { ...view, copyFailed: true }
       send('dictation:view', latest)
     }
     return ok
@@ -177,10 +180,10 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     if (event.sender !== win?.webContents || !(samples instanceof Float32Array)) return
     session.audio(samples)
   })
-  ipcMain.on('dictation:mic-error', (event) => {
+  ipcMain.on('dictation:mic-error', (event, blocked: unknown) => {
     if (event.sender !== win?.webContents || !session.active()) return
     console.warn('DICTATION microphone-unavailable')
-    session.fail()
+    session.fail(blocked === true ? 'microphone-blocked' : 'microphone-device')
   })
 
   // end-to-end tests: a dictation of so many seconds, as if spoken, without a microphone

@@ -958,5 +958,11 @@
   "Saved to Recent dictations.": "Disimpan dalam Imlak terkini.",
   "Allow pasting": "Benarkan tampalan",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS memerlukan kebenaran Kebolehcapaian supaya Yogurt boleh menekan ⌘V di tempat anda menaip. Anda juga boleh menyalin teks daripada Imlak terkini.",
-  "Try it in any text field.": "Cuba dalam mana-mana medan teks."
+  "Try it in any text field.": "Cuba dalam mana-mana medan teks.",
+  "Couldn’t copy. Try again.": "Tidak dapat menyalin. Cuba lagi.",
+  "Couldn’t paste. Copy your words here.": "Tidak dapat menampal. Salin teks anda di sini.",
+  "Allow microphone access to dictate.": "Benarkan akses mikrofon untuk mengimlak.",
+  "Check your microphone and try again.": "Periksa mikrofon anda dan cuba lagi.",
+  "Finish speech model setup in Yogurt.": "Selesaikan persediaan model pertuturan dalam Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Teks ditampal. Tidak dapat menyimpan dalam Imlak terkini."
 }

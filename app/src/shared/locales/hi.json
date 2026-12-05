@@ -1000,5 +1000,11 @@
   "Saved to Recent dictations.": "हाल के डिक्टेशन में सहेजा गया।",
   "Allow pasting": "पेस्ट करने की अनुमति दें",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "आप जहाँ टाइप कर रहे हैं वहाँ Yogurt को ⌘V दबाने देने के लिए macOS में ऐक्सेसिबिलिटी की अनुमति चाहिए। आप हाल के डिक्टेशन से अपना टेक्स्ट कॉपी भी कर सकते हैं।",
-  "Try it in any text field.": "इसे किसी भी टेक्स्ट फ़ील्ड में आज़माएँ।"
+  "Try it in any text field.": "इसे किसी भी टेक्स्ट फ़ील्ड में आज़माएँ।",
+  "Couldn’t copy. Try again.": "कॉपी नहीं हो सका। फिर कोशिश करें।",
+  "Couldn’t paste. Copy your words here.": "पेस्ट नहीं हो सका। अपना टेक्स्ट यहाँ से कॉपी करें।",
+  "Allow microphone access to dictate.": "डिक्टेशन के लिए माइक्रोफ़ोन की अनुमति दें।",
+  "Check your microphone and try again.": "अपना माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",
+  "Finish speech model setup in Yogurt.": "Yogurt में स्पीच मॉडल का सेटअप पूरा करें।",
+  "Pasted. Couldn’t save to Recent dictations.": "पेस्ट हो गया। हाल के डिक्टेशन में सहेजा नहीं जा सका।"
 }

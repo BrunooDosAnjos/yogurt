@@ -958,5 +958,11 @@
   "Saved to Recent dictations.": "บันทึกในการป้อนตามคำบอกล่าสุดแล้ว",
   "Allow pasting": "อนุญาตให้วาง",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS ต้องใช้สิทธิ์การช่วยการเข้าถึงเพื่อให้ Yogurt กด ⌘V ตรงที่คุณกำลังพิมพ์ คุณยังคัดลอกข้อความจากการป้อนตามคำบอกล่าสุดได้ด้วย",
-  "Try it in any text field.": "ลองใช้ในช่องข้อความใดก็ได้"
+  "Try it in any text field.": "ลองใช้ในช่องข้อความใดก็ได้",
+  "Couldn’t copy. Try again.": "คัดลอกไม่สำเร็จ ลองอีกครั้ง",
+  "Couldn’t paste. Copy your words here.": "วางไม่สำเร็จ คัดลอกข้อความของคุณที่นี่",
+  "Allow microphone access to dictate.": "อนุญาตให้เข้าถึงไมโครโฟนเพื่อป้อนตามคำบอก",
+  "Check your microphone and try again.": "ตรวจสอบไมโครโฟนแล้วลองอีกครั้ง",
+  "Finish speech model setup in Yogurt.": "ตั้งค่าโมเดลเสียงพูดใน Yogurt ให้เสร็จ",
+  "Pasted. Couldn’t save to Recent dictations.": "วางแล้ว แต่บันทึกในการป้อนตามคำบอกล่าสุดไม่สำเร็จ"
 }

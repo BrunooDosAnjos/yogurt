@@ -196,7 +196,7 @@ export type YogurtApi = {
     copyCurrent(): Promise<boolean>
     onSettings(fn: () => void): () => void
     audio(samples: Float32Array): void
-    micError(): void
+    micError(blocked: boolean): void
     onView(fn: (v: import('./dictation').DictationView) => void): () => void
     onListen(fn: (on: boolean) => void): () => void
     onHistory(fn: () => void): () => void

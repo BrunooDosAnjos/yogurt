@@ -991,5 +991,11 @@
   "Saved to Recent dictations.": "Son diktelere kaydedildi.",
   "Allow pasting": "Yapıştırmaya izin ver",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Yogurt’un yazdığın yerde ⌘V tuşlarına basabilmesi için macOS’te Erişilebilirlik izni gerekir. Metnini Son dikteler bölümünden de kopyalayabilirsin.",
-  "Try it in any text field.": "Herhangi bir metin alanında dene."
+  "Try it in any text field.": "Herhangi bir metin alanında dene.",
+  "Couldn’t copy. Try again.": "Kopyalanamadı. Tekrar dene.",
+  "Couldn’t paste. Copy your words here.": "Yapıştırılamadı. Metnini buradan kopyala.",
+  "Allow microphone access to dictate.": "Dikte etmek için mikrofon erişimine izin ver.",
+  "Check your microphone and try again.": "Mikrofonunu kontrol edip tekrar dene.",
+  "Finish speech model setup in Yogurt.": "Yogurt’ta konuşma modeli kurulumunu tamamla.",
+  "Pasted. Couldn’t save to Recent dictations.": "Yapıştırıldı. Son diktelere kaydedilemedi."
 }

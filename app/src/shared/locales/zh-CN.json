@@ -958,5 +958,11 @@
   "Saved to Recent dictations.": "已保存到“最近的听写”。",
   "Allow pasting": "允许粘贴",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Yogurt 需要 macOS 的辅助功能权限，才能在你输入的位置按下 ⌘V。你也可以从“最近的听写”中复制文本。",
-  "Try it in any text field.": "在任意文本框中试试。"
+  "Try it in any text field.": "在任意文本框中试试。",
+  "Couldn’t copy. Try again.": "无法复制。请重试。",
+  "Couldn’t paste. Copy your words here.": "无法粘贴。请在此处复制文本。",
+  "Allow microphone access to dictate.": "请允许访问麦克风以使用听写。",
+  "Check your microphone and try again.": "请检查麦克风后重试。",
+  "Finish speech model setup in Yogurt.": "请在 Yogurt 中完成语音模型设置。",
+  "Pasted. Couldn’t save to Recent dictations.": "已粘贴，但无法保存到“最近的听写”。"
 }

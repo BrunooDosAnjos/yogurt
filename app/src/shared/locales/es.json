@@ -1030,5 +1030,11 @@
   "Saved to Recent dictations.": "Guardado en Dictados recientes.",
   "Allow pasting": "Permitir pegar",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS necesita permiso de Accesibilidad para que Yogurt pulse ⌘V donde estás escribiendo. También puedes copiar el texto desde Dictados recientes.",
-  "Try it in any text field.": "Pruébalo en cualquier campo de texto."
+  "Try it in any text field.": "Pruébalo en cualquier campo de texto.",
+  "Couldn’t copy. Try again.": "No se pudo copiar. Inténtalo de nuevo.",
+  "Couldn’t paste. Copy your words here.": "No se pudo pegar. Copia aquí tu texto.",
+  "Allow microphone access to dictate.": "Permite el acceso al micrófono para dictar.",
+  "Check your microphone and try again.": "Comprueba el micrófono e inténtalo de nuevo.",
+  "Finish speech model setup in Yogurt.": "Termina de configurar el modelo de voz en Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Texto pegado. No se pudo guardar en Dictados recientes."
 }

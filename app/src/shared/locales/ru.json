@@ -1053,5 +1053,11 @@
   "Saved to Recent dictations.": "Сохранено в разделе «Недавние диктовки».",
   "Allow pasting": "Разрешить вставку",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Чтобы Yogurt мог нажимать ⌘V там, где вы печатаете, macOS требуется разрешение в разделе «Универсальный доступ». Текст также можно скопировать из раздела «Недавние диктовки».",
-  "Try it in any text field.": "Попробуйте в любом текстовом поле."
+  "Try it in any text field.": "Попробуйте в любом текстовом поле.",
+  "Couldn’t copy. Try again.": "Не удалось скопировать. Попробуйте ещё раз.",
+  "Couldn’t paste. Copy your words here.": "Не удалось вставить. Скопируйте текст здесь.",
+  "Allow microphone access to dictate.": "Чтобы диктовать, разрешите доступ к микрофону.",
+  "Check your microphone and try again.": "Проверьте микрофон и попробуйте ещё раз.",
+  "Finish speech model setup in Yogurt.": "Завершите настройку речевой модели в Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Текст вставлен. Не удалось сохранить его в разделе «Недавние диктовки»."
 }

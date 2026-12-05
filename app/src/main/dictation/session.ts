@@ -1,4 +1,4 @@
-import type { DictationView } from '../../shared/dictation'
+import { MissingDictationModel, type DictationProblem, type DictationView } from '../../shared/dictation'
 import { spellWords } from './words'
 
 export type { DictationView }
@@ -29,7 +29,7 @@ export function createDictation(d: {
   type(text: string, signal: AbortSignal): Promise<'pasted' | 'no-permission' | 'failed'>
   show(): void; hide(): void
   /** the pill's microphone */
-  listen(): void; stopListening(): void
+  listen(signal: AbortSignal): void; stopListening(): void
   send(view: DictationView): void
   save(text: string, ms: number): void
 }) {
@@ -54,7 +54,7 @@ export function createDictation(d: {
   const note = (view: DictationView) => {
     d.send(view)
     clearTimeout(noteTimer)
-    noteTimer = setTimeout(() => { if (!run) d.hide() }, view.state === 'saved' ? 8500 : NOTE_MS)
+    noteTimer = setTimeout(() => { if (!run) d.hide() }, view.state === 'saved' || view.state === 'error' ? 8500 : NOTE_MS)
   }
 
   const preview = async (r: Run) => {
@@ -77,19 +77,22 @@ export function createDictation(d: {
     if (r.length < TOO_SHORT) { end(r); d.hide(); return }
     d.send({ state: 'finishing', text: r.text })
     let text: string
-    try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch {
+    try { text = spellWords((await d.read(join(r), false, r.abort.signal)).trim(), d.words()) } catch (error) {
       if (run !== r) return
-      console.warn('DICTATION read-failed')
-      end(r); note({ state: 'error', text: '' }); return
+      const problem = error instanceof MissingDictationModel ? 'model' : 'read'
+      console.warn(problem === 'model' ? 'DICTATION model-missing' : 'DICTATION read-failed')
+      end(r); note({ state: 'error', text: '', problem }); return
     }
     if (run !== r) return
     if (!text) { end(r); d.hide(); return }
-    d.save(text, ms)
+    let retained = true
+    try { d.save(text, ms) } catch { retained = false; console.warn('DICTATION history-write-failed') }
     const typed = await d.type(text, r.abort.signal).catch(() => 'failed' as const)
     if (run !== r) return
     end(r)
-    if (typed === 'pasted') d.hide()
-    else note({ state: 'saved', text, reason: typed })
+    if (typed !== 'pasted') note({ state: 'saved', text, reason: typed, retained })
+    else if (!retained) note({ state: 'error', text: '', problem: 'history' })
+    else d.hide()
   }
 
   const cancel = () => {
@@ -111,7 +114,7 @@ export function createDictation(d: {
       run = r
       d.send({ state: 'listening', text: '' })
       d.show()
-      d.listen()
+      d.listen(r.abort.signal)
       let busy = false
       r.timer = setInterval(() => { if (busy) return; busy = true; void preview(r).finally(() => { busy = false }) }, PARTIAL_EVERY_MS)
       return r.abort.signal
@@ -135,7 +138,7 @@ export function createDictation(d: {
       r.escapeAt = now
     },
     /** the microphone couldn't be opened: this dictation ends and the pill says so */
-    fail() { if (run) end(run); note({ state: 'error', text: '' }) },
+    fail(problem: DictationProblem) { if (!run || run.finishing) return; end(run); note({ state: 'error', text: '', problem }) },
     active: () => !!run,
   }
 }

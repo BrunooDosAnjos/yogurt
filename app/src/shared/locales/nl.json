@@ -1015,5 +1015,11 @@
   "Saved to Recent dictations.": "Opgeslagen in Recente dictaten.",
   "Allow pasting": "Plakken toestaan",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "macOS heeft toestemming voor Toegankelijkheid nodig zodat Yogurt op ⌘V kan drukken waar je typt. Je kunt je tekst ook uit Recente dictaten kopiëren.",
-  "Try it in any text field.": "Probeer het in een willekeurig tekstveld."
+  "Try it in any text field.": "Probeer het in een willekeurig tekstveld.",
+  "Couldn’t copy. Try again.": "Kopiëren mislukt. Probeer het opnieuw.",
+  "Couldn’t paste. Copy your words here.": "Plakken mislukt. Kopieer je tekst hier.",
+  "Allow microphone access to dictate.": "Geef toegang tot de microfoon om te dicteren.",
+  "Check your microphone and try again.": "Controleer je microfoon en probeer het opnieuw.",
+  "Finish speech model setup in Yogurt.": "Rond de instelling van het spraakmodel af in Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Geplakt. Opslaan in Recente dictaten is mislukt."
 }

@@ -1006,5 +1006,11 @@
   "Saved to Recent dictations.": "Na-save sa Mga kamakailang dictation.",
   "Allow pasting": "Payagan ang pag-paste",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Kailangan ng Yogurt ng pahintulot sa Accessibility sa macOS para pindutin ang ⌘V kung saan ka nagta-type. Maaari mo ring kopyahin ang sinabi mo mula sa Mga kamakailang dictation.",
-  "Try it in any text field.": "Subukan ito sa anumang text field."
+  "Try it in any text field.": "Subukan ito sa anumang text field.",
+  "Couldn’t copy. Try again.": "Hindi makopya. Subukang muli.",
+  "Couldn’t paste. Copy your words here.": "Hindi ma-paste. Kopyahin dito ang sinabi mo.",
+  "Allow microphone access to dictate.": "Payagan ang paggamit ng mikropono para makapagdikta.",
+  "Check your microphone and try again.": "Suriin ang mikropono at subukang muli.",
+  "Finish speech model setup in Yogurt.": "Tapusin ang pag-set up ng speech model sa Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Na-paste. Hindi na-save sa Mga kamakailang dictation."
 }

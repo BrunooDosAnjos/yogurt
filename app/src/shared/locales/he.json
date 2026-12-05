@@ -1027,5 +1027,11 @@
   "Saved to Recent dictations.": "נשמר בהכתבות האחרונות.",
   "Allow pasting": "לאפשר הדבקה",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "כדי ש־Yogurt יוכל ללחוץ על ⌘V במקום ההקלדה, נדרשת הרשאת נגישות ב־macOS. אפשר גם להעתיק את הטקסט מתוך ההכתבות האחרונות.",
-  "Try it in any text field.": "אפשר לנסות בכל שדה טקסט."
+  "Try it in any text field.": "אפשר לנסות בכל שדה טקסט.",
+  "Couldn’t copy. Try again.": "ההעתקה נכשלה. אפשר לנסות שוב.",
+  "Couldn’t paste. Copy your words here.": "ההדבקה נכשלה. אפשר להעתיק את הטקסט מכאן.",
+  "Allow microphone access to dictate.": "כדי להכתיב, יש לאפשר גישה למיקרופון.",
+  "Check your microphone and try again.": "יש לבדוק את המיקרופון ולנסות שוב.",
+  "Finish speech model setup in Yogurt.": "יש להשלים את הגדרת מודל הדיבור ב־Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "הטקסט הודבק. השמירה בהכתבות האחרונות נכשלה."
 }

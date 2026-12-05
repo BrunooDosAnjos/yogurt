@@ -1018,5 +1018,11 @@
   "Saved to Recent dictations.": "Αποθηκεύτηκε στις Πρόσφατες υπαγορεύσεις.",
   "Allow pasting": "Να επιτρέπεται η επικόλληση",
   "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Το macOS απαιτεί άδεια Προσβασιμότητας για να μπορεί το Yogurt να πατά ⌘V εκεί που πληκτρολογείτε. Μπορείτε επίσης να αντιγράψετε το κείμενό σας από τις Πρόσφατες υπαγορεύσεις.",
-  "Try it in any text field.": "Δοκιμάστε το σε οποιοδήποτε πεδίο κειμένου."
+  "Try it in any text field.": "Δοκιμάστε το σε οποιοδήποτε πεδίο κειμένου.",
+  "Couldn’t copy. Try again.": "Η αντιγραφή απέτυχε. Δοκιμάστε ξανά.",
+  "Couldn’t paste. Copy your words here.": "Η επικόλληση απέτυχε. Αντιγράψτε το κείμενό σας από εδώ.",
+  "Allow microphone access to dictate.": "Επιτρέψτε την πρόσβαση στο μικρόφωνο για υπαγόρευση.",
+  "Check your microphone and try again.": "Ελέγξτε το μικρόφωνο και δοκιμάστε ξανά.",
+  "Finish speech model setup in Yogurt.": "Ολοκληρώστε τη ρύθμιση του μοντέλου ομιλίας στο Yogurt.",
+  "Pasted. Couldn’t save to Recent dictations.": "Έγινε επικόλληση. Η αποθήκευση στις Πρόσφατες υπαγορεύσεις απέτυχε."
 }

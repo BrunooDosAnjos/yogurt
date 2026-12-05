@@ -179,6 +179,15 @@ describe('a dictation', () => {
     expect(d.hide).toHaveBeenCalled()
   })
 
+  it('still pastes if saving the history fails', async () => {
+    const { s, d } = make()
+    d.save.mockImplementation(() => { throw new Error('disk full') })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(10)
+    expect(d.type).toHaveBeenCalledOnce()
+    expect(views.at(-1)).toMatchObject({ state: 'error', problem: 'history' })
+  })
+
   it('keeps dictated words and raw error text out of the diagnostic log', async () => {
     const sentinel = 'SENTINEL PRIVATE TEST PHRASE'
     const recorded: string[] = []
