@@ -4,19 +4,19 @@ import { expect, it } from 'vitest'
 import type { DictationView } from '../src/shared/dictation'
 import { DictationPill } from '../src/renderer/src/windows/Dictation'
 
-const pill = (view: DictationView) => renderToStaticMarkup(createElement(DictationPill, { view, bars: [0.5] }))
+const pill = (view: DictationView) => renderToStaticMarkup(createElement(DictationPill, { view }))
 
 it('shows microphone levels only while listening and keeps the final preview during finishing', () => {
-  expect(pill({ state: 'listening', text: '' })).toContain('dictation-bars')
+  expect(pill({ state: 'listening', text: '' })).toContain('dictation-wave')
   for (const text of ['', 'A sample phrase']) {
     const finishing = pill({ state: 'finishing', text })
     expect(finishing).toContain('Finishing…')
-    expect(finishing).not.toContain('dictation-bars')
+    expect(finishing).not.toContain('dictation-wave')
     if (text) expect(finishing).toContain(text)
   }
   for (const view of [
     { state: 'saved', text: 'Sample', reason: 'failed', retained: true },
     { state: 'copied', text: '', offerPaste: true },
     { state: 'error', text: '', problem: 'microphone-blocked' },
-  ] as const) expect(pill(view)).not.toContain('dictation-bars')
+  ] as const) expect(pill(view)).not.toContain('dictation-wave')
 })

@@ -167,8 +167,6 @@ html.dictation { --pill:#232326;--pill-ink:#F7F7FA;--widget-line:#48484D; }
 .dictation-pill:has(.dictation-words:not([data-empty=true])) { border-radius:18px; }
 @keyframes dictation-in { from { opacity:0;transform:translateY(6px) scale(.97); } }
 .dictation-mark { flex:none;color:var(--pill-accent); }
-.dictation-bars { flex:none;display:flex;align-items:center;gap:2.5px;height:18px; }
-.dictation-bars span { width:3px;height:18px;border-radius:2px;background:var(--pill-ink);transform-origin:center;transition:transform 90ms linear; }
 /* the newest words stay in view: two lines at most, older ones scroll off the top */
 .dictation-words { margin:0;min-width:0;max-width:400px;max-height:40px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:20px; }
 .dictation-words[data-empty=true] { color:#A1A1AA; }

@@ -60,6 +60,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   const session = createDictation({
     read: (samples, partial, signal) => d.read(samples, partial, signal, d.words()),
     words: d.words,
+    level: packet => send('dictation:level', packet),
     type: (text, signal) => isFake() ? Promise.resolve('pasted') : transfer.paste(text, signal),
     show() {
       const w = pill()

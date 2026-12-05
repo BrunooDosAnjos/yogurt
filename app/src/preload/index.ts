@@ -9,6 +9,12 @@ import { capabilities, platformOf } from '../shared/platform'
 import { phoneCompanionOn, type CompanionStatus } from '../shared/companion'
 import type { AutoExportState, ChatView, ConversationSummary, ConversationView, NoteView, PromptAction, PromptView, SetupState, UpdateStatus, WidgetView, YogurtApi } from '../shared/types'
 
+function onLevel(channel: 'widget:level' | 'dictation:level', cb: (packet: MeterPacket) => void) {
+  const on = (_event: unknown, packet: MeterPacket) => cb(packet)
+  ipcRenderer.on(channel, on)
+  return () => { ipcRenderer.off(channel, on) }
+}
+
 const api: YogurtApi = {
   reportRendererError: report => ipcRenderer.send('renderer:error', report),
   platform: process.platform,
@@ -57,11 +63,7 @@ const api: YogurtApi = {
       ipcRenderer.on('widget:state', on)
       return () => { ipcRenderer.removeListener('widget:state', on) }
     },
-    onLevel: (cb) => {
-      const on = (_e: unknown, lv: MeterPacket) => cb(lv)
-      ipcRenderer.on('widget:level', on)
-      return () => { ipcRenderer.removeListener('widget:level', on) }
-    },
+    onLevel: (cb) => onLevel('widget:level', cb),
     open: () => { ipcRenderer.send('widget:open') },
     stop: () => { ipcRenderer.send('widget:stop') },
     layout: () => ipcRenderer.invoke('widget:layout'),
@@ -266,6 +268,7 @@ const api: YogurtApi = {
     audio: (samples) => ipcRenderer.send('dictation:audio', samples),
     micError: (blocked) => ipcRenderer.send('dictation:mic-error', blocked),
     onView: (fn) => { const f = (_e: unknown, v: DictationView) => fn(v); ipcRenderer.on('dictation:view', f); return () => { ipcRenderer.off('dictation:view', f) } },
+    onLevel: (cb) => onLevel('dictation:level', cb),
     onListen: (fn) => { const on = () => fn(true), off = () => fn(false); ipcRenderer.on('dictation:listen', on); ipcRenderer.on('dictation:stop-listening', off); ipcRenderer.send('dictation:ready'); return () => { ipcRenderer.off('dictation:listen', on); ipcRenderer.off('dictation:stop-listening', off) } },
     onHistory: (fn) => { const f = () => fn(); ipcRenderer.on('dictation:history-changed', f); return () => { ipcRenderer.off('dictation:history-changed', f) } },
   },

@@ -65,6 +65,7 @@ describe('a dictation', () => {
       words: () => ['Frigade'],
       type: vi.fn(o.paste ?? (async () => 'pasted' as const)),
       show: vi.fn(), hide: vi.fn(), listen: vi.fn(), stopListening: vi.fn(),
+      level: vi.fn(),
       send: (v: DictationView) => { views.push(v) },
       save: vi.fn(),
     }
