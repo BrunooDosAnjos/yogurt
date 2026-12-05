@@ -58,7 +58,7 @@ export function DictationSettings() {
       <div className="settings-row">
         <div className="settings-row-copy">
           <p className="settings-label">{t('Dictate in any app')}</p>
-          <p className="settings-description">{t('Hold your shortcut and talk, or tap it to start and again to stop. Yogurt types what you said where you were typing. Your voice never leaves this computer.')}</p>
+          <p className="settings-description">{t('Speech is processed on this computer.')}</p>
         </div>
         <SettingsToggle data-testid="dictation-toggle" role="switch" aria-checked={s.on} aria-label={t('Dictate in any app')} className="settings-toggle"
           onClick={() => window.yogurt.dictation.set({ on: !s.on }).then(setS)}>
@@ -69,12 +69,12 @@ export function DictationSettings() {
         <div className="settings-row-copy">
           <p className="settings-label">{t('Shortcut')}</p>
           <p className="settings-description" data-testid="dictation-shortcut-hint">
-            {recording ? t('Press the keys you want to use.') : s.taken ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')} {!recording && !s.taken && t('Try it in any text field.')}
+            {s.taken && !recording ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')} {!recording && !s.taken && t('Try it in any text field.')}
           </p>
         </div>
         <button data-testid="dictation-shortcut" className="dictation-shortcut" data-recording={recording} data-taken={s.taken && !recording} onClick={() => setRecording((r) => !r)}
-          aria-label={recording ? t('Press the keys you want to use.') : t('Change shortcut {keys}', { keys })}>
-          {recording ? t('Recording…') : <kbd dir="ltr">{keys}</kbd>}
+          aria-label={recording ? t('Press new shortcut') : t('Change shortcut {keys}', { keys })}>
+          {recording ? t('Press new shortcut') : <kbd dir="ltr">{keys}</kbd>}
         </button>
       </div>
       {s.on && !s.canPaste && (s.pasteDeferred
@@ -90,7 +90,7 @@ export function DictationSettings() {
         </div>
       </div>)}
       {s.on && <div className="settings-row">
-        <p className="settings-description">{t('Names and words you added in Language settings are spelled your way.')}</p>
+        <p className="settings-description"><button className="text-action" onClick={() => window.yogurt.nav.go('/settings/custom-words')}>{t('Custom words')}</button></p>
       </div>}
     </div>
 

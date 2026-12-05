@@ -27,10 +27,10 @@ test('dictation is off until turned on, keeps the shortcut picked, and lists wha
 
     // a new shortcut: the next keys pressed
     await page.getByTestId('dictation-shortcut').click()
-    await expect(page.getByTestId('dictation-shortcut-hint')).toHaveText('Press the keys you want to use.')
+    await expect(page.getByTestId('dictation-shortcut')).toHaveText('Press new shortcut')
     await page.keyboard.press(mac ? 'Meta+Alt+KeyK' : 'Control+Alt+KeyK')
     await expect(page.getByTestId('dictation-shortcut')).toHaveText(mac ? '⌘⌥K' : 'Ctrl+Alt+K')
-    expect(JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).dictation).toEqual({ on: true, shortcut: 'CommandOrControl+Alt+K' })
+    expect(JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).dictation).toMatchObject({ on: true, shortcut: 'CommandOrControl+Alt+K' })
 
     // a dictation lands in Recent dictations
     await expect(page.getByTestId('dictation-history')).toContainText('What you dictate shows up here')

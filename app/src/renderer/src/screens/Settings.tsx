@@ -327,7 +327,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
           <div data-testid="settings-language" className="settings-group">
             <SummaryLanguage />
             <SpokenSetting />
-            <Jargon />
+            <Jargon reveal={focus === 'custom-words'} />
           </div>
           <h2 className="settings-section-heading">{t('Summary')}</h2>
           <div className="settings-group">
