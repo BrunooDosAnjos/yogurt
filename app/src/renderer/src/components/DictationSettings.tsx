@@ -94,7 +94,7 @@ export function DictationSettings() {
       </div>}
     </div>
 
-    {s.on && <>
+    {(s.on || items.length > 0) && <>
       <div className="dictation-history-head">
         <h2 className="settings-section-heading">{t('Recent dictations')}</h2>
         {items.length > 0 && <button className="ghost-btn dictation-clear" data-testid="dictation-clear" onClick={() => { void window.yogurt.dictation.clear().then(setItems) }}>{t('Clear all')}</button>}
@@ -102,7 +102,7 @@ export function DictationSettings() {
       <ul className="dictation-history" data-testid="dictation-history">
         {items.length === 0
           ? <li className="settings-description">{t('What you dictate shows up here, so you can copy it again.')}</li>
-          : items.slice(0, 100).map((d) => <li className="dictation-item" key={d.id} data-testid="dictation-item">
+          : items.map((d) => <li className="dictation-item" key={d.id} data-testid="dictation-item">
             <div className="settings-row-copy">
               <p className="dictation-text">{d.text}</p>
               <time className="dictation-time" dateTime={new Date(d.at).toISOString()}>{when(d.at)}</time>
