@@ -35,15 +35,20 @@ export function createDictation(d: {
   send(view: DictationView): void
   save(text: string, ms: number): void
 }) {
-  type Run = { chunks: Float32Array[]; length: number; read: number; floor: number[]; speech: SpeechAnchor; text: string; abort: AbortController; timer?: ReturnType<typeof setInterval>; escapeAt: number; finishing: boolean }
+  type Run = { chunks: Float32Array[]; length: number; read: number; voiced: number; floor: number[]; speech: SpeechAnchor; text: string; abort: AbortController; timer?: ReturnType<typeof setInterval>; escapeAt: number; finishing: boolean }
   let run: Run | undefined
   let noteTimer: ReturnType<typeof setTimeout> | undefined
   let holding = false, pressedAt = 0
 
-  const join = (r: Run, from = 0): Float32Array => {
-    const all = new Float32Array(r.length - from)
-    let at = -from
-    for (const c of r.chunks) { if (at + c.length > 0) all.set(c.subarray(Math.max(0, -at)), Math.max(0, at)); at += c.length }
+  const join = (r: Run, from = 0, to = r.length): Float32Array => {
+    const all = new Float32Array(to - from)
+    let start = 0
+    for (const chunk of r.chunks) {
+      const end = start + chunk.length
+      if (end > from) all.set(chunk.subarray(Math.max(0, from - start), Math.min(chunk.length, to - start)), Math.max(0, start - from))
+      if (end >= to) break
+      start = end
+    }
     return all
   }
   const end = (r: Run) => {
@@ -60,13 +65,16 @@ export function createDictation(d: {
   }
 
   const preview = async (r: Run) => {
-    if (r.finishing || r.length === r.read || r.length < TOO_SHORT) return
-    const upTo = r.length
+    if (r.finishing || r.voiced === r.read || r.length < TOO_SHORT) return
+    const voiced = r.voiced
+    // A quiet tail can finish the last word, but silence must not slide the preview past it.
+    const upTo = Math.min(r.length, voiced + TOO_SHORT)
     try {
-      const text = spellWords(await d.read(join(r, Math.max(0, upTo - PARTIAL_TAIL)), true, r.abort.signal), d.words())
+      const text = spellWords(await d.read(join(r, Math.max(0, upTo - PARTIAL_TAIL), upTo), true, r.abort.signal), d.words())
       if (run !== r || r.finishing) return
-      r.read = upTo
-      r.text = upTo > PARTIAL_TAIL && text ? `… ${text}` : text
+      r.read = voiced
+      if (!text.trim()) return
+      r.text = upTo > PARTIAL_TAIL ? `… ${text}` : text
       d.send({ state: 'listening', text: r.text })
     } catch { /* the final reading tells */ }
   }
@@ -112,7 +120,7 @@ export function createDictation(d: {
       holding = true
       pressedAt = Date.now()
       clearTimeout(noteTimer)
-      const r: Run = { chunks: [], length: 0, read: 0, floor: [], speech: silentSpeech, text: '', abort: new AbortController(), escapeAt: 0, finishing: false }
+      const r: Run = { chunks: [], length: 0, read: 0, voiced: 0, floor: [], speech: silentSpeech, text: '', abort: new AbortController(), escapeAt: 0, finishing: false }
       run = r
       d.send({ state: 'listening', text: '' })
       d.show()
@@ -133,6 +141,7 @@ export function createDictation(d: {
       run.length += samples.length
       const levels = { me: pcmLevel(samples), them: 0 }
       run.speech = speechSample(run.speech, levels, performance.timeOrigin + performance.now(), micFloor(run.floor, levels))
+      if (run.speech.speaking) run.voiced = run.length
       d.level({ ...levels, speech: run.speech })
     },
     escape() {

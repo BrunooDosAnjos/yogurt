@@ -122,6 +122,26 @@ describe('a dictation', () => {
     expect(s.active()).toBe(false)
   })
 
+  it('holds the preview through a long silence and an empty partial, then finalizes every sample', async () => {
+    const { d, s } = make({ read: async (_samples, partial) => partial ? 'A steady preview.' : 'The final words.' })
+    s.press(); s.release(); s.audio(second())
+    await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    const last = views.at(-1)
+    expect(last?.text).toBe('A steady preview.')
+    for (let n = 0; n < 24; n++) {
+      s.audio(new Float32Array(16000))
+      await vi.advanceTimersByTimeAsync(1000)
+    }
+    expect(d.read).toHaveBeenCalledTimes(1)
+    expect(views.at(-1)).toBe(last)
+    d.read.mockResolvedValueOnce('')
+    s.audio(second()); await vi.advanceTimersByTimeAsync(PARTIAL_EVERY_MS)
+    expect(views.at(-1)).toBe(last)
+    s.press(); await vi.advanceTimersByTimeAsync(1)
+    expect(d.read.mock.calls.at(-1)?.[0].length).toBe(26 * 16000)
+    expect(d.type).toHaveBeenCalledWith('The final words.', expect.any(AbortSignal))
+  })
+
   it('closes the microphone after a 100 ms capture', () => {
     const { d, s } = make()
     s.press(); s.release(); s.audio(second(0.1)); s.press()
