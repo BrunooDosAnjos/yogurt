@@ -959,5 +959,6 @@
   "Pasted. Couldn’t save to Recent dictations.": "วางแล้ว แต่บันทึกในการป้อนตามคำบอกล่าสุดไม่สำเร็จ",
   "Finishing…": "กำลังดำเนินการขั้นสุดท้าย…",
   "Press new shortcut": "กดปุ่มลัดใหม่",
-  "Speech is processed on this computer.": "เสียงพูดจะได้รับการประมวลผลบนคอมพิวเตอร์เครื่องนี้"
+  "Speech is processed on this computer.": "เสียงพูดจะได้รับการประมวลผลบนคอมพิวเตอร์เครื่องนี้",
+  "Shared with meeting transcripts.": "รายการนี้ใช้กับข้อความถอดเสียงการประชุมด้วย"
 }

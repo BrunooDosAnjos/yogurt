@@ -959,5 +959,6 @@
   "Pasted. Couldn’t save to Recent dictations.": "ペーストしましたが、「最近の音声入力」に保存できませんでした。",
   "Finishing…": "仕上げ中…",
   "Press new shortcut": "新しいショートカットを押す",
-  "Speech is processed on this computer.": "音声はこのコンピュータ上で処理されます。"
+  "Speech is processed on this computer.": "音声はこのコンピュータ上で処理されます。",
+  "Shared with meeting transcripts.": "このリストは会議の文字起こしにも使われます。"
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { acceleratorOf, shortcutLabel, type Dictation, type DictationSettings as Settings } from '../../../shared/dictation'
 import { t } from '../../../shared/i18n'
 import { Check, Copy, Trash2 } from './Icons'
+import { Jargon } from './Jargon'
 import { SettingsToggle } from './SettingsToggle'
 
 const mac = () => window.yogurt.platform === 'darwin'
@@ -89,9 +90,7 @@ export function DictationSettings() {
           <button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(false).then(setS) }}>{t('Not now')}</button>
         </div>
       </div>)}
-      {s.on && <div className="settings-row">
-        <p className="settings-description"><button className="text-action" onClick={() => window.yogurt.nav.go('/settings/custom-words')}>{t('Custom words')}</button></p>
-      </div>}
+      <Jargon description={t('Shared with meeting transcripts.')} />
     </div>
 
     {(s.on || items.length > 0) && <>
