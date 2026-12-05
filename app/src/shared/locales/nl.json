@@ -1017,5 +1017,8 @@
   "Finishing…": "Bezig met afronden…",
   "Press new shortcut": "Druk op de nieuwe sneltoets",
   "Speech is processed on this computer.": "Spraak wordt op deze computer verwerkt.",
-  "Shared with meeting transcripts.": "Deze lijst wordt ook gebruikt voor transcripties van vergaderingen."
+  "Shared with meeting transcripts.": "Deze lijst wordt ook gebruikt voor transcripties van vergaderingen.",
+  "No shortcut set.": "Er is geen sneltoets ingesteld.",
+  "Clear shortcut": "Sneltoets wissen",
+  "That key can’t be used. Try another shortcut.": "Deze toets kan niet worden gebruikt. Probeer een andere sneltoets."
 }

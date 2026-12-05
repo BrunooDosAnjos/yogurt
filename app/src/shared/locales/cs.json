@@ -1058,5 +1058,8 @@
   "Finishing…": "Dokončuje se…",
   "Press new shortcut": "Stiskněte novou zkratku",
   "Speech is processed on this computer.": "Řeč se zpracovává na tomto počítači.",
-  "Shared with meeting transcripts.": "Společný seznam pro diktování i přepisy schůzek."
+  "Shared with meeting transcripts.": "Společný seznam pro diktování i přepisy schůzek.",
+  "No shortcut set.": "Není nastavena žádná zkratka.",
+  "Clear shortcut": "Vymazat zkratku",
+  "That key can’t be used. Try another shortcut.": "Tuto klávesu nelze použít. Zkuste jinou zkratku."
 }

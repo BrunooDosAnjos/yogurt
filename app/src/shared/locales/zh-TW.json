@@ -960,5 +960,8 @@
   "Finishing…": "即將完成…",
   "Press new shortcut": "按下新的快速鍵",
   "Speech is processed on this computer.": "語音會在這台電腦上處理。",
-  "Shared with meeting transcripts.": "此列表也用於會議逐字稿。"
+  "Shared with meeting transcripts.": "此列表也用於會議逐字稿。",
+  "No shortcut set.": "尚未設定快速鍵。",
+  "Clear shortcut": "清除快速鍵",
+  "That key can’t be used. Try another shortcut.": "無法使用此按鍵。請嘗試其他快速鍵。"
 }

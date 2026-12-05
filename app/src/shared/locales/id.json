@@ -960,5 +960,8 @@
   "Finishing…": "Menyelesaikan…",
   "Press new shortcut": "Tekan pintasan baru",
   "Speech is processed on this computer.": "Ucapan diproses di komputer ini.",
-  "Shared with meeting transcripts.": "Daftar ini juga digunakan dalam transkrip rapat."
+  "Shared with meeting transcripts.": "Daftar ini juga digunakan dalam transkrip rapat.",
+  "No shortcut set.": "Belum ada pintasan.",
+  "Clear shortcut": "Hapus pintasan",
+  "That key can’t be used. Try another shortcut.": "Tombol ini tidak dapat digunakan. Coba pintasan lain."
 }

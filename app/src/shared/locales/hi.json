@@ -1002,5 +1002,8 @@
   "Finishing…": "पूरा हो रहा है…",
   "Press new shortcut": "नया शॉर्टकट दबाएँ",
   "Speech is processed on this computer.": "आपकी आवाज़ इसी कंप्यूटर पर प्रोसेस होती है।",
-  "Shared with meeting transcripts.": "यह सूची मीटिंग के ट्रांसक्रिप्ट में भी इस्तेमाल होती है।"
+  "Shared with meeting transcripts.": "यह सूची मीटिंग के ट्रांसक्रिप्ट में भी इस्तेमाल होती है।",
+  "No shortcut set.": "कोई शॉर्टकट सेट नहीं है।",
+  "Clear shortcut": "शॉर्टकट हटाएँ",
+  "That key can’t be used. Try another shortcut.": "इस कुंजी का उपयोग नहीं किया जा सकता। कोई दूसरा शॉर्टकट आज़माएँ।"
 }

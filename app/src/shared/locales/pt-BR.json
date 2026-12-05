@@ -1035,5 +1035,8 @@
   "Finishing…": "Finalizando…",
   "Press new shortcut": "Pressione o novo atalho",
   "Speech is processed on this computer.": "A fala é processada neste computador.",
-  "Shared with meeting transcripts.": "Esta lista também é usada nas transcrições de reuniões."
+  "Shared with meeting transcripts.": "Esta lista também é usada nas transcrições de reuniões.",
+  "No shortcut set.": "Nenhum atalho definido.",
+  "Clear shortcut": "Limpar atalho",
+  "That key can’t be used. Try another shortcut.": "Não é possível usar esta tecla. Tente outro atalho."
 }

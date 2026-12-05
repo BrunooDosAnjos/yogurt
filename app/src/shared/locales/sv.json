@@ -1017,5 +1017,8 @@
   "Finishing…": "Slutför…",
   "Press new shortcut": "Tryck på det nya kortkommandot",
   "Speech is processed on this computer.": "Tal behandlas på den här datorn.",
-  "Shared with meeting transcripts.": "Listan används även för mötesutskrifter."
+  "Shared with meeting transcripts.": "Listan används även för mötesutskrifter.",
+  "No shortcut set.": "Inget kortkommando är inställt.",
+  "Clear shortcut": "Rensa kortkommando",
+  "That key can’t be used. Try another shortcut.": "Den här tangenten kan inte användas. Prova ett annat kortkommando."
 }

@@ -1008,5 +1008,8 @@
   "Finishing…": "Tinatapos…",
   "Press new shortcut": "Pindutin ang bagong shortcut",
   "Speech is processed on this computer.": "Pinoproseso ang boses sa computer na ito.",
-  "Shared with meeting transcripts.": "Ginagamit din ang listahang ito sa mga transcript ng pulong."
+  "Shared with meeting transcripts.": "Ginagamit din ang listahang ito sa mga transcript ng pulong.",
+  "No shortcut set.": "Walang nakatakdang shortcut.",
+  "Clear shortcut": "Alisin ang shortcut",
+  "That key can’t be used. Try another shortcut.": "Hindi magagamit ang key na ito. Subukan ang ibang shortcut."
 }

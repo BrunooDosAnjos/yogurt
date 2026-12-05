@@ -1055,5 +1055,8 @@
   "Finishing…": "Завершение…",
   "Press new shortcut": "Нажмите новое сочетание клавиш",
   "Speech is processed on this computer.": "Речь обрабатывается на этом компьютере.",
-  "Shared with meeting transcripts.": "Этот список также используется для расшифровок встреч."
+  "Shared with meeting transcripts.": "Этот список также используется для расшифровок встреч.",
+  "No shortcut set.": "Сочетание клавиш не задано.",
+  "Clear shortcut": "Очистить сочетание клавиш",
+  "That key can’t be used. Try another shortcut.": "Эту клавишу нельзя использовать. Попробуйте другое сочетание."
 }

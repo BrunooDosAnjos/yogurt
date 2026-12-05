@@ -993,5 +993,8 @@
   "Finishing…": "Befejezés…",
   "Press new shortcut": "Nyomd meg az új billentyűparancsot",
   "Speech is processed on this computer.": "A beszéd feldolgozása ezen a számítógépen történik.",
-  "Shared with meeting transcripts.": "A lista a megbeszélések átirataira is érvényes."
+  "Shared with meeting transcripts.": "A lista a megbeszélések átirataira is érvényes.",
+  "No shortcut set.": "Nincs beállítva billentyűparancs.",
+  "Clear shortcut": "Billentyűparancs törlése",
+  "That key can’t be used. Try another shortcut.": "Ez a billentyű nem használható. Próbáljon másik billentyűparancsot."
 }

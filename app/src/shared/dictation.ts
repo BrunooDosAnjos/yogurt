@@ -43,7 +43,7 @@ export function acceleratorOf(e: { key: string; code: string; metaKey: boolean; 
   const key = e.code === 'Space' ? 'Space'
     : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3)
     : /^Digit\d$/.test(e.code) ? e.code.slice(5)
-    : /^F\d{1,2}$/.test(e.code) ? e.code
+    : /^F(?:[1-9]|1\d|2[0-4])$/.test(e.code) ? e.code
     : ({ Enter: 'Return', Tab: 'Tab', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/' } as Record<string, string>)[e.code]
   if (!key) return null
   const mods = [

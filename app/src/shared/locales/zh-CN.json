@@ -960,5 +960,8 @@
   "Finishing…": "正在完成…",
   "Press new shortcut": "按下新的快捷键",
   "Speech is processed on this computer.": "语音在这台电脑上处理。",
-  "Shared with meeting transcripts.": "此列表也用于会议转写。"
+  "Shared with meeting transcripts.": "此列表也用于会议转写。",
+  "No shortcut set.": "尚未设置快捷键。",
+  "Clear shortcut": "清除快捷键",
+  "That key can’t be used. Try another shortcut.": "无法使用此按键。请尝试其他快捷键。"
 }

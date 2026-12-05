@@ -1020,5 +1020,8 @@
   "Finishing…": "Ολοκλήρωση…",
   "Press new shortcut": "Πατήστε τη νέα συντόμευση",
   "Speech is processed on this computer.": "Η ομιλία υποβάλλεται σε επεξεργασία σε αυτόν τον υπολογιστή.",
-  "Shared with meeting transcripts.": "Η λίστα χρησιμοποιείται και στις απομαγνητοφωνήσεις συσκέψεων."
+  "Shared with meeting transcripts.": "Η λίστα χρησιμοποιείται και στις απομαγνητοφωνήσεις συσκέψεων.",
+  "No shortcut set.": "Δεν έχει οριστεί συντόμευση.",
+  "Clear shortcut": "Εκκαθάριση συντόμευσης",
+  "That key can’t be used. Try another shortcut.": "Αυτό το πλήκτρο δεν μπορεί να χρησιμοποιηθεί. Δοκιμάστε άλλη συντόμευση."
 }

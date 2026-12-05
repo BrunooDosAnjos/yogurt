@@ -27,7 +27,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
 
   const conf = () => {
     const s = loadSettings(d.settingsFile)
-    return { on: available && s.dictation?.on === true, shortcut: s.dictation?.shortcut || DEFAULT_SHORTCUT }
+    return { on: available && s.dictation?.on === true, shortcut: s.dictation?.shortcut ?? DEFAULT_SHORTCUT }
   }
   const settings = async (): Promise<DictationSettings> => ({ ...conf(), taken, available,
     canPaste: process.platform !== 'darwin' || await d.canPaste(),
@@ -108,7 +108,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     const c = conf()
     if (registered && (!c.on || registered !== c.shortcut)) { globalShortcut.unregister(registered); registered = null }
     taken = false
-    if (c.on && !registered) {
+    if (c.on && c.shortcut && !registered) {
       const keys = heldKeys(c.shortcut, process.platform === 'darwin')
       const pressed = () => {
         const signal = session.press()
@@ -121,13 +121,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       // the pill loads ahead, so the first dictation starts listening at once
       pill()
     }
-    if (!c.on && win && !win.isDestroyed()) { session.cancel(); win.destroy(); win = undefined }
+    if ((!c.on || !c.shortcut) && win && !win.isDestroyed()) { session.cancel(); win.destroy(); win = undefined }
   }
 
   ipcMain.handle('dictation:settings', () => settings())
   ipcMain.handle('dictation:set', (_e, patch: unknown) => {
     const p = (patch ?? {}) as { on?: unknown; shortcut?: unknown }
     const now = loadSettings(d.settingsFile).dictation ?? {}
+    if (typeof p.shortcut === 'string' && p.shortcut !== conf().shortcut && session.active()) session.cancel()
     updateSettings(d.settingsFile, { dictation: {
       ...now,
       ...(p.on === true && !now.on ? { pasteDeferred: false } : {}),

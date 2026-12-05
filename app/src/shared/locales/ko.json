@@ -960,5 +960,8 @@
   "Finishing…": "마무리 중…",
   "Press new shortcut": "새 단축키 누르기",
   "Speech is processed on this computer.": "음성은 이 컴퓨터에서 처리됩니다.",
-  "Shared with meeting transcripts.": "회의 전사에도 같은 목록을 사용합니다."
+  "Shared with meeting transcripts.": "회의 전사에도 같은 목록을 사용합니다.",
+  "No shortcut set.": "설정된 단축키가 없습니다.",
+  "Clear shortcut": "단축키 지우기",
+  "That key can’t be used. Try another shortcut.": "이 키는 사용할 수 없습니다. 다른 단축키를 사용해 보세요."
 }

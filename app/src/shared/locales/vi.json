@@ -960,5 +960,8 @@
   "Finishing…": "Đang hoàn tất…",
   "Press new shortcut": "Nhấn phím tắt mới",
   "Speech is processed on this computer.": "Giọng nói được xử lý trên máy tính này.",
-  "Shared with meeting transcripts.": "Danh sách này cũng được dùng cho bản chép lời cuộc họp."
+  "Shared with meeting transcripts.": "Danh sách này cũng được dùng cho bản chép lời cuộc họp.",
+  "No shortcut set.": "Chưa đặt phím tắt.",
+  "Clear shortcut": "Xóa phím tắt",
+  "That key can’t be used. Try another shortcut.": "Không thể dùng phím này. Hãy thử phím tắt khác."
 }

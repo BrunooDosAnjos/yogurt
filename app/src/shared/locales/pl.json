@@ -1063,5 +1063,8 @@
   "Finishing…": "Kończenie…",
   "Press new shortcut": "Naciśnij nowy skrót",
   "Speech is processed on this computer.": "Mowa jest przetwarzana na tym komputerze.",
-  "Shared with meeting transcripts.": "Ta lista służy także do transkrypcji spotkań."
+  "Shared with meeting transcripts.": "Ta lista służy także do transkrypcji spotkań.",
+  "No shortcut set.": "Nie ustawiono skrótu.",
+  "Clear shortcut": "Wyczyść skrót",
+  "That key can’t be used. Try another shortcut.": "Nie można użyć tego klawisza. Spróbuj innego skrótu."
 }

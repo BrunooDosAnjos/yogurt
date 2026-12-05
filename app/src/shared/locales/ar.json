@@ -1072,5 +1072,8 @@
   "Finishing…": "جارٍ الإنهاء…",
   "Press new shortcut": "اضغط على الاختصار الجديد",
   "Speech is processed on this computer.": "تُعالج الكلمات المنطوقة على هذا الكمبيوتر.",
-  "Shared with meeting transcripts.": "هذه القائمة مشتركة مع نصوص الاجتماعات."
+  "Shared with meeting transcripts.": "هذه القائمة مشتركة مع نصوص الاجتماعات.",
+  "No shortcut set.": "لم يُعيّن أي اختصار.",
+  "Clear shortcut": "مسح الاختصار",
+  "That key can’t be used. Try another shortcut.": "لا يمكن استخدام هذا المفتاح. جرّب اختصارًا آخر."
 }

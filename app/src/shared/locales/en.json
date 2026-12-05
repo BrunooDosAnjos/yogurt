@@ -465,5 +465,8 @@
   "Finishing…": "Finishing…",
   "Press new shortcut": "Press new shortcut",
   "Speech is processed on this computer.": "Speech is processed on this computer.",
-  "Shared with meeting transcripts.": "Shared with meeting transcripts."
+  "Shared with meeting transcripts.": "Shared with meeting transcripts.",
+  "No shortcut set.": "No shortcut set.",
+  "Clear shortcut": "Clear shortcut",
+  "That key can’t be used. Try another shortcut.": "That key can’t be used. Try another shortcut."
 }

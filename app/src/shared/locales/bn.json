@@ -993,5 +993,8 @@
   "Finishing…": "শেষ হচ্ছে…",
   "Press new shortcut": "নতুন শর্টকাট চাপুন",
   "Speech is processed on this computer.": "এই কম্পিউটারেই আপনার কথাগুলো প্রক্রিয়া করা হয়।",
-  "Shared with meeting transcripts.": "এই তালিকা মিটিংয়ের প্রতিলিপিতেও ব্যবহৃত হয়।"
+  "Shared with meeting transcripts.": "এই তালিকা মিটিংয়ের প্রতিলিপিতেও ব্যবহৃত হয়।",
+  "No shortcut set.": "কোনো শর্টকাট সেট করা নেই।",
+  "Clear shortcut": "শর্টকাট মুছুন",
+  "That key can’t be used. Try another shortcut.": "এই কী ব্যবহার করা যাবে না। অন্য শর্টকাট চেষ্টা করুন।"
 }

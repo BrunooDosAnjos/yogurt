@@ -1036,5 +1036,8 @@
   "Finishing…": "Se finalizează…",
   "Press new shortcut": "Apasă noua combinație de taste",
   "Speech is processed on this computer.": "Vorbirea este procesată pe acest computer.",
-  "Shared with meeting transcripts.": "Lista este folosită și pentru transcrierile ședințelor."
+  "Shared with meeting transcripts.": "Lista este folosită și pentru transcrierile ședințelor.",
+  "No shortcut set.": "Nu este setată nicio scurtătură.",
+  "Clear shortcut": "Șterge scurtătura",
+  "That key can’t be used. Try another shortcut.": "Această tastă nu poate fi folosită. Încearcă altă scurtătură."
 }

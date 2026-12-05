@@ -1029,5 +1029,8 @@
   "Finishing…": "לקראת סיום…",
   "Press new shortcut": "יש ללחוץ על קיצור המקשים החדש",
   "Speech is processed on this computer.": "הדיבור מעובד במחשב הזה.",
-  "Shared with meeting transcripts.": "הרשימה משמשת גם לתמלילי פגישות."
+  "Shared with meeting transcripts.": "הרשימה משמשת גם לתמלילי פגישות.",
+  "No shortcut set.": "לא הוגדר קיצור מקשים.",
+  "Clear shortcut": "ניקוי קיצור המקשים",
+  "That key can’t be used. Try another shortcut.": "אי אפשר להשתמש במקש הזה. אפשר לנסות קיצור אחר."
 }

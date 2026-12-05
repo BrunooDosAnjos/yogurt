@@ -1017,5 +1017,8 @@
   "Finishing…": "Wird abgeschlossen…",
   "Press new shortcut": "Neues Tastenkürzel drücken",
   "Speech is processed on this computer.": "Sprache wird auf diesem Computer verarbeitet.",
-  "Shared with meeting transcripts.": "Diese Liste gilt auch für Meetingtranskripte."
+  "Shared with meeting transcripts.": "Diese Liste gilt auch für Meetingtranskripte.",
+  "No shortcut set.": "Kein Tastenkürzel festgelegt.",
+  "Clear shortcut": "Tastenkürzel löschen",
+  "That key can’t be used. Try another shortcut.": "Diese Taste lässt sich nicht verwenden. Versuche ein anderes Tastenkürzel."
 }

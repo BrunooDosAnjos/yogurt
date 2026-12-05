@@ -25,6 +25,16 @@ test('dictation is off until turned on, keeps the shortcut picked, and lists wha
     await expect(toggle).toHaveAttribute('aria-checked', 'true')
     await expect(page.getByTestId('dictation-shortcut')).toHaveText(mac ? '⌘⇧ Space' : 'Ctrl+Shift+Space')
 
+    const chooser = page.getByTestId('dictation-shortcut')
+    await chooser.click()
+    await page.keyboard.press('a')
+    await expect(page.getByText('That key can’t be used. Try another shortcut.')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(chooser).toHaveText(mac ? '⌘⇧ Space' : 'Ctrl+Shift+Space')
+    await chooser.press('Backspace')
+    await expect(page.getByTestId('dictation-settings')).toContainText('No shortcut set.')
+    expect(JSON.parse(readFileSync(join(userData, 'settings.json'), 'utf8')).dictation.shortcut).toBe('')
+
     // a new shortcut: the next keys pressed
     await page.getByTestId('dictation-shortcut').click()
     await expect(page.getByTestId('dictation-shortcut')).toHaveText('Press new shortcut')

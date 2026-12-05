@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { acceleratorOf, shortcutLabel, type Dictation, type DictationSettings as Settings } from '../../../shared/dictation'
 import { t } from '../../../shared/i18n'
-import { Check, Copy, Trash2 } from './Icons'
+import { Check, Copy, Trash2, X } from './Icons'
 import { Jargon } from './Jargon'
 import { SettingsToggle } from './SettingsToggle'
 
@@ -20,6 +20,9 @@ export function DictationSettings() {
   const [s, setS] = useState<Settings>()
   const [items, setItems] = useState<Dictation[]>([])
   const [recording, setRecording] = useState(false)
+  const picking = useRef(false)
+  const shortcutButton = useRef<HTMLButtonElement>(null)
+  const [invalid, setInvalid] = useState(false)
   const [copyError, setCopyError] = useState<string>()
   const [copied, setCopied] = useState<string>()
   const refresh = useCallback(() => { void window.yogurt.dictation.history().then(setItems) }, [])
@@ -34,20 +37,34 @@ export function DictationSettings() {
     return () => { window.removeEventListener('focus', back); off(); offSettings() }
   }, [refresh])
 
-  // the next key combination pressed becomes the shortcut; Escape leaves it as it was
+  const cancel = useCallback(() => { picking.current = false; setRecording(false) }, [])
+  const choose = useCallback((shortcut: string) => {
+    void window.yogurt.dictation.set({ shortcut }).then(setS)
+    setInvalid(false)
+    cancel()
+  }, [cancel])
   useEffect(() => {
     if (!recording) return
-    const key = (e: KeyboardEvent) => {
-      e.preventDefault(); e.stopPropagation()
-      if (e.key === 'Escape') { setRecording(false); return }
-      const accel = acceleratorOf(e, mac())
-      if (!accel) return
-      setRecording(false)
-      void window.yogurt.dictation.set({ shortcut: accel }).then(setS)
-    }
-    window.addEventListener('keydown', key, true)
-    return () => window.removeEventListener('keydown', key, true)
-  }, [recording])
+    window.addEventListener('blur', cancel)
+    return () => window.removeEventListener('blur', cancel)
+  }, [recording, cancel])
+
+  function keyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) choose(''); return }
+    if (!picking.current) return
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) { setInvalid(true); cancel(); return }
+    e.preventDefault(); e.stopPropagation()
+    if (e.key === 'Escape') { setInvalid(false); cancel(); return }
+    if (e.repeat) return
+    if (e.key !== 'Fn' && e.getModifierState('Fn')) { setInvalid(true); return }
+    const accel = acceleratorOf(e, mac())
+    if (accel) choose(accel)
+    else if (!['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) setInvalid(true)
+  }
+  function keyUp(e: React.KeyboardEvent) {
+    if (!picking.current) return
+    if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) setInvalid(true)
+  }
 
   if (!s) return null
   if (!s.available) return <div className="settings-group"><div className="settings-row"><p className="settings-description" data-testid="dictation-unavailable">{t('Dictation is not available on Linux.')}</p></div></div>
@@ -59,7 +76,7 @@ export function DictationSettings() {
       <div className="settings-row">
         <div className="settings-row-copy">
           <p className="settings-label">{t('Dictate in any app')}</p>
-          <p className="settings-description">{t('Speech is processed on this computer.')}</p>
+          <p className="settings-description">{t('Speech is processed on this computer.')} {!s.shortcut && t('No shortcut set.')}</p>
         </div>
         <SettingsToggle data-testid="dictation-toggle" role="switch" aria-checked={s.on} aria-label={t('Dictate in any app')} className="settings-toggle"
           onClick={() => window.yogurt.dictation.set({ on: !s.on }).then(setS)}>
@@ -70,13 +87,21 @@ export function DictationSettings() {
         <div className="settings-row-copy">
           <p className="settings-label">{t('Shortcut')}</p>
           <p className="settings-description" data-testid="dictation-shortcut-hint">
-            {s.taken && !recording ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')} {!recording && !s.taken && t('Try it in any text field.')}
+            {s.taken && !recording ? t('Another app uses this shortcut. Pick a different one.') : t('Hold to talk, or tap to start and stop. Press Escape twice to cancel.')} {!recording && !s.taken && !!s.shortcut && t('Try it in any text field.')}
           </p>
+          <div id="dictation-key-feedback" aria-live="polite">
+            {invalid && <p className="settings-description">{t('That key can’t be used. Try another shortcut.')}</p>}
+          </div>
         </div>
-        <button data-testid="dictation-shortcut" className="dictation-shortcut" data-recording={recording} data-taken={s.taken && !recording} onClick={() => setRecording((r) => !r)}
-          aria-label={recording ? t('Press new shortcut') : t('Change shortcut {keys}', { keys })}>
-          {recording ? t('Press new shortcut') : <kbd dir="ltr">{keys}</kbd>}
-        </button>
+        <div className="dictation-shortcut" data-recording={recording} data-taken={s.taken && !recording} onKeyDownCapture={keyDown} onKeyUp={keyUp}>
+          <button ref={shortcutButton} type="button" data-testid="dictation-shortcut" aria-pressed={recording} aria-describedby="dictation-key-feedback"
+            aria-label={recording || !keys ? t('Press new shortcut') : t('Change shortcut {keys}', { keys })}
+            onBlur={cancel} onClick={e => { e.currentTarget.focus(); picking.current = !picking.current; setInvalid(false); setRecording(picking.current) }}>
+            {recording || !keys ? t('Press new shortcut') : <kbd dir="ltr">{keys}</kbd>}
+          </button>
+          {(!!keys || recording) && <button type="button" className="dictation-shortcut-clear" aria-label={t('Clear shortcut')}
+            onMouseDown={e => e.preventDefault()} onClick={() => { choose(''); shortcutButton.current?.focus() }}><X size={13} aria-hidden="true" /></button>}
+        </div>
       </div>
       {s.on && !s.canPaste && (s.pasteDeferred
         ? <div className="settings-row"><button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(true).then(setS) }}>{t('Allow pasting')}</button></div>

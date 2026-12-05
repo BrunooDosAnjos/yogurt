@@ -1055,5 +1055,8 @@
   "Finishing…": "Завершення…",
   "Press new shortcut": "Натисніть нове сполучення клавіш",
   "Speech is processed on this computer.": "Мовлення обробляється на цьому комп’ютері.",
-  "Shared with meeting transcripts.": "Цей список також використовується для розшифровок зустрічей."
+  "Shared with meeting transcripts.": "Цей список також використовується для розшифровок зустрічей.",
+  "No shortcut set.": "Сполучення клавіш не задано.",
+  "Clear shortcut": "Очистити сполучення клавіш",
+  "That key can’t be used. Try another shortcut.": "Цю клавішу не можна використати. Спробуйте інше сполучення."
 }

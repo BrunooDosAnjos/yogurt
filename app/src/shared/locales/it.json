@@ -1038,5 +1038,8 @@
   "Finishing…": "Completamento…",
   "Press new shortcut": "Premi la nuova scorciatoia",
   "Speech is processed on this computer.": "La voce viene elaborata su questo computer.",
-  "Shared with meeting transcripts.": "L’elenco viene usato anche nelle trascrizioni delle riunioni."
+  "Shared with meeting transcripts.": "L’elenco viene usato anche nelle trascrizioni delle riunioni.",
+  "No shortcut set.": "Nessuna scorciatoia impostata.",
+  "Clear shortcut": "Cancella scorciatoia",
+  "That key can’t be used. Try another shortcut.": "Questo tasto non può essere usato. Prova un’altra scorciatoia."
 }

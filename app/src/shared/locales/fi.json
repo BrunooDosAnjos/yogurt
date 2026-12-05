@@ -1023,5 +1023,8 @@
   "Finishing…": "Viimeistellään…",
   "Press new shortcut": "Paina uutta pikanäppäintä",
   "Speech is processed on this computer.": "Puhe käsitellään tällä tietokoneella.",
-  "Shared with meeting transcripts.": "Samaa luetteloa käytetään myös kokouslitteroinneissa."
+  "Shared with meeting transcripts.": "Samaa luetteloa käytetään myös kokouslitteroinneissa.",
+  "No shortcut set.": "Pikanäppäintä ei ole asetettu.",
+  "Clear shortcut": "Tyhjennä pikanäppäin",
+  "That key can’t be used. Try another shortcut.": "Tätä näppäintä ei voi käyttää. Kokeile toista pikanäppäintä."
 }

@@ -993,5 +993,8 @@
   "Finishing…": "Tamamlanıyor…",
   "Press new shortcut": "Yeni kısayola bas",
   "Speech is processed on this computer.": "Konuşma bu bilgisayarda işlenir.",
-  "Shared with meeting transcripts.": "Bu liste toplantı dökümlerinde de kullanılır."
+  "Shared with meeting transcripts.": "Bu liste toplantı dökümlerinde de kullanılır.",
+  "No shortcut set.": "Kısayol ayarlanmamış.",
+  "Clear shortcut": "Kısayolu temizle",
+  "That key can’t be used. Try another shortcut.": "Bu tuş kullanılamaz. Başka bir kısayol deneyin."
 }

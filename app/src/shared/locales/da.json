@@ -1017,5 +1017,8 @@
   "Finishing…": "Afslutter…",
   "Press new shortcut": "Tryk på den nye genvej",
   "Speech is processed on this computer.": "Tale behandles på denne computer.",
-  "Shared with meeting transcripts.": "Listen bruges også til mødetransskriptioner."
+  "Shared with meeting transcripts.": "Listen bruges også til mødetransskriptioner.",
+  "No shortcut set.": "Der er ikke valgt en genvej.",
+  "Clear shortcut": "Ryd genvej",
+  "That key can’t be used. Try another shortcut.": "Denne tast kan ikke bruges. Prøv en anden genvej."
 }
