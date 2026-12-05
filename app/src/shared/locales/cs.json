@@ -1053,5 +1053,7 @@
   "Shortcut": "Zkratka",
   "Turn on Yogurt in Accessibility so it can paste into other apps. Until then, your words are copied for you to paste.": "Zapněte Yogurt v Zpřístupnění, aby mohl vkládat do jiných aplikací. Do té doby se vaše slova zkopírují a vložíte je sami.",
   "What you dictate shows up here, so you can copy it again.": "Co nadiktujete, se zobrazí tady, abyste to mohli znovu zkopírovat.",
-  "Saved to Recent dictations.": "Uloženo do nedávných diktování."
+  "Saved to Recent dictations.": "Uloženo do nedávných diktování.",
+  "Allow pasting": "Povolit vložení",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Aby mohl Yogurt na místě, kde píšete, stisknout ⌘V, potřebuje v macOS oprávnění Zpřístupnění. Text můžete také zkopírovat z nedávných diktování."
 }

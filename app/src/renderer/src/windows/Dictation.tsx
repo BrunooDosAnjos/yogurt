@@ -59,7 +59,7 @@ export function Dictation() {
     return () => { off(); mic?.abort() }
   }, [])
 
-  const note = view.state === 'saved'
+  const note = view.state === 'copied' ? t('Copied') : view.state === 'saved'
     ? t('Saved to Recent dictations.')
     : view.state === 'error' ? t("Couldn't hear that. Try again.") : null
   const words = view.text || (view.state === 'listening' ? t('Listening…') : '')
@@ -73,6 +73,8 @@ export function Dictation() {
         {note
           ? <p className="dictation-note" data-testid="dictation-note">{note}</p>
           : <p className="dictation-words" data-testid="dictation-words" data-empty={!view.text}><span>{words}</span></p>}
+        {view.state === 'saved' && <button className="dictation-pill-action" onClick={() => { void window.yogurt.dictation.copyCurrent() }}>{t('Copy')}</button>}
+        {(view.state === 'saved' || view.state === 'copied') && view.offerPaste && <button className="dictation-pill-action" onClick={() => { void window.yogurt.dictation.openPasteSettings() }}>{t('Allow pasting')}</button>}
       </div>
     </div>
   )

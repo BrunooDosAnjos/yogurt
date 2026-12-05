@@ -177,6 +177,10 @@ html.dictation { --pill:#232326;--pill-ink:#F7F7FA;--widget-line:#48484D; }
 .dictation-words { margin:0;min-width:0;max-width:400px;max-height:40px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:20px; }
 .dictation-words[data-empty=true] { color:#A1A1AA; }
 .dictation-pill[data-state=finishing] .dictation-words { color:#D4D4D8; }
+.settings-row.dictation-permission { flex-flow:column nowrap;align-items:stretch;gap:10px; }
+.dictation-permission .settings-row-copy { flex:none; }
+.dictation-permission-actions { display:flex;align-items:center;gap:14px; }
+.dictation-pill-action { flex:none;color:var(--pill-ink);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer; }
 .dictation-note { margin:0;max-width:400px;font-size:13px;line-height:18px;color:#D4D4D8; }
 .dictation-pill[data-state=error] .dictation-mark { color:#FF797C; }
 @media (prefers-reduced-motion: reduce) { .dictation-pill { animation:none } .dictation-pill[data-state=finishing] .dictation-bars span { animation:none } }

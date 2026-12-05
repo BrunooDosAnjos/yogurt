@@ -1003,5 +1003,7 @@
   "Shortcut": "Shortcut",
   "Turn on Yogurt in Accessibility so it can paste into other apps. Until then, your words are copied for you to paste.": "I-on ang Yogurt sa Accessibility para makapag-paste ito sa ibang app. Hanggang doon, kinokopya ang mga salita mo para ikaw ang mag-paste.",
   "What you dictate shows up here, so you can copy it again.": "Lalabas dito ang dinidikta mo, para makopya mo ulit.",
-  "Saved to Recent dictations.": "Na-save sa Mga kamakailang dictation."
+  "Saved to Recent dictations.": "Na-save sa Mga kamakailang dictation.",
+  "Allow pasting": "Payagan ang pag-paste",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.": "Kailangan ng Yogurt ng pahintulot sa Accessibility sa macOS para pindutin ang ⌘V kung saan ka nagta-type. Maaari mo ring kopyahin ang sinabi mo mula sa Mga kamakailang dictation."
 }

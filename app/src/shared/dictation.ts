@@ -9,7 +9,8 @@ export type Dictation = { id: string; text: string; at: number; /** how long the
 export type DictationView =
   | { state: 'listening'; text: string }
   | { state: 'finishing'; text: string }
-  | { state: 'saved'; text: string; reason: 'no-permission' | 'failed' }
+  | { state: 'saved'; text: string; reason: 'no-permission' | 'failed'; offerPaste?: boolean }
+  | { state: 'copied'; text: string; offerPaste?: boolean }
   | { state: 'error'; text: string }
 
 export type DictationSettings = {
@@ -20,6 +21,7 @@ export type DictationSettings = {
   taken: boolean
   /** Mac: Yogurt may press paste in other apps (Accessibility) */
   canPaste: boolean
+  pasteDeferred: boolean
   /** this computer can dictate (Mac and Windows) */
   available: boolean
 }

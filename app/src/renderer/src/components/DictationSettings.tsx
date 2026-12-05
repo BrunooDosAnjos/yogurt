@@ -28,7 +28,8 @@ export function DictationSettings() {
     const back = () => { void window.yogurt.dictation.settings().then(setS) }
     window.addEventListener('focus', back)
     const off = window.yogurt.dictation.onHistory(refresh)
-    return () => { window.removeEventListener('focus', back); off() }
+    const offSettings = window.yogurt.dictation.onSettings(back)
+    return () => { window.removeEventListener('focus', back); off(); offSettings() }
   }, [refresh])
 
   // the next key combination pressed becomes the shortcut; Escape leaves it as it was
@@ -75,13 +76,18 @@ export function DictationSettings() {
           {recording ? t('Recording…') : <kbd dir="ltr">{keys}</kbd>}
         </button>
       </div>}
-      {s.on && !s.canPaste && <div className="settings-row" data-testid="dictation-paste-permission">
+      {s.on && !s.canPaste && (s.pasteDeferred
+        ? <div className="settings-row"><button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(true).then(setS) }}>{t('Allow pasting')}</button></div>
+        : <div className="settings-row dictation-permission" role="group" aria-labelledby="dictation-permission-title" aria-describedby="dictation-permission-why" data-testid="dictation-paste-permission">
         <div className="settings-row-copy">
-          <p className="settings-label">{t('Let Yogurt paste for you')}</p>
-          <p className="settings-description">{t('Turn on Yogurt in Accessibility so it can paste into other apps. Until then, copy your words from Recent dictations.')}</p>
+          <p className="settings-label" id="dictation-permission-title">{t('Let Yogurt paste for you')}</p>
+          <p className="settings-description" id="dictation-permission-why">{t("To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without Accessibility access, you can copy your words from Recent dictations.")}</p>
         </div>
-        <button className="workspace-button" data-testid="dictation-allow-paste" onClick={() => { void window.yogurt.dictation.allowPaste().then((ok) => { if (ok) void window.yogurt.dictation.settings().then(setS) }) }}>{t('Open System Settings')}</button>
-      </div>}
+        <div className="dictation-permission-actions">
+          <button className="workspace-button primary" data-testid="dictation-allow-paste" onClick={() => { void window.yogurt.dictation.allowPaste().then(() => window.yogurt.dictation.settings()).then(setS) }}>{t('Allow pasting')}</button>
+          <button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(false).then(setS) }}>{t('Not now')}</button>
+        </div>
+      </div>)}
       {s.on && <div className="settings-row">
         <p className="settings-description">{t('Names and words you added in Language settings are spelled your way.')}</p>
       </div>}

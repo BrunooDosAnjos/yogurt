@@ -799,7 +799,10 @@ app.whenReady().then(() => {
   setOwnerName(me)
   setJargon(() => cleanJargon(loadSettings(settingsFile).jargon))
   // Settings → Dictation: the same speech models type into any app (Mac and Windows)
-  const dictation = hookDictation({ settingsFile, profile: userDataDir(), words: () => cleanJargon(loadSettings(settingsFile).jargon),
+  const dictation = hookDictation({ settingsFile, profile: userDataDir(),
+    canPaste: async () => (await permissions.status()).accessibility === 'granted',
+    allowPaste: () => permissions.openSettings('accessibility'), openSettings: () => goTo('/settings/dictation'),
+    words: () => cleanJargon(loadSettings(settingsFile).jargon),
     read: (samples, partial, signal, words) => readDictation(samples, { partial, signal, words }) })
   app.on('will-quit', () => dictation.stop())
   // names from the call: the call app is read while a meeting records, and each line of the other side gets the name talking then

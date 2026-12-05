@@ -54,7 +54,7 @@ export function createDictation(d: {
   const note = (view: DictationView) => {
     d.send(view)
     clearTimeout(noteTimer)
-    noteTimer = setTimeout(() => { if (!run) d.hide() }, NOTE_MS)
+    noteTimer = setTimeout(() => { if (!run) d.hide() }, view.state === 'saved' ? 8500 : NOTE_MS)
   }
 
   const preview = async (r: Run) => {
