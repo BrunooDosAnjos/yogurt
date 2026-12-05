@@ -5,6 +5,7 @@
 //!   running-apps ID...     the IDs that have a running process
 //!   browser-title ID       {"title": the app's front window title, or null}
 //!   call-watch MS ID...    one JSON line every MS with the call app's windows (yogurt-mac's call-watch)
+//!   dictation-deliver MODE copies for local clipboard history and pastes in eligible controls (Windows)
 //!   paste                  presses Ctrl+V in the app in front (dictation; Windows only, exit 1 elsewhere)
 //!
 //! IDs are the program's file name: "zoom.exe" (lowercased) on Windows, "zoom" or a Flatpak app id on Linux.
@@ -87,22 +88,24 @@ fn main() {
                     Some("done") => w!("SystemAsterisk"),
                     _ => fail("dictation-sound start|done"),
                 };
-                unsafe { let _ = PlaySoundW(name, None, SND_ALIAS | SND_SYNC | SND_NODEFAULT | SND_SYSTEM); }
+                if win::dictation_target().allows_sound() {
+                    unsafe { let _ = PlaySoundW(name, None, SND_ALIAS | SND_SYNC | SND_NODEFAULT | SND_SYSTEM); }
+                }
             }
             #[cfg(not(windows))]
             fail("dictation-sound: Windows only")
         }
-        Some("dictation-clipboard") => {
+        Some("dictation-deliver") => {
             #[cfg(windows)]
             match args.get(1).map(String::as_str) {
-                Some(mode @ ("temporary" | "copy")) => {
-                    let result = clipboard::transfer(mode == "temporary").unwrap_or(clipboard::Transfer::Failed);
+                Some(mode @ ("paste" | "copy")) => {
+                    let result = clipboard::transfer(mode == "paste").unwrap_or(clipboard::Transfer::Failed);
                     std::process::exit(result as i32);
                 }
                 _ => std::process::exit(1),
             }
             #[cfg(not(windows))]
-            fail("dictation-clipboard: Windows only")
+            fail("dictation-deliver: Windows only")
         }
         Some("paste") => {
             #[cfg(windows)]

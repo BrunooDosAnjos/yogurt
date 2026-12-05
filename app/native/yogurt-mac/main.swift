@@ -1,6 +1,7 @@
 // Yogurt's Mac helper: the calendars this Mac already has (iCloud, Google, Exchange… added in System Settings →
 // Internet Accounts) through EventKit, and which apps are using the microphone (Core Audio, macOS 14+).
 // Prints JSON; errors go to stderr with exit 1.
+//   yogurt-mac dictation-deliver paste|copy → reads JSON text, checks focus, then waits for commit before writing
 //   yogurt-mac dictation-sound start|done  → plays the system cue and exits when it ends
 //   yogurt-mac computer-name         → {"name":string}: the name in System Settings, or empty if unavailable
 //   yogurt-mac calendar-status       → {"status":"granted"|"denied"|"notDetermined"}
@@ -766,7 +767,7 @@ case "ax-auth":
   out(["trusted": AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)])
 case "dictation-sound":
   guard args.count == 2, let name = ["start": "Purr", "done": "Glass"][args[1]] else { fail("dictation-sound start|done") }
-  if let sound = NSSound(named: NSSound.Name(name)) {
+  if let sound = NSSound(named: NSSound.Name(name)), DictationTarget.current().allowsSound {
     final class Completion: NSObject, NSSoundDelegate {
       var finished = false
       func sound(_ sound: NSSound, didFinishPlaying flag: Bool) { finished = true }
@@ -779,33 +780,18 @@ case "dictation-sound":
       }
     }
   }
-case "dictation-clipboard":
-  guard args.count == 2, ["temporary", "copy"].contains(args[1]) else { exit(1) }
-  exit(dictationClipboard(.general, temporary: args[1] == "temporary").rawValue)
+case "dictation-deliver":
+  guard args.count == 2, ["paste", "copy"].contains(args[1]) else { exit(1) }
+  exit(dictationClipboard(.general, automatic: args[1] == "paste").rawValue)
 case "paste":
-  // the dictation shortcut's keys may still be down (⌘⇧ held a moment): an app then sees ⌘⇧V, or nothing. Wait for
-  // them to come up (at most 0.4 s: a key the system wrongly thinks is down must not hold the words back), then press ⌘V alone, with keys of our own that don't mix with the keyboard's
-  let held: CGEventFlags = [.maskCommand, .maskShift, .maskAlternate, .maskControl]
-  let down = { !CGEventSource.flagsState(.hidSystemState).intersection(held).isEmpty || !CGEventSource.flagsState(.combinedSessionState).intersection(held).isEmpty }
-  var waited = 0
-  while waited < 20 && down() { usleep(20_000); waited += 1 }
+  waitForPasteModifiers()
   switch DictationTarget.current() {
   case .protected: exit(3)
   case .copyOnly: exit(2)
   case .editable: break
   }
   if args.count > 1 && Int(args[1]) != NSPasteboard.general.changeCount { exit(1) }
-  let src = CGEventSource(stateID: .privateState)
-  guard let keyDown = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: true),
-        let keyUp = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: false) else { exit(1) }
-  for key in [keyDown, keyUp] {
-    key.flags = .maskCommand
-    key.post(tap: .cghidEventTap)
-    usleep(8_000)
-  }
-  // the keys go out before the helper ends
-  usleep(30_000)
-  exit(0)
+  exit(sendPasteShortcut() ? 0 : 1)
 case "fn-watch":
   watchFn()
 case "held":

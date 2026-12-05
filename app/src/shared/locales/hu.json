@@ -981,7 +981,7 @@
   "Shortcut": "Billentyűparancs",
   "What you dictate shows up here, so you can copy it again.": "Amit diktálsz, itt jelenik meg, így újra kimásolhatod.",
   "Allow pasting": "Beillesztés engedélyezése",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "A macOS Kisegítő lehetőségek engedélyével a Yogurt lenyomhatja a ⌘V billentyűket ott, ahol épp gépelsz. Az engedély nélkül a szöveg a vágólapra kerül, és a ⌘V billentyűkkel illesztheted be.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "A macOS Kisegítő lehetőségek engedélyével a Yogurt lenyomhatja a ⌘V billentyűket ott, ahol épp gépelsz. Az engedélytől függetlenül a szöveg a vágólapon marad, így a ⌘V billentyűkkel beillesztheted. A Yogurt kihagyja a macOS által védettként megjelölt mezőket.",
   "Try it in any text field.": "Próbáld ki bármelyik szövegmezőben.",
   "Play sounds": "Hangok lejátszása",
   "Couldn’t copy. Try again.": "Nem sikerült a másolás. Próbáld újra.",

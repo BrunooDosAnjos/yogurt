@@ -2,25 +2,6 @@ import { execFile } from 'node:child_process'
 import { helperPath } from '../calendar'
 import { isFake } from '../paths'
 
-export type PasteResult = 'pasted' | 'secure' | 'failed'
-
-/**
- * Presses paste (⌘V on a Mac, Ctrl+V on Windows) in whatever app is in front, through yogurt-mac / yogurt-system paste.
- * The text is already on the clipboard. Exit 3 suppresses delivery to protected fields. An ordinary refusal allows a copy.
- * Linux has no way in yet, so it is failed without running anything.
- */
-export function pressPaste(platform: string = process.platform, signal?: AbortSignal, owner?: number): Promise<PasteResult> {
-  if (signal?.aborted) return Promise.resolve('failed')
-  if (isFake()) return Promise.resolve('pasted')
-  if (platform !== 'darwin' && platform !== 'win32') return Promise.resolve('failed')
-  return new Promise((resolve) => {
-    execFile(helperPath(), owner === undefined ? ['paste'] : ['paste', String(owner)], { timeout: 2000, windowsHide: true, ...(signal && { signal }) }, (err) => {
-      if (!err) return resolve('pasted')
-      resolve((err as { code?: unknown }).code === 3 ? 'secure' : 'failed')
-    })
-  })
-}
-
 /** Push to talk: resolves once one of the shortcut's modifier keys is let go (yogurt-mac / yogurt-system held); at once without any */
 export function untilReleased(keys: string, signal: AbortSignal, platform: string = process.platform): Promise<void> {
   if (isFake() || !keys || (platform !== 'darwin' && platform !== 'win32')) return Promise.resolve()

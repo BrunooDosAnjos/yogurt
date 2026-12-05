@@ -1017,7 +1017,7 @@
   "Shortcut": "קיצור",
   "What you dictate shows up here, so you can copy it again.": "מה שמכתיבים מופיע כאן, כדי שאפשר יהיה להעתיק אותו שוב.",
   "Allow pasting": "לאפשר הדבקה",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "כדי ש־Yogurt יוכל ללחוץ על ⌘V במקום ההקלדה, נדרשת הרשאת נגישות ב־macOS. ללא ההרשאה, הטקסט מועתק אוטומטית ואפשר להדביק אותו בלחיצה על ⌘V.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "כדי ש־Yogurt יוכל ללחוץ על ⌘V במקום ההקלדה, נדרשת הרשאת נגישות ב־macOS. עם ההרשאה או בלעדיה, הטקסט נשאר בלוח ואפשר להדביק אותו בלחיצה על ⌘V. ‏Yogurt מדלג על שדות ש־macOS מסמן כמאובטחים.",
   "Try it in any text field.": "אפשר לנסות בכל שדה טקסט.",
   "Play sounds": "השמעת צלילים",
   "Couldn’t copy. Try again.": "ההעתקה נכשלה. אפשר לנסות שוב.",

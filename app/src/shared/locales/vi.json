@@ -948,7 +948,7 @@
   "Shortcut": "Phím tắt",
   "What you dictate shows up here, so you can copy it again.": "Những gì bạn đọc sẽ hiện ở đây để bạn có thể sao chép lại.",
   "Allow pasting": "Cho phép dán",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS cần quyền Trợ năng để Yogurt có thể nhấn ⌘V tại nơi bạn đang nhập. Nếu không cấp quyền, văn bản của bạn sẽ được sao chép và bạn có thể nhấn ⌘V để dán.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "macOS cần quyền Trợ năng để Yogurt có thể nhấn ⌘V tại nơi bạn đang nhập. Dù bạn có cấp quyền hay không, văn bản vẫn ở trong bộ nhớ tạm và bạn có thể nhấn ⌘V để dán. Yogurt bỏ qua các trường mà macOS đánh dấu là bảo mật.",
   "Try it in any text field.": "Hãy thử trong một ô văn bản bất kỳ.",
   "Play sounds": "Phát âm thanh",
   "Couldn’t copy. Try again.": "Không thể sao chép. Hãy thử lại.",

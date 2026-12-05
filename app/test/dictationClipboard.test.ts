@@ -1,142 +1,127 @@
-import { EventEmitter } from 'node:events'
 import { spawn } from 'node:child_process'
+import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { setImmediate } from 'node:timers/promises'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createDictationClipboard } from '../src/main/dictation/clipboard'
-import type { PasteResult } from '../src/main/dictation/paste'
 
-vi.mock('node:child_process', () => ({ spawn: vi.fn(), execFile: vi.fn() }))
+vi.mock('node:child_process', () => ({ spawn: vi.fn() }))
 vi.mock('../src/main/calendar', () => ({ helperPath: () => 'fixture-helper' }))
-afterEach(() => vi.clearAllMocks())
+afterEach(() => { vi.useRealTimers(); vi.mocked(spawn).mockReset() })
 
-type Ready = number | 'copy' | undefined
-type Status = 'ok' | 'secure' | 'failed'
-function fixture(result: PasteResult = 'pasted', owner: Ready = 42) {
-  const close = vi.fn(async (_keep?: boolean): Promise<Status> => 'ok')
-  const open = vi.fn((_text: string, _mode: 'temporary' | 'copy') => ({ ready: Promise.resolve<Ready>(owner), close }))
-  const press = vi.fn(async () => result)
-  return { open, close, press, writer: createDictationClipboard(open, press), stop: new AbortController() }
-}
-
-it('keeps the staged clipboard in place after a refused paste', async () => {
-  const { writer, open, close, press, stop } = fixture('failed')
-  expect(await writer.paste('fixture', stop.signal, vi.fn())).toBe('copied')
-  expect(open.mock.calls).toEqual([['fixture', 'temporary']])
-  expect(press).toHaveBeenCalledWith(process.platform, stop.signal, 42)
-  expect(close.mock.calls).toEqual([[true]])
-})
-
-it('copies directly when pasting would be impossible', async () => {
-  const { writer, close, press, stop } = fixture('failed', 'copy')
-  const beforePaste = vi.fn()
-  expect(await writer.paste('fixture', stop.signal, beforePaste)).toBe('copied')
-  expect(beforePaste).not.toHaveBeenCalled()
-  expect(press).not.toHaveBeenCalled()
-  expect(close.mock.calls).toEqual([[true]])
-})
-
-it('restores on a newly focused password field and never requests a permanent copy', async () => {
-  const { writer, close, stop } = fixture('secure')
-  expect(await writer.paste('fixture', stop.signal, vi.fn())).toBe('secure')
-  expect(close.mock.calls).toEqual([[false]])
-})
-
-it.each([42, 'copy'] as const)('suppresses the fallback when focus becomes protected before committing %s', async owner => {
-  const { writer, close, stop } = fixture('failed', owner)
-  close.mockResolvedValue('secure')
-  expect(await writer.paste('fixture', stop.signal, vi.fn())).toBe('secure')
-  expect(close).toHaveBeenCalledWith(true)
-})
-
-it.each([42, 'copy'] as const)('does not claim a copy when the native write or ownership check fails for %s', async owner => {
-  const { writer, close, stop, open } = fixture('failed', owner)
-  close.mockResolvedValue('failed')
-  expect(await writer.paste('fixture', stop.signal, vi.fn())).toBe('failed')
-  expect(open).toHaveBeenCalledOnce()
-})
-
-it('confirms delivery before the restore delay and keeps the next write queued', async () => {
-  const { writer, open, close, stop, press } = fixture()
-  const beforePaste = vi.fn()
-  expect(await writer.paste('first', stop.signal, beforePaste)).toBe('pasted')
-  expect(beforePaste).toHaveBeenCalledBefore(press)
-  stop.abort()
-  expect(close).not.toHaveBeenCalled()
-  const next = writer.copy('second')
-  await setImmediate()
-  expect(open).toHaveBeenCalledTimes(1)
-  expect(await next).toBe(true)
-  expect(close.mock.calls).toEqual([[false], []])
-})
-
-it('leaves the clipboard alone when cancelled before it opens', async () => {
-  const { writer, open, stop } = fixture()
-  stop.abort()
-  expect(await writer.paste('fixture', stop.signal, vi.fn())).toBe('failed')
-  expect(open).not.toHaveBeenCalled()
-})
-
-it.each([42, 'copy'] as const)('cancels while awaiting native readiness and ignores the late receipt %s', async owner => {
-  const { writer, open, press, close, stop } = fixture()
-  let announce!: (owner: Ready) => void
-  open.mockReturnValue({ ready: new Promise(resolve => { announce = resolve }), close })
-  const work = writer.paste('fixture', stop.signal, vi.fn())
-  await setImmediate()
-  stop.abort()
-  announce(owner)
-  expect(await work).toBe('failed')
-  expect(close).not.toHaveBeenCalledWith(true)
-  expect(press).not.toHaveBeenCalled()
-})
-
-it('cancelling a pending paste never converts failure into a permanent copy', async () => {
-  const { writer, press, close, stop } = fixture()
-  let finish!: (result: PasteResult) => void
-  press.mockImplementation(() => new Promise(resolve => { finish = resolve }))
-  const work = writer.paste('fixture', stop.signal, vi.fn())
-  await setImmediate()
-  stop.abort()
-  finish('failed')
-  expect(await work).toBe('failed')
-  expect(close).not.toHaveBeenCalledWith(true)
-})
-
-it('waits for native confirmation and queues the next transaction', async () => {
-  const { writer, open, close, stop } = fixture('failed')
-  let confirm!: (ok: Status) => void
-  close.mockReturnValueOnce(new Promise(resolve => { confirm = resolve }))
-  const first = writer.paste('first', stop.signal, vi.fn())
-  const second = writer.copy('next')
-  await setImmediate()
-  expect(open).toHaveBeenCalledTimes(1)
-  confirm('ok')
-  expect(await first).toBe('copied')
-  expect(await second).toBe(true)
-  expect(open).toHaveBeenLastCalledWith('next', 'copy')
-})
-
-it.each([
-  { line: 'copy\n', code: 0, outcome: 'copied' },
-  { line: '', code: 3, outcome: 'secure' },
-  { line: '', code: 1, outcome: 'failed' },
-])('handles the native clipboard receipt and exit code for $outcome', async ({ line, code, outcome }) => {
+function helper() {
   const stdin = new PassThrough(), stdout = new PassThrough()
   const child = Object.assign(new EventEmitter(), { stdin, stdout })
-  const input: string[] = []
-  stdin.on('data', data => input.push(data.toString()))
-  vi.mocked(spawn).mockReturnValue(child as unknown as ReturnType<typeof spawn>)
-  const press = vi.fn()
-  const writer = createDictationClipboard(undefined, press)
-  const work = writer.paste('line one\nline two', new AbortController().signal, vi.fn())
-  await setImmediate()
-  if (line) {
-    stdout.write(line)
-    await setImmediate()
+  let input = ''
+  stdin.on('data', bytes => { input += bytes.toString() })
+  vi.mocked(spawn).mockReturnValueOnce(child as unknown as ReturnType<typeof spawn>)
+  return {
+    input: () => input, ready: (mode: string) => stdout.write(mode + '\n'),
+    close(code: number) { stdout.end(); child.emit('close', code) },
   }
-  stdout.end()
-  child.emit('close', code)
-  expect(await work).toBe(outcome)
-  expect(press).not.toHaveBeenCalled()
-  expect(input.join('')).toBe(JSON.stringify('line one\nline two') + '\n' + (line ? 'keep\n' : ''))
+}
+
+const text = 'two\nlines'
+const payload = JSON.stringify(text) + '\n'
+
+it.each([
+  { ready: 'paste', code: 0, result: 'pasted' },
+  { ready: 'paste', code: 2, result: 'copied' }, // App refused paste. The original write stays available.
+  { ready: 'copy', code: 2, result: 'copied' }, // No writable field or missing macOS Accessibility.
+  { ready: 'paste', code: 3, result: 'secure' }, // Focus moved before commit.
+  { ready: 'copy', code: 3, result: 'secure' },
+  { ready: 'paste', code: 1, result: 'failed' }, // A newer clipboard owner or a failed write.
+  { ready: 'copy', code: 1, result: 'failed' },
+])('finishes a $ready transfer with $result (native status $code)', async ({ ready, code, result }) => {
+  const child = helper(), beforePaste = vi.fn()
+  const done = createDictationClipboard().paste(text, new AbortController().signal, beforePaste)
+  await setImmediate()
+  expect(spawn).toHaveBeenCalledExactlyOnceWith('fixture-helper', ['dictation-deliver', 'paste'],
+    expect.objectContaining({ windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }))
+  expect(child.input()).toBe(payload)
+  expect(beforePaste).not.toHaveBeenCalled()
+  child.ready(ready)
+  expect(beforePaste).toHaveBeenCalledTimes(ready === 'paste' ? 1 : 0)
+  expect(child.input()).toBe(payload + 'commit\n')
+  child.close(code)
+  expect(await done).toBe(result)
+})
+
+it.each([3, 1, -2])('handles an initially protected field or unavailable helper (%s) without authorizing any write', async code => {
+  const child = helper(), beforePaste = vi.fn()
+  const done = createDictationClipboard().paste(text, new AbortController().signal, beforePaste)
+  await setImmediate()
+  child.close(code)
+  expect(await done).toBe(code === 3 ? 'secure' : 'failed')
+  expect(beforePaste).not.toHaveBeenCalled()
+  expect(child.input()).toBe(payload)
+})
+
+it('leaves a successful copy in place and starts the next request as soon as the first one exits', async () => {
+  vi.useFakeTimers()
+  const first = helper(), next = helper(), writer = createDictationClipboard()
+  const a = writer.paste('first', new AbortController().signal, vi.fn())
+  const b = writer.copy('second')
+  await Promise.resolve()
+  expect(spawn).toHaveBeenCalledTimes(1)
+  first.ready('paste'); first.close(0)
+  expect(await a).toBe('pasted')
+  await Promise.resolve()
+  expect(spawn).toHaveBeenCalledTimes(2)
+  expect(spawn).toHaveBeenLastCalledWith('fixture-helper', ['dictation-deliver', 'copy'], expect.anything())
+  next.ready('copy'); next.close(2)
+  expect(await b).toBe(true)
+  await vi.advanceTimersByTimeAsync(1500)
+  expect(first.input()).toBe('"first"\ncommit\n')
+  expect(next.input()).toBe('"second"\ncommit\n')
+  expect(spawn).toHaveBeenCalledTimes(2)
+})
+
+it.each(['copy', 'paste', 'showing-paste'])('cancels before the native clipboard write (%s)', async when => {
+  const stop = new AbortController(), child = helper()
+  const beforePaste = vi.fn(() => stop.abort())
+  const done = createDictationClipboard().paste(text, stop.signal, beforePaste)
+  await setImmediate()
+  if (when !== 'showing-paste') stop.abort()
+  child.ready(when === 'copy' ? 'copy' : 'paste'); child.close(1)
+  expect(await done).toBe('failed')
+  expect(child.input()).toBe(payload)
+  expect(beforePaste).toHaveBeenCalledTimes(when === 'showing-paste' ? 1 : 0)
+})
+
+it('never opens a helper for a cancelled queued dictation', async () => {
+  const child = helper(), writer = createDictationClipboard(), stop = new AbortController()
+  const first = writer.copy(text), second = writer.paste('discard', stop.signal, vi.fn())
+  await setImmediate()
+  stop.abort()
+  child.ready('copy'); child.close(2)
+  expect(await first).toBe(true)
+  expect(await second).toBe('failed')
+  expect(spawn).toHaveBeenCalledOnce()
+})
+
+it.each(['unrecognized', 'paste'])('does not authorize an unexpected manual copy receipt (%s)', async ready => {
+  const child = helper(), result = createDictationClipboard().copy(text)
+  await setImmediate()
+  child.ready(ready); child.close(2)
+  expect(await result).toBe(false)
+  expect(child.input()).toBe(payload)
+})
+
+it('aborts the transfer if the pill disappears before dispatch', async () => {
+  const child = helper()
+  const work = createDictationClipboard().paste(text, new AbortController().signal, () => { throw new Error('window closed') })
+  await setImmediate()
+  child.ready('paste'); child.close(1)
+  expect(await work).toBe('failed')
+  expect(child.input()).toBe(payload)
+})
+
+it('only reports paste after authorizing the actual shortcut', async () => {
+  const child = helper(), beforePaste = vi.fn()
+  const work = createDictationClipboard().paste(text, new AbortController().signal, beforePaste)
+  await setImmediate()
+  child.ready('copy'); child.close(0)
+  expect(await work).toBe('failed')
+  expect(beforePaste).not.toHaveBeenCalled()
 })

@@ -111,3 +111,11 @@ it('the Dictation sound switch uses its visible label and saves only the sound p
   expect(set).toHaveBeenCalledExactlyOnceWith({ playSounds: false })
   expect(toggle().props['aria-checked']).toBe(false)
 })
+
+it('explains that words stay on the clipboard with either Accessibility choice', () => {
+  vi.stubGlobal('window', { yogurt: { platform: 'darwin' } })
+  const settings = host(DictationSettings, [{ on: true, available: true, canPaste: false, playSounds: true, shortcut: 'F8' }, []])
+  const card = elements(settings()).find(e => e.props.id === 'dictation-permission-why')
+  expect(card?.props.children).toContain('Your words stay on the clipboard either way')
+  expect(card?.props.children).toContain('Yogurt skips fields that macOS marks as secure.')
+})

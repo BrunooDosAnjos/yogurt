@@ -948,7 +948,7 @@
   "Shortcut": "ปุ่มลัด",
   "What you dictate shows up here, so you can copy it again.": "สิ่งที่คุณพูดจะแสดงที่นี่ เพื่อให้คุณคัดลอกได้อีกครั้ง",
   "Allow pasting": "อนุญาตให้วาง",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS ต้องใช้สิทธิ์การช่วยการเข้าถึงเพื่อให้ Yogurt กด ⌘V ตรงที่คุณกำลังพิมพ์ หากไม่อนุญาต ระบบจะคัดลอกข้อความให้ คุณกด ⌘V เพื่อวางได้",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "macOS ต้องใช้สิทธิ์การช่วยการเข้าถึงเพื่อให้ Yogurt กด ⌘V ตรงที่คุณกำลังพิมพ์ ไม่ว่าจะอนุญาตหรือไม่ ข้อความของคุณจะยังอยู่ในคลิปบอร์ดและวางได้ด้วย ⌘V โดย Yogurt จะข้ามช่องที่ macOS ระบุว่าเป็นช่องป้อนข้อมูลที่ปลอดภัย",
   "Try it in any text field.": "ลองใช้ในช่องข้อความใดก็ได้",
   "Play sounds": "เล่นเสียง",
   "Couldn’t copy. Try again.": "คัดลอกไม่สำเร็จ ลองอีกครั้ง",

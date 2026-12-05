@@ -1043,7 +1043,7 @@
   "Shortcut": "Скорочення",
   "What you dictate shows up here, so you can copy it again.": "Тут з’явиться те, що ви надиктуєте, щоб це можна було скопіювати знову.",
   "Allow pasting": "Дозволити вставлення",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Щоб Yogurt міг натискати ⌘V там, де ви друкуєте, у macOS потрібен дозвіл у розділі «Доступність». Без цього дозволу текст копіюється, і ви можете вставити його за допомогою ⌘V.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "Щоб Yogurt міг натискати ⌘V там, де ви друкуєте, у macOS потрібен дозвіл у розділі «Доступність». Незалежно від дозволу текст залишається в буфері обміну, і його можна вставити за допомогою ⌘V. Yogurt пропускає поля, які macOS позначає як захищені.",
   "Try it in any text field.": "Спробуйте в будь-якому текстовому полі.",
   "Play sounds": "Відтворювати звуки",
   "Couldn’t copy. Try again.": "Не вдалося скопіювати. Спробуйте ще раз.",

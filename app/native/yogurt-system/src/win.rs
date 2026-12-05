@@ -196,6 +196,8 @@ pub fn out_of_sight(hwnd: u64) -> bool {
 pub enum DictationTarget { Editable, CopyOnly, Protected }
 
 impl DictationTarget {
+    pub fn allows_sound(self) -> bool { self != Self::Protected }
+
     fn for_control(password: Option<bool>, can_edit: impl FnOnce() -> bool) -> Self {
         if password != Some(false) { Self::Protected }
         else if can_edit() { Self::Editable }
@@ -231,6 +233,7 @@ pub fn dictation_target() -> DictationTarget {
 #[test]
 fn password_and_unreadable_controls_suppress_delivery() {
     use DictationTarget::*;
+    assert!(!Protected.allows_sound() && Editable.allows_sound() && CopyOnly.allows_sound());
     for password in [Some(true), None] {
         assert!(DictationTarget::for_control(password, || panic!("protected field inspected")) == Protected);
     }

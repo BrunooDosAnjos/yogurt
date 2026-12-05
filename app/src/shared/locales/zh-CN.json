@@ -948,7 +948,7 @@
   "Shortcut": "快捷键",
   "What you dictate shows up here, so you can copy it again.": "你听写的内容会显示在这里，方便你再次复制。",
   "Allow pasting": "允许粘贴",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Yogurt 需要 macOS 的辅助功能权限，才能在你输入的位置按下 ⌘V。如果没有此权限，你说的话会被复制，你可以按 ⌘V 粘贴。",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "Yogurt 需要 macOS 的辅助功能权限，才能在你输入的位置按下 ⌘V。无论是否授权，你说的话都会保留在剪贴板中，可以按 ⌘V 粘贴。Yogurt 会跳过 macOS 标记为安全的输入栏。",
   "Try it in any text field.": "在任意文本框中试试。",
   "Play sounds": "播放提示音",
   "Couldn’t copy. Try again.": "无法复制。请重试。",

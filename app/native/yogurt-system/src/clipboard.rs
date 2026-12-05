@@ -1,4 +1,4 @@
-//! Materialize the clipboard under its lock. Only a permanent copy may replace an unrestorable format.
+//! Dictated text is a normal local-history entry. The old formats are needed only for rollback.
 use crate::win::{dictation_target, DictationTarget};
 use std::io::{self, BufRead, Write};
 use std::thread::sleep;
@@ -87,13 +87,12 @@ unsafe fn snapshot() -> Option<Vec<Item>> {
     }
 }
 
-unsafe fn private_text(utf16: &[u8]) -> Option<Vec<Item>> {
+unsafe fn dictation_text(utf16: &[u8]) -> Option<Vec<Item>> {
     let mut items = Vec::new();
-    // Publish both opt-outs under the same lock, before publishing the text.
-    for name in [w!("CanIncludeInClipboardHistory"), w!("CanUploadToCloudClipboard")] {
+    for (name, value) in [(w!("CanIncludeInClipboardHistory"), 1u32), (w!("CanUploadToCloudClipboard"), 0u32)] {
         let format = RegisterClipboardFormatW(name);
         if format == 0 { return None; }
-        items.push(Item::bytes(format, &0u32.to_le_bytes())?);
+        items.push(Item::bytes(format, &value.to_le_bytes())?);
     }
     items.push(Item::bytes(CF_UNICODETEXT.0 as u32, utf16)?);
     Some(items)
@@ -101,59 +100,58 @@ unsafe fn private_text(utf16: &[u8]) -> Option<Vec<Item>> {
 
 pub fn owns(sequence: u32) -> bool { unsafe { GetClipboardSequenceNumber() == sequence } }
 
-#[derive(Clone, Copy)]
-pub enum Transfer { Ok = 0, Failed = 1, Protected = 3 }
+pub enum Transfer { Pasted = 0, Failed = 1, Copied = 2, Protected = 3 }
 
-pub fn transfer(temporary: bool) -> Option<Transfer> {
+unsafe fn roll_back(window: HWND, sequence: u32, saved: Option<Vec<Item>>) {
+    let Some(_lock) = Lock::acquire(window) else { return };
+    if !owns(sequence) || EmptyClipboard().is_err() { return; }
+    for mut item in saved.into_iter().flatten() { let _ = item.publish(); }
+}
+
+pub fn transfer(automatic: bool) -> Option<Transfer> {
     let mut input = io::stdin().lock();
     let mut line = String::new();
     input.read_line(&mut line).ok()?;
     let text: String = serde_json::from_str(&line).ok()?;
     let utf16: Vec<u8> = text.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect();
     unsafe {
+        let previous = GetClipboardSequenceNumber();
+        let initial = dictation_target();
+        if initial == DictationTarget::Protected { return Some(Transfer::Protected); }
+        let will_paste = automatic && initial == DictationTarget::Editable;
         let owner = Owner(CreateWindowExW(Default::default(), w!("STATIC"), None, WINDOW_STYLE(0),
             0, 0, 0, 0, HWND_MESSAGE, None, None, None).ok()?);
-        let destination = if temporary { dictation_target() } else { DictationTarget::CopyOnly };
+        let saved = {
+            let _lock = Lock::acquire(owner.0)?;
+            if !owns(previous) { return None; }
+            snapshot()
+        };
+        let mut items = dictation_text(&utf16)?;
+        // Wait for the live session without holding the system clipboard open.
+        writeln!(io::stdout(), "{}", if will_paste { "paste" } else { "copy" }).ok()?;
+        io::stdout().flush().ok()?;
+        line.clear();
+        input.read_line(&mut line).ok()?;
+        if line.trim_end() != "commit" { return None; }
+
+        let lock = Lock::acquire(owner.0)?;
+        let destination = dictation_target();
         if destination == DictationTarget::Protected { return Some(Transfer::Protected); }
-        let mut lock = Lock::acquire(owner.0)?;
-        let previous = GetClipboardSequenceNumber();
-        let mut saved = snapshot();
-        if !temporary && saved.is_none() { return None; }
-        let direct = temporary && (destination == DictationTarget::CopyOnly || saved.is_none());
-        if direct {
-            drop(lock);
-            writeln!(io::stdout(), "copy").and_then(|_| io::stdout().flush()).ok()?;
-            line.clear();
-            input.read_line(&mut line).ok()?;
-            if line.trim_end() != "keep" { return None; }
-            lock = Lock::acquire(owner.0)?;
-        }
-        let mut written = private_text(&utf16)?;
-        if temporary && dictation_target() == DictationTarget::Protected { return Some(Transfer::Protected); }
         if !owns(previous) { return None; }
         EmptyClipboard().ok()?;
-        let success = written.iter_mut().all(|item| item.publish());
+        let written = items.iter_mut().all(|item| item.publish());
         let sequence = GetClipboardSequenceNumber();
         drop(lock);
-        let announced = success && (direct || writeln!(io::stdout(), "{sequence}").and_then(|_| io::stdout().flush()).is_ok());
-        let mut keep = direct || !temporary;
-        if temporary && !direct && announced {
-            line.clear();
-            keep = input.read_line(&mut line).is_ok() && line.trim_end() == "keep";
-        }
-        let protected = temporary && !direct && keep && dictation_target() == DictationTarget::Protected;
-        if announced && keep && !protected { return owns(sequence).then_some(Transfer::Ok); }
-        let _lock = Lock::acquire(owner.0)?;
-        if owns(sequence) {
-            if let Some(items) = saved.as_mut() {
-                EmptyClipboard().ok()?;
-                let mut complete = true;
-                for item in items { complete &= item.publish(); }
-                if !complete && !protected { return None; }
+        if !written { roll_back(owner.0, sequence, saved); return None; }
+
+        if will_paste && destination == DictationTarget::Editable {
+            match dictation_target() {
+                DictationTarget::Protected => { roll_back(owner.0, sequence, saved); return Some(Transfer::Protected); }
+                DictationTarget::Editable if owns(sequence) && crate::win::paste() => return Some(Transfer::Pasted),
+                _ => (),
             }
         }
-        if protected { return Some(Transfer::Protected); }
-        announced.then_some(Transfer::Ok)
+        owns(sequence).then_some(Transfer::Copied)
     }
 }
 
@@ -161,17 +159,17 @@ pub fn transfer(temporary: bool) -> Option<Transfer> {
 mod tests {
     use super::*;
     #[test]
-    fn temporary_and_manual_text_have_both_privacy_formats() {
+    fn dictated_text_requests_local_history_and_opts_out_of_cloud_sync() {
         unsafe {
-            let items = private_text(&[65, 0, 0, 0]).unwrap();
-            for (item, name) in items.iter().zip(["CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"]) {
+            let items = dictation_text(&[65, 0, 0, 0]).unwrap();
+            for (item, (name, value)) in items.iter().zip([("CanIncludeInClipboardHistory", 1), ("CanUploadToCloudClipboard", 0)]) {
                 let mut chars = [0u16; 64];
                 let n = GetClipboardFormatNameW(item.format, &mut chars);
                 assert_eq!(String::from_utf16(&chars[..n as usize]).unwrap(), name);
                 let mem = HGLOBAL(item.handle.0);
                 let ptr = GlobalLock(mem).cast::<u32>();
                 assert!(!ptr.is_null());
-                assert_eq!(*ptr, 0);
+                assert_eq!(*ptr, value);
                 let _ = GlobalUnlock(mem);
             }
             assert_eq!(items[2].format, CF_UNICODETEXT.0 as u32);

@@ -1,9 +1,14 @@
 import AppKit
 import Foundation
 
+private let transient = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
+private let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
+private let binary = NSPasteboard.PasteboardType("example.dictation.fixture")
+
 private final class FixtureBoard: DictationPasteboard {
     var changeCount = 0
     var pasteboardItems: [NSPasteboardItem]? = []
+    var history: [String] = []
     var competingCopy: NSPasteboardItem?
     var failNextWrite = false
     var types: [NSPasteboard.PasteboardType]? { pasteboardItems?.flatMap(\.types) }
@@ -18,6 +23,9 @@ private final class FixtureBoard: DictationPasteboard {
         if let competingCopy {
             pasteboardItems = [competingCopy]; changeCount += 1; self.competingCopy = nil
         }
+        // A local clipboard manager sees the public string unless an exclusion marker accompanies it.
+        if let item = pasteboardItems?.first, !item.types.contains(transient), !item.types.contains(concealed),
+           let text = item.string(forType: .string) { history.append(text) }
         return pasteboardItems != nil
     }
 }
@@ -29,127 +37,119 @@ private final class FixtureBoard: DictationPasteboard {
         return item
     }
 
-    static func checkPrivate(_ board: some DictationPasteboard) {
-        let current = board.pasteboardItems!.first!
-        precondition(current.string(forType: .string) == "new")
-        precondition(current.types.contains(.init("org.nspasteboard.TransientType")))
-        precondition(current.types.contains(.init("org.nspasteboard.ConcealedType")))
-    }
-
-    static func exercise(_ board: some DictationPasteboard) {
-        let binary = NSPasteboard.PasteboardType("example.dictation.fixture")
-        let first = item("old"), second = item("another item")
-        precondition(first.setData(Data([0, 123, 255]), forType: binary))
-        _ = board.prepareForNewContents(with: .currentHostOnly)
-        precondition(board.writeObjects([first, second]))
-        // EOF after a paste or cancellation restores every item and format.
-        let restored = withDictationClipboard(board, text: "new", temporary: true, target: { .editable }) { ready in
-            precondition(ready == .written(board.changeCount))
-            checkPrivate(board)
-            return false
-        }
-        precondition(restored == .ok && board.pasteboardItems?.count == 2)
-        precondition(board.pasteboardItems?[0].data(forType: binary) == Data([0, 123, 255]))
-        precondition(board.pasteboardItems?[1].string(forType: .string) == "another item")
-
-        // A newer copy wins even if its text matches the staged text.
-        let replaced = withDictationClipboard(board, text: "same text", temporary: true, target: { .editable }) { _ in
+    static func deliveries(_ board: some DictationPasteboard) {
+        for (initial, automatic, accepts, status) in [
+            (DictationTarget.editable, true, true, DictationClipboardStatus.pasted),
+            (.editable, true, false, .copied), (.copyOnly, true, false, .copied), (.editable, false, false, .copied)
+        ] {
             _ = board.prepareForNewContents(with: .currentHostOnly)
-            precondition(board.writeObjects([item("same text")]))
-            return true
+            precondition(board.writeObjects([item("old")]))
+            var presses = 0
+            let result = withDictationClipboard(board, text: "new", automatic: automatic, target: { initial }, approve: { willPaste in
+                precondition(willPaste == (automatic && initial == .editable))
+                precondition(board.pasteboardItems?.first?.string(forType: .string) == "old")
+                return true
+            }, paste: {
+                presses += 1
+                precondition(board.pasteboardItems?.first?.string(forType: .string) == "new")
+                return accepts
+            })
+            precondition(result == status && presses == (automatic && initial == .editable ? 1 : 0))
+            let entry = board.pasteboardItems!.first!
+            precondition(entry.string(forType: .string) == "new" && !entry.types.contains(transient) && !entry.types.contains(concealed))
         }
-        precondition(replaced == .failed)
-        precondition(board.pasteboardItems?.first?.string(forType: .string) == "same text")
-        precondition(board.pasteboardItems?.first?.string(forType: .init("so.yogurt.dictation-owner")) == nil)
-
-        let manual = withDictationClipboard(board, text: "new", temporary: false, target: { preconditionFailure() }) { ready in
-            precondition(ready == .written(board.changeCount))
-            return true
-        }
-        precondition(manual == .ok)
-        checkPrivate(board)
     }
 
     static func main() {
         for trusted in [false, true] {
-            precondition(DictationTarget.classify(secureInput: true, trusted: trusted) { preconditionFailure() } == .protected)
+            let secure = DictationTarget.classify(secureInput: true, trusted: trusted) { preconditionFailure() }
+            precondition(secure == .protected && !secure.allowsSound)
         }
         precondition(DictationTarget.classify(secureInput: false, trusted: false) { preconditionFailure() } == .copyOnly)
         for role in [kAXTextFieldRole, kAXTextAreaRole] {
             let secure = DictationTarget.classify(secureInput: false, trusted: true) {
                 .control(role: role, subrole: kAXSecureTextFieldSubrole) { preconditionFailure() }
             }
-            precondition(secure == .protected)
+            precondition(secure == .protected && !secure.allowsSound)
             precondition(DictationTarget.control(role: role, subrole: nil) { true } == .editable)
             precondition(DictationTarget.control(role: role, subrole: nil) { false } == .copyOnly)
         }
+        precondition(DictationTarget.editable.allowsSound && DictationTarget.copyOnly.allowsSound)
 
         let board = FixtureBoard()
-        exercise(board)
-        // No pasteboard mutation or handshake for a password, including a focus change during snapshot.
-        for initial in [DictationTarget.protected, .editable] {
-            let original = board.changeCount
-            var target = initial
-            let status = withDictationClipboard(board, text: "new", temporary: true, target: {
-                defer { target = .protected }; return target
-            }) { _ in preconditionFailure() }
-            precondition(status == .protected && board.changeCount == original)
-        }
+        deliveries(board)
+        precondition(board.history == ["old", "new", "old", "new", "old", "new", "old", "new"])
+        // A successful paste no longer depends on duplicating the contents it is deliberately replacing.
+        board.pasteboardItems = nil
+        let unsnapshottable = withDictationClipboard(board, text: "new", automatic: true, target: { .editable },
+                                                     approve: { $0 }, paste: { true })
+        precondition(unsnapshottable == .pasted && board.history.last == "new")
 
-        // No field, missing Accessibility or an unsupported clipboard format goes straight to a permanent copy.
-        for target in [DictationTarget.copyOnly, .editable] {
-            if target == .editable { board.pasteboardItems = nil }
-            let original = board.changeCount
-            let direct = withDictationClipboard(board, text: "new", temporary: true, target: { target }) { ready in
-                precondition(ready == .copyOnly && board.changeCount == original)
-                return true
-            }
-            precondition(direct == .ok && board.changeCount == original + 1)
-            checkPrivate(board)
-        }
-        for next in [DictationTarget.copyOnly, .protected] {
-            var target = DictationTarget.copyOnly
-            let original = board.changeCount
-            let result = withDictationClipboard(board, text: "new", temporary: true, target: { target }) { ready in
-                precondition(ready == .copyOnly)
-                target = next
-                return next == .protected // Cancel the ordinary copy, approve the one whose focus changed.
-            }
-            precondition(result == (next == .protected ? .protected : .failed) && board.changeCount == original)
-        }
-
-        // A refused paste keeps the same private write. Entering a password field instead rolls it back.
-        for next in [DictationTarget.copyOnly, .protected] {
-            board.pasteboardItems = [item("old")]
-            let original = board.changeCount
-            var target = DictationTarget.editable
-            let result = withDictationClipboard(board, text: "new", temporary: true, target: { target }) { ready in
-                precondition(ready == .written(board.changeCount))
-                target = next
-                return true
-            }
-            if next == .protected {
-                precondition(result == .protected && board.pasteboardItems?.first?.string(forType: .string) == "old")
-            } else {
-                precondition(result == .ok && board.changeCount == original + 1)
-                checkPrivate(board)
+        for automatic in [false, true] {
+            for initial in [DictationTarget.protected, .editable] {
+                let original = board.changeCount, history = board.history
+                var focus = initial
+                let result = withDictationClipboard(board, text: "sensitive fixture", automatic: automatic,
+                    target: { focus }, approve: { _ in
+                        precondition(initial != .protected)
+                        focus = .protected
+                        return true
+                    }, paste: { preconditionFailure() })
+                precondition(result == .protected && board.changeCount == original && board.history == history)
             }
         }
-        board.pasteboardItems = [item("old")]
+        let first = item("old"), second = item("another item")
+        precondition(first.setData(Data([0, 123, 255]), forType: binary))
+        board.pasteboardItems = [first, second]
         board.failNextWrite = true
-        let failed = withDictationClipboard(board, text: "new", temporary: true, target: { .copyOnly }) { $0 == .copyOnly }
-        precondition(failed == .failed && board.pasteboardItems?.first?.string(forType: .string) == "old")
-        board.competingCopy = item("newer copy")
-        let raced = withDictationClipboard(board, text: "new", temporary: true, target: { .editable }) { _ in preconditionFailure() }
-        precondition(raced == .failed && board.pasteboardItems?.first?.string(forType: .string) == "newer copy")
-        print("AppKit secure-field, copy, cancellation, privacy and restoration checks passed")
+        let failed = withDictationClipboard(board, text: "failed", automatic: true, target: { .editable },
+                                            approve: { $0 }, paste: { preconditionFailure() })
+        precondition(failed == .failed && !board.history.contains("failed"))
+        precondition(board.pasteboardItems?[0].data(forType: binary) == Data([0, 123, 255]))
+        precondition(board.pasteboardItems?[1].string(forType: .string) == "another item")
 
-        // Never touch the general pasteboard. Some build sandboxes cannot reach the pasteboard service.
+        let original = board.changeCount
+        let stopped = withDictationClipboard(board, text: "interrupted", automatic: true, target: { .editable },
+            approve: { willPaste in
+                precondition(willPaste && board.pasteboardItems?.first?.string(forType: .string) == "old")
+                return false
+            }, paste: { preconditionFailure() })
+        precondition(stopped == .failed && board.changeCount == original && !board.history.contains("interrupted"))
+        precondition(board.pasteboardItems?[0].data(forType: binary) == Data([0, 123, 255]))
+        precondition(board.pasteboardItems?[1].string(forType: .string) == "another item")
+
+        let before = board.changeCount
+        let moved = withDictationClipboard(board, text: "ordinary", automatic: true,
+            target: { board.changeCount == before ? .editable : .protected },
+            approve: { $0 }, paste: { preconditionFailure() })
+        precondition(moved == .protected && board.pasteboardItems?.first?.string(forType: .string) == "old")
+
+        let newOwner = withDictationClipboard(board, text: "stale phrase", automatic: true, target: { .editable }, approve: { _ in
+            _ = board.prepareForNewContents(with: .currentHostOnly)
+            precondition(board.writeObjects([item("my copy")]))
+            return true
+        }, paste: { preconditionFailure() })
+        precondition(newOwner == .failed && !board.history.contains("stale phrase"))
+        let pasted = withDictationClipboard(board, text: "delivered", automatic: true, target: { .editable }, approve: { $0 }, paste: {
+            _ = board.prepareForNewContents(with: .currentHostOnly)
+            precondition(board.writeObjects([item("copied just after paste")]))
+            return true
+        })
+        precondition(pasted == .pasted && board.history.suffix(2) == ["delivered", "copied just after paste"])
+        precondition(board.pasteboardItems?.first?.string(forType: .string) == "copied just after paste")
+
+        board.competingCopy = item("fixture")
+        let raced = withDictationClipboard(board, text: "fixture", automatic: true, target: { .editable },
+                                           approve: { $0 }, paste: { preconditionFailure() })
+        precondition(raced == .failed && board.history.last == "fixture")
+        precondition(board.pasteboardItems?.first?.types == [.string])
+        print("AppKit clipboard retention, history, secure focus, ownership, cancellation and rollback checks passed")
+
         let named = NSPasteboard.withUniqueName()
         defer { named.releaseGlobally() }
         named.clearContents()
         guard named.setString("fixture", forType: .string) else { print("Named pasteboard service unavailable"); return }
-        exercise(named)
+        deliveries(named)
         print("Named pasteboard round trip passed")
     }
 }

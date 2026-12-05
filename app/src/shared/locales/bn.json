@@ -981,7 +981,7 @@
   "Shortcut": "শর্টকাট",
   "What you dictate shows up here, so you can copy it again.": "আপনি যা বলে লেখান তা এখানে দেখা যায়, যাতে আবার কপি করতে পারেন।",
   "Allow pasting": "পেস্ট করার অনুমতি দিন",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "আপনি যেখানে টাইপ করছেন সেখানে Yogurt-কে ⌘V চাপতে দিতে macOS-এর অ্যাক্সেসিবিলিটি অনুমতি প্রয়োজন। অনুমতি না দিলে আপনার কথাগুলো কপি হয়ে যায়। ⌘V চেপে পেস্ট করুন।",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "আপনি যেখানে টাইপ করছেন সেখানে Yogurt-কে ⌘V চাপতে দিতে macOS-এর অ্যাক্সেসিবিলিটি অনুমতি প্রয়োজন। অনুমতি দিন বা না দিন, আপনার কথাগুলো ক্লিপবোর্ডে থাকে। ⌘V চেপে পেস্ট করতে পারেন। macOS যেসব ঘরকে সুরক্ষিত হিসেবে চিহ্নিত করে, Yogurt সেগুলো এড়িয়ে যায়।",
   "Try it in any text field.": "যেকোনো টেক্সট ফিল্ডে চেষ্টা করে দেখুন।",
   "Play sounds": "শব্দ বাজান",
   "Couldn’t copy. Try again.": "কপি করা যায়নি। আবার চেষ্টা করুন।",

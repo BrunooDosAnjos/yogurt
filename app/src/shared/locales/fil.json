@@ -996,7 +996,7 @@
   "Shortcut": "Shortcut",
   "What you dictate shows up here, so you can copy it again.": "Lalabas dito ang dinidikta mo, para makopya mo ulit.",
   "Allow pasting": "Payagan ang pag-paste",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "Kailangan ng Yogurt ng pahintulot sa Accessibility sa macOS para pindutin ang ⌘V kung saan ka nagta-type. Kung walang pahintulot, awtomatikong kinokopya ang sinabi mo at maaari mo itong i-paste gamit ang ⌘V.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "Kailangan ng Yogurt ng pahintulot sa Accessibility sa macOS para pindutin ang ⌘V kung saan ka nagta-type. May pahintulot man o wala, mananatili sa clipboard ang sinabi mo at maaari mo itong i-paste gamit ang ⌘V. Nilalaktawan ng Yogurt ang mga field na minarkahan ng macOS bilang secure.",
   "Try it in any text field.": "Subukan ito sa anumang text field.",
   "Play sounds": "Magpatugtog ng mga tunog",
   "Couldn’t copy. Try again.": "Hindi makopya. Subukang muli.",

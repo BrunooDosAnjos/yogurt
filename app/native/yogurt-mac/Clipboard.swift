@@ -5,6 +5,8 @@ import Foundation
 enum DictationTarget {
     case editable, copyOnly, protected
 
+    var allowsSound: Bool { self != .protected }
+
     static func current() -> Self {
         let target = classify(secureInput: IsSecureEventInputEnabled(), trusted: AXIsProcessTrusted(), focused: focusedControl)
         return IsSecureEventInputEnabled() ? .protected : target
@@ -51,8 +53,7 @@ enum DictationTarget {
     }
 }
 
-enum DictationClipboardStatus: Int32 { case ok = 0, failed = 1, protected = 3 }
-enum ClipboardReady: Equatable { case written(Int), copyOnly }
+enum DictationClipboardStatus: Int32 { case pasted = 0, failed = 1, copied = 2, protected = 3 }
 
 protocol DictationPasteboard {
     var changeCount: Int { get }
@@ -76,53 +77,74 @@ private func snapshot(_ board: some DictationPasteboard) -> [NSPasteboardItem]? 
     return saved
 }
 
-// EOF, including a parent crash, restores an outstanding temporary write. Only an explicit "keep" leaves it in place.
-func dictationClipboard(_ board: NSPasteboard, temporary: Bool) -> DictationClipboardStatus {
-    guard let line = readLine(), let text = try? JSONDecoder().decode(String.self, from: Data(line.utf8)) else { return .failed }
-    return withDictationClipboard(board, text: text, temporary: temporary, target: DictationTarget.current) { ready in
-        switch ready {
-        case .copyOnly: print("copy")
-        case .written(let owner): print(owner)
-        }
-        fflush(stdout)
-        return !temporary || readLine() == "keep"
+func waitForPasteModifiers() {
+    let held: CGEventFlags = [.maskCommand, .maskShift, .maskAlternate, .maskControl]
+    for _ in 0..<20 {
+        let flags = CGEventSource.flagsState(.hidSystemState).union(CGEventSource.flagsState(.combinedSessionState))
+        if flags.intersection(held).isEmpty { break }
+        usleep(20_000)
     }
 }
 
-func withDictationClipboard(_ board: some DictationPasteboard, text: String, temporary: Bool,
-                            target: () -> DictationTarget, use: (ClipboardReady) -> Bool) -> DictationClipboardStatus {
-    let destination = temporary ? target() : .copyOnly
-    guard destination != .protected else { return .protected }
+func sendPasteShortcut() -> Bool {
+    let src = CGEventSource(stateID: .privateState)
+    guard let down = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: true),
+          let up = CGEvent(keyboardEventSource: src, virtualKey: 9, keyDown: false) else { return false }
+    for key in [down, up] {
+        key.flags = .maskCommand
+        key.post(tap: .cghidEventTap)
+        usleep(8_000)
+    }
+    usleep(30_000)
+    return true
+}
+
+func dictationClipboard(_ board: NSPasteboard, automatic: Bool) -> DictationClipboardStatus {
+    guard let line = readLine(), let text = try? JSONDecoder().decode(String.self, from: Data(line.utf8)) else { return .failed }
+    return withDictationClipboard(board, text: text, automatic: automatic, target: DictationTarget.current, approve: { willPaste in
+        if willPaste { waitForPasteModifiers() }
+        print(willPaste ? "paste" : "copy")
+        fflush(stdout)
+        return readLine() == "commit"
+    }, paste: sendPasteShortcut)
+}
+
+func withDictationClipboard(_ board: some DictationPasteboard, text: String, automatic: Bool,
+                            target: () -> DictationTarget, approve: (Bool) -> Bool, paste: () -> Bool) -> DictationClipboardStatus {
     let previous = board.changeCount
+    let initial = target()
+    guard initial != .protected else { return .protected }
+    let willPaste = automatic && initial == .editable
+    // Restore old formats only if delivery is interrupted before paste or focus becomes protected.
     let saved = snapshot(board)
-    if !temporary && saved == nil { return .failed }
-    // An uncopyable old format precludes a temporary paste. A confirmed permanent copy can replace it.
-    let direct = temporary && (destination == .copyOnly || saved == nil)
-    if direct && !use(.copyOnly) { return .failed }
     let item = NSPasteboardItem()
-    guard item.setString(text, forType: .string),
-          item.setData(Data(), forType: .init("org.nspasteboard.TransientType")),
-          item.setData(Data(), forType: .init("org.nspasteboard.ConcealedType")) else { return .failed }
+    // Identify our write even if someone copies the same text before we can send paste.
     let ownerType = NSPasteboard.PasteboardType("so.yogurt.dictation-owner")
     let token = UUID().uuidString
-    if temporary && !item.setString(token, forType: ownerType) { return .failed }
-    if temporary && target() == .protected { return .protected }
+    // Wait for the live session before publishing anything to local history.
+    guard item.setString(text, forType: .string), item.setString(token, forType: ownerType),
+          approve(willPaste) else { return .failed }
+    let destination = target()
+    guard destination != .protected else { return .protected }
     guard board.changeCount == previous else { return .failed }
     let cleared = board.prepareForNewContents(with: .currentHostOnly)
     let written = board.writeObjects([item])
     let owner = written ? board.changeCount : cleared
     func stillOwns() -> Bool {
-        (!written || !temporary || board.pasteboardItems?.first?.string(forType: ownerType) == token) && board.changeCount == owner
+        (!written || board.pasteboardItems?.first?.string(forType: ownerType) == token) && board.changeCount == owner
     }
-    guard stillOwns() else { return .failed }
-    let keep = written && (direct || use(.written(owner)))
-    // Focus or clipboard ownership may have changed while the paste helper was running.
-    let protected = temporary && !direct && keep && target() == .protected
-    if keep && !protected { return stillOwns() ? .ok : .failed }
-    if stillOwns(), let saved {
+    func rollBack() {
+        guard stillOwns() else { return }
         _ = board.prepareForNewContents(with: .currentHostOnly)
-        if !saved.isEmpty && !board.writeObjects(saved) { return protected ? .protected : .failed }
+        if let saved, !saved.isEmpty { _ = board.writeObjects(saved) }
     }
-    if protected { return .protected }
-    return written && !direct ? .ok : .failed
+    guard written else { rollBack(); return .failed }
+    guard stillOwns() else { return .failed }
+    if willPaste && destination == .editable {
+        let focused = target()
+        if focused == .protected { rollBack(); return .protected }
+        guard stillOwns() else { return .failed }
+        if focused == .editable && paste() { return .pasted }
+    }
+    return stillOwns() ? .copied : .failed
 }

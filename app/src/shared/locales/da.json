@@ -1005,7 +1005,7 @@
   "Shortcut": "Genvej",
   "What you dictate shows up here, so you can copy it again.": "Det, du dikterer, vises her, så du kan kopiere det igen.",
   "Allow pasting": "Tillad indsættelse",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS kræver adgang til Tilgængelighed, så Yogurt kan trykke på ⌘V dér, hvor du skriver. Uden tilladelsen bliver dine ord kopieret, og du kan indsætte dem med ⌘V.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "macOS kræver adgang til Tilgængelighed, så Yogurt kan trykke på ⌘V dér, hvor du skriver. Uanset hvad bliver dine ord på udklipsholderen, så du kan indsætte dem med ⌘V. Yogurt springer felter over, som macOS markerer som sikre.",
   "Try it in any text field.": "Prøv det i et tekstfelt.",
   "Play sounds": "Afspil lyde",
   "Couldn’t copy. Try again.": "Kunne ikke kopiere. Prøv igen.",

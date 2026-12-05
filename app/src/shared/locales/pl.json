@@ -1051,7 +1051,7 @@
   "Shortcut": "Skrót",
   "What you dictate shows up here, so you can copy it again.": "To, co podyktujesz, pojawi się tutaj, więc możesz to skopiować ponownie.",
   "Allow pasting": "Zezwól na wklejanie",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Without it, your words are copied and you paste them with ⌘V.": "macOS wymaga uprawnień dostępności, aby Yogurt mógł nacisnąć ⌘V w miejscu, w którym piszesz. Bez tego uprawnienia tekst zostanie skopiowany i możesz go wkleić za pomocą ⌘V.",
+  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "macOS wymaga uprawnień dostępności, aby Yogurt mógł nacisnąć ⌘V w miejscu, w którym piszesz. Niezależnie od uprawnienia tekst pozostaje w schowku i możesz go wkleić za pomocą ⌘V. Yogurt pomija pola oznaczone przez macOS jako chronione.",
   "Try it in any text field.": "Wypróbuj w dowolnym polu tekstowym.",
   "Play sounds": "Odtwarzaj dźwięki",
   "Couldn’t copy. Try again.": "Nie udało się skopiować. Spróbuj ponownie.",
