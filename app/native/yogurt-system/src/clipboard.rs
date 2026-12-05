@@ -86,6 +86,18 @@ unsafe fn snapshot() -> Option<Vec<Item>> {
     }
 }
 
+unsafe fn private_text(utf16: &[u8]) -> Option<Vec<Item>> {
+    let mut items = Vec::new();
+    // Publish both opt-outs under the same lock, before publishing the text.
+    for name in [w!("CanIncludeInClipboardHistory"), w!("CanUploadToCloudClipboard")] {
+        let format = RegisterClipboardFormatW(name);
+        if format == 0 { return None; }
+        items.push(Item::bytes(format, &0u32.to_le_bytes())?);
+    }
+    items.push(Item::bytes(CF_UNICODETEXT.0 as u32, utf16)?);
+    Some(items)
+}
+
 pub fn owns(sequence: u32) -> bool { unsafe { GetClipboardSequenceNumber() == sequence } }
 
 pub fn transfer(temporary: bool) -> Option<()> {
@@ -99,7 +111,7 @@ pub fn transfer(temporary: bool) -> Option<()> {
             0, 0, 0, 0, HWND_MESSAGE, None, None, None).ok()?);
         let lock = Lock::acquire(owner.0)?;
         let mut saved = snapshot()?;
-        let mut written = vec![Item::bytes(CF_UNICODETEXT.0 as u32, &utf16)?];
+        let mut written = private_text(&utf16)?;
         EmptyClipboard().ok()?;
         let success = written.iter_mut().all(|item| item.publish());
         let sequence = GetClipboardSequenceNumber();
@@ -116,5 +128,27 @@ pub fn transfer(temporary: bool) -> Option<()> {
             }
         }
         announced.then_some(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn temporary_and_manual_text_have_both_privacy_formats() {
+        unsafe {
+            let items = private_text(&[65, 0, 0, 0]).unwrap();
+            for (item, name) in items.iter().zip(["CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"]) {
+                let mut chars = [0u16; 64];
+                let n = GetClipboardFormatNameW(item.format, &mut chars);
+                assert_eq!(String::from_utf16(&chars[..n as usize]).unwrap(), name);
+                let mem = HGLOBAL(item.handle.0);
+                let ptr = GlobalLock(mem).cast::<u32>();
+                assert!(!ptr.is_null());
+                assert_eq!(*ptr, 0);
+                let _ = GlobalUnlock(mem);
+            }
+            assert_eq!(items[2].format, CF_UNICODETEXT.0 as u32);
+        }
     }
 }

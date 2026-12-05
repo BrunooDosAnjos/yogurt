@@ -1,8 +1,17 @@
 import AppKit
 import Foundation
 
-private func snapshot(_ board: NSPasteboard) -> [NSPasteboardItem]? {
-    guard let items = board.pasteboardItems else { return board.types?.isEmpty == false ? nil : [] }
+protocol DictationPasteboard {
+    var changeCount: Int { get }
+    var pasteboardItems: [NSPasteboardItem]? { get }
+    var types: [NSPasteboard.PasteboardType]? { get }
+    func prepareForNewContents(with options: NSPasteboard.ContentsOptions) -> Int
+    func writeObjects(_ objects: [any NSPasteboardWriting]) -> Bool
+}
+extension NSPasteboard: DictationPasteboard {}
+
+private func snapshot(_ board: some DictationPasteboard) -> [NSPasteboardItem]? {
+    guard let items = board.pasteboardItems, !items.isEmpty else { return board.types?.isEmpty == true ? [] : nil }
     var saved: [NSPasteboardItem] = []
     for item in items {
         let copy = NSPasteboardItem()
@@ -24,17 +33,27 @@ func dictationClipboard(_ board: NSPasteboard, temporary: Bool) -> Bool {
     }
 }
 
-func withDictationClipboard(_ board: NSPasteboard, text: String, temporary: Bool, use: (Int) -> Void) -> Bool {
+func withDictationClipboard(_ board: some DictationPasteboard, text: String, temporary: Bool, use: (Int) -> Void) -> Bool {
     let previous = board.changeCount
-    guard let saved = snapshot(board), board.changeCount == previous else { return false }
+    guard let saved = snapshot(board) else { return false }
     let item = NSPasteboardItem()
-    guard item.setString(text, forType: .string) else { return false }
-    let cleared = board.clearContents()
+    guard item.setString(text, forType: .string),
+          item.setData(Data(), forType: .init("org.nspasteboard.TransientType")),
+          item.setData(Data(), forType: .init("org.nspasteboard.ConcealedType")) else { return false }
+    let ownerType = NSPasteboard.PasteboardType("so.yogurt.dictation-owner")
+    let token = UUID().uuidString
+    if temporary && !item.setString(token, forType: ownerType) { return false }
+    guard board.changeCount == previous else { return false }
+    let cleared = board.prepareForNewContents(with: .currentHostOnly)
     let written = board.writeObjects([item])
     let owner = written ? board.changeCount : cleared
+    // Another app can write between writeObjects and our first read of its change count.
+    if written && temporary {
+        guard board.pasteboardItems?.first?.string(forType: ownerType) == token, board.changeCount == owner else { return false }
+    }
     if written { use(owner) }
     if (temporary || !written) && board.changeCount == owner {
-        board.clearContents()
+        _ = board.prepareForNewContents(with: .currentHostOnly)
         if !saved.isEmpty && !board.writeObjects(saved) { return false }
     }
     return written
