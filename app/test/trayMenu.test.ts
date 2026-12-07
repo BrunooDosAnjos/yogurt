@@ -67,6 +67,15 @@ describe('Windows and Linux tray', () => {
     expect(trayLook('darwin', { paused: false }, 723000)).toEqual({ icon: 'tray-titled', template: true, title: '12:03', tooltip: 'Yogurt is recording' })
     expect(trayLook('darwin', { paused: true }, 723000)).toEqual({ icon: 'tray-titled', template: true, title: 'Paused', tooltip: 'Recording paused' })
   })
+  it('a Mac shows only the mark while Yogurt’s pill or notch shows the recording: one live timer on screen (Y593)', () => {
+    expect(trayLook('darwin', { paused: false, indicatorShown: true }, 723000)).toEqual({ icon: 'tray', template: true, title: '', tooltip: 'Yogurt is recording' })
+    expect(trayLook('darwin', { paused: true, indicatorShown: true }, 723000)).toEqual({ icon: 'tray', template: true, title: '', tooltip: 'Recording paused' })
+    expect(trayLook('darwin', { paused: false, indicatorShown: false }, 723000).title).toBe('12:03')
+    // not recording: the next meeting stays, whatever the indicator
+    expect(trayLook('darwin', null, 0, event, now)).toMatchObject({ icon: 'tray-titled', title: 'Launch planning · in 1h' })
+    // Windows and Linux show no title, only the tooltip on hover: unchanged
+    for (const os of ['win32', 'linux']) expect(trayLook(os, { paused: false, indicatorShown: true }, 723000)).toEqual(trayLook(os, { paused: false }, 723000))
+  })
   it('elsewhere a colour icon, a recording one while it records, and the time in the tooltip (no title there)', () => {
     for (const os of ['win32', 'linux']) {
       expect(trayLook(os, null, 0)).toEqual({ icon: 'tray-color', template: false, title: null, tooltip: 'Yogurt' })
