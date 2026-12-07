@@ -545,6 +545,8 @@ function startDetection(refreshCalendarLinks: () => void) {
     open: (id) => goTo(`/note/${id}`),
     stop: (id) => { stopMeeting(id, 'widget') },
     foreground: () => !!win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && win.isFocused(),
+    // one live timer on screen: the menu bar drops its time while the pill or notch shows it
+    onScreenChanged: () => menuBar?.indicatorChanged(),
   })
   onMeetingStart(() => { prompts.hide(); watcher.cleared() })
   // Recording needs the mic and the call audio: one never asked is asked now (the Mac's own prompt, as any app does
@@ -638,6 +640,7 @@ function startDetection(refreshCalendarLinks: () => void) {
   const tray = createTray({
     show: !BACKGROUND, visible: visibility.showInMenuBar, showNextMeeting: preferences.showNextMeeting,
     recordingIndicatorVisible: () => recordingIndicator !== 'off',
+    recordingIndicatorShown: widget.onScreen,
     open: () => { presented++; showMain() },
     newNote: () => { if (!activeMeeting()) begin({ title: '', event: null, app: null }) },
     stop: (id) => { stopMeeting(id, 'menu') },

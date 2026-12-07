@@ -97,6 +97,31 @@ it('updates the title each second and dispatches existing actions, including whi
   expect(state.trays).toHaveLength(1)
 })
 
+it('leaves the timer to the pill or notch while it is on screen, and takes it back at once when it is not (Y593)', () => {
+  let shown = true
+  const tray = createTray({ show: true, ...actions(), recordingIndicatorShown: () => shown })
+  const icon = state.trays[0]
+  state.meeting = { id: 'm1', title: 'Standup' }; state.change()
+  vi.advanceTimersByTime(3000)
+  expect(icon.setTitle).not.toHaveBeenCalledWith('12:03', expect.anything())
+  expect(icon.setTitle).toHaveBeenLastCalledWith('', { fontType: 'monospacedDigit' })
+  expect(basename(icon.image.path)).toBe('tray.png')
+  expect(icon.setImage).not.toHaveBeenCalled()
+  expect(icon.setToolTip).toHaveBeenLastCalledWith('Yogurt is recording')
+  shown = false; tray.indicatorChanged()
+  expect(icon.setTitle).toHaveBeenLastCalledWith('12:03', { fontType: 'monospacedDigit' })
+  expect(basename(icon.setImage.mock.lastCall[0].path)).toBe('tray-titled.png')
+  shown = true; tray.indicatorChanged()
+  expect(icon.setTitle).toHaveBeenLastCalledWith('', { fontType: 'monospacedDigit' })
+  expect(basename(icon.setImage.mock.lastCall[0].path)).toBe('tray.png')
+  // paused: the notch shows the paused state, so the same rule
+  state.paused = true; state.recording({ t: 'paused' })
+  expect(icon.setTitle).toHaveBeenLastCalledWith('', { fontType: 'monospacedDigit' })
+  expect(icon.setToolTip).toHaveBeenLastCalledWith('Recording paused')
+  shown = false; tray.indicatorChanged()
+  expect(icon.setTitle).toHaveBeenLastCalledWith('Paused', { fontType: 'monospacedDigit' })
+})
+
 it('refreshes calendar targets without letting an older read overwrite a newer one', async () => {
   const d = actions()
   const now = Date.now(), event = { id: 'event', title: 'Next call', start: now, end: now + 3600000, url: 'https://example.com', attendees: [] }
