@@ -237,7 +237,7 @@ it.each(['darwin', 'linux', 'win32'])('%s applies the switch immediately and ret
   expect(text()).toBe(idle)
   tray.setShowNextMeeting(true)
   state.meeting = { id: 'recording', title: 'Notes' }; state.change()
-  expect(text()).toBe(os === 'darwin' ? '12:03' : '● 12:03')
+  expect(text()).toBe(os === 'darwin' ? '12:03' : os === 'linux' ? 'Yogurt is recording' : '● 12:03')
   tray.setShowNextMeeting(false)
   state.paused = true; state.recording({ t: 'paused' })
   const writes = state.trays.at(-1)[os === 'darwin' ? 'setTitle' : 'setToolTip']
@@ -246,7 +246,9 @@ it.each(['darwin', 'linux', 'win32'])('%s applies the switch immediately and ret
   await vi.advanceTimersByTimeAsync(3000)
   expect(writes).not.toHaveBeenCalled()
   state.paused = false; state.recording({ t: 'paused' })
-  expect(text()).toBe(os === 'darwin' ? '12:03' : '● 12:03')
+  expect(text()).toBe(os === 'darwin' ? '12:03' : os === 'linux' ? 'Yogurt is recording' : '● 12:03')
+  // Linux: the running recording writes nothing more each second, so an open menu isn't sent again and redrawn (#265)
+  if (os === 'linux') { writes.mockClear(); await vi.advanceTimersByTimeAsync(3000); expect(writes).not.toHaveBeenCalled() }
   state.meeting = null; state.change()
   expect(text()).toBe(idle)
   tray.setShowNextMeeting(true)

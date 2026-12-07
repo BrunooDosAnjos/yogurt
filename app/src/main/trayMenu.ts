@@ -97,6 +97,9 @@ export function trayLook(os: string, active: { paused: boolean } | null, elapsed
   // The titled template adds 1 pt between the mark and the native title.
   if (os === 'darwin') return { icon: title ? 'tray-titled' : 'tray', template: true, title, tooltip }
   const recording = active && !active.paused
+  // Linux: a tooltip that changes every second makes Electron send the whole menu again each time, and GNOME redraws an
+  // open menu, so it blinked once a second while recording (#265). The recording icon already says it's recording.
+  if (recording && os === 'linux') return { icon: 'tray-recording', template: false, title: null, tooltip }
   return { icon: recording ? 'tray-recording' : 'tray-color', template: false, title: null, tooltip: recording ? `● ${title}` : title || tooltip }
 }
 
