@@ -951,5 +951,9 @@
   "Previous page": "Halaman sebelumnya",
   "Next page": "Halaman seterusnya",
   "Clear {filter}": "Kosongkan {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Belum ditranskripsikan",
+  "Waiting": "Menunggu",
+  "Couldn't transcribe": "Transkripsi gagal",
+  "Couldn't summarize": "Ringkasan gagal"
 }

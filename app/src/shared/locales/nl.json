@@ -1008,5 +1008,9 @@
   "Previous page": "Vorige pagina",
   "Next page": "Volgende pagina",
   "Clear {filter}": "{filter} wissen",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Niet getranscribeerd",
+  "Waiting": "Wachten",
+  "Couldn't transcribe": "Transcriptie mislukt",
+  "Couldn't summarize": "Samenvatten mislukt"
 }

@@ -951,5 +951,9 @@
   "Previous page": "上一頁",
   "Next page": "下一頁",
   "Clear {filter}": "清除{filter}",
-  "{label}: {value}": "{label}：{value}"
+  "{label}: {value}": "{label}：{value}",
+  "Not transcribed": "未轉寫",
+  "Waiting": "等待中",
+  "Couldn't transcribe": "轉寫失敗",
+  "Couldn't summarize": "摘要失敗"
 }

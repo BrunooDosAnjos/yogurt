@@ -1008,5 +1008,9 @@
   "Previous page": "Föregående sida",
   "Next page": "Nästa sida",
   "Clear {filter}": "Rensa {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Ej transkriberat",
+  "Waiting": "Väntar",
+  "Couldn't transcribe": "Transkribering misslyckades",
+  "Couldn't summarize": "Sammanfattning misslyckades"
 }

@@ -951,5 +951,9 @@
   "Previous page": "Trang trước",
   "Next page": "Trang sau",
   "Clear {filter}": "Xóa {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Chưa chép lời",
+  "Waiting": "Đang chờ",
+  "Couldn't transcribe": "Lỗi chép lời",
+  "Couldn't summarize": "Lỗi tóm tắt"
 }

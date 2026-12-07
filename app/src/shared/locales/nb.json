@@ -1008,5 +1008,9 @@
   "Previous page": "Forrige side",
   "Next page": "Neste side",
   "Clear {filter}": "Fjern {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Ikke transkribert",
+  "Waiting": "Venter",
+  "Couldn't transcribe": "Transkripsjon mislyktes",
+  "Couldn't summarize": "Oppsummering mislyktes"
 }

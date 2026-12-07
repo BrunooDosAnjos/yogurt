@@ -984,5 +984,9 @@
   "Previous page": "আগের পৃষ্ঠা",
   "Next page": "পরের পৃষ্ঠা",
   "Clear {filter}": "{filter} মুছুন",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "প্রতিলিখিত নয়",
+  "Waiting": "অপেক্ষমাণ",
+  "Couldn't transcribe": "প্রতিলিপি ব্যর্থ",
+  "Couldn't summarize": "সারসংক্ষেপ ব্যর্থ"
 }

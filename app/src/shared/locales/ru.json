@@ -1046,5 +1046,9 @@
   "Previous page": "Предыдущая страница",
   "Next page": "Следующая страница",
   "Clear {filter}": "Очистить {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Без расшифровки",
+  "Waiting": "Ожидание",
+  "Couldn't transcribe": "Ошибка расшифровки",
+  "Couldn't summarize": "Ошибка резюме"
 }

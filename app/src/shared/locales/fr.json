@@ -1026,5 +1026,9 @@
   "Previous page": "Page précédente",
   "Next page": "Page suivante",
   "Clear {filter}": "Effacer {filter}",
-  "{label}: {value}": "{label} : {value}"
+  "{label}: {value}": "{label} : {value}",
+  "Not transcribed": "Non transcrit",
+  "Waiting": "En attente",
+  "Couldn't transcribe": "Transcription impossible",
+  "Couldn't summarize": "Résumé impossible"
 }

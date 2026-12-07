@@ -1063,5 +1063,9 @@
   "Previous page": "الصفحة السابقة",
   "Next page": "الصفحة التالية",
   "Clear {filter}": "مسح {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "غير مفرّغ",
+  "Waiting": "بالانتظار",
+  "Couldn't transcribe": "تعذّر التفريغ",
+  "Couldn't summarize": "تعذّر التلخيص"
 }

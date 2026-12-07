@@ -1054,5 +1054,9 @@
   "Previous page": "Poprzednia strona",
   "Next page": "Następna strona",
   "Clear {filter}": "Wyczyść {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Bez transkrypcji",
+  "Waiting": "Oczekiwanie",
+  "Couldn't transcribe": "Błąd transkrypcji",
+  "Couldn't summarize": "Błąd podsumowania"
 }

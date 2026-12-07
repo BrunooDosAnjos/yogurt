@@ -1027,5 +1027,9 @@
   "Previous page": "Pagina anterioară",
   "Next page": "Pagina următoare",
   "Clear {filter}": "Șterge {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Netranscris",
+  "Waiting": "Așteptare",
+  "Couldn't transcribe": "Transcriere eșuată",
+  "Couldn't summarize": "Rezumat eșuat"
 }

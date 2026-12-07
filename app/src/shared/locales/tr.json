@@ -984,5 +984,9 @@
   "Previous page": "Önceki sayfa",
   "Next page": "Sonraki sayfa",
   "Clear {filter}": "{filter} temizle",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Yazıya dökülmedi",
+  "Waiting": "Bekliyor",
+  "Couldn't transcribe": "Yazıya dökülemedi",
+  "Couldn't summarize": "Özetleme başarısız"
 }

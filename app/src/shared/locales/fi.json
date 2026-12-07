@@ -1014,5 +1014,9 @@
   "Previous page": "Edellinen sivu",
   "Next page": "Seuraava sivu",
   "Clear {filter}": "Tyhjennä {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Ei litteroitu",
+  "Waiting": "Odottaa",
+  "Couldn't transcribe": "Litterointi epäonnistui",
+  "Couldn't summarize": "Yhteenveto epäonnistui"
 }

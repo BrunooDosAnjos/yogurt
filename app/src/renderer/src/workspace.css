@@ -248,6 +248,9 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .meeting-drag-preview { position:fixed;inset-block-start:0;inset-inline-start:0;display:flex;align-items:center;gap:9px;width:max-content;max-width:280px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--float);color:var(--ink);box-shadow:var(--shadow);pointer-events:none; }
 .meeting-drag-preview strong { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:19px;font-weight:500; }
 .meeting-live { display:flex;align-items:center;gap:4px;color:var(--accent); }
+.meeting-live[data-kind] { justify-content:flex-end;color:var(--written);white-space:nowrap; }
+.meeting-live[data-kind]>svg { color:inherit;fill:currentColor;stroke:none; }
+.meeting-live .summary-writing-mark { width:6px;height:6px;margin:0;border-color:currentColor;border-inline-end-color:transparent; }
 .meeting-live-label { display:grid;text-align:start; }
 .meeting-live-label>span { grid-area:1/1; }
 .meeting-live-label>[aria-hidden=true] { visibility:hidden; }

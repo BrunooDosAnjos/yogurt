@@ -993,5 +993,9 @@
   "Previous page": "पिछला पृष्ठ",
   "Next page": "अगला पृष्ठ",
   "Clear {filter}": "{filter} साफ़ करें",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "लिप्यंतरित नहीं",
+  "Waiting": "प्रतीक्षारत",
+  "Couldn't transcribe": "लिप्यंतरण विफल",
+  "Couldn't summarize": "सारांश विफल"
 }

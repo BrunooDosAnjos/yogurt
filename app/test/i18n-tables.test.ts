@@ -11,6 +11,15 @@ const load = (id: string): Record<string, Entry> => JSON.parse(readFileSync(join
 const blanks = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort()
 const forms = (e: Entry) => (typeof e === 'string' ? [e] : Object.values(e))
 
+it('translates the compact meeting-list statuses in all 32 locales', () => {
+  for (const { id } of LOCALES) for (const key of ['Not transcribed', 'Waiting', 'Stopped', "Couldn't transcribe", "Couldn't summarize"]) {
+    expect(keys).toContain(key)
+    expect(load(id)[key]).toBeTypeOf('string')
+    expect(load(id)[key]).not.toBe('')
+    if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+  }
+})
+
 it('translates summary cancellation and its restart state in every locale', () => {
   for (const { id } of LOCALES) for (const key of ['Stop summarizing', 'Preparing…', 'Writing the summary', 'Summary stopped.', 'Generate summary']) {
     expect(keys).toContain(key)

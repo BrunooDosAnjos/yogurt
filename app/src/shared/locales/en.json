@@ -469,5 +469,10 @@
   "Previous page": "Previous page",
   "Next page": "Next page",
   "Clear {filter}": "Clear {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Not transcribed",
+  "Waiting": "Waiting",
+  "Couldn't transcribe": "Couldn't transcribe",
+  "Couldn't summarize": "Couldn't summarize",
+  "Stopped": "Stopped"
 }

@@ -1008,5 +1008,9 @@
   "Previous page": "Forrige side",
   "Next page": "Næste side",
   "Clear {filter}": "Ryd {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Ikke transskriberet",
+  "Waiting": "Venter",
+  "Couldn't transcribe": "Transskription mislykkedes",
+  "Couldn't summarize": "Opsummering mislykkedes"
 }

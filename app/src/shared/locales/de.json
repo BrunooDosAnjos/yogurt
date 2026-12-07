@@ -1008,5 +1008,9 @@
   "Previous page": "Vorherige Seite",
   "Next page": "Nächste Seite",
   "Clear {filter}": "{filter} löschen",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Nicht transkribiert",
+  "Waiting": "Warten",
+  "Couldn't transcribe": "Transkription fehlgeschlagen",
+  "Couldn't summarize": "Zusammenfassung fehlgeschlagen"
 }

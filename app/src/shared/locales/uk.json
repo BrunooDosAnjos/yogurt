@@ -1046,5 +1046,9 @@
   "Previous page": "Попередня сторінка",
   "Next page": "Наступна сторінка",
   "Clear {filter}": "Очистити {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Не розшифровано",
+  "Waiting": "Очікування",
+  "Couldn't transcribe": "Помилка розшифрування",
+  "Couldn't summarize": "Помилка підсумовування"
 }

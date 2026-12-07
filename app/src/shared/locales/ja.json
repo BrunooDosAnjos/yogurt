@@ -951,5 +951,9 @@
   "Previous page": "前のページ",
   "Next page": "次のページ",
   "Clear {filter}": "{filter}をクリア",
-  "{label}: {value}": "{label}：{value}"
+  "{label}: {value}": "{label}：{value}",
+  "Not transcribed": "文字起こし未実行",
+  "Waiting": "待機中",
+  "Couldn't transcribe": "文字起こし失敗",
+  "Couldn't summarize": "要約失敗"
 }

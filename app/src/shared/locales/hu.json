@@ -984,5 +984,9 @@
   "Previous page": "Előző oldal",
   "Next page": "Következő oldal",
   "Clear {filter}": "{filter} törlése",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Nincs átírva",
+  "Waiting": "Várakozás",
+  "Couldn't transcribe": "Sikertelen átírás",
+  "Couldn't summarize": "Sikertelen összefoglalás"
 }

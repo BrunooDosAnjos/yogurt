@@ -1023,5 +1023,9 @@
   "Previous page": "Página anterior",
   "Next page": "Página siguiente",
   "Clear {filter}": "Borrar {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Sin transcribir",
+  "Waiting": "Esperando",
+  "Couldn't transcribe": "Transcripción fallida",
+  "Couldn't summarize": "Resumen fallido"
 }

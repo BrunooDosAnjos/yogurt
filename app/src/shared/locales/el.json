@@ -1011,5 +1011,9 @@
   "Previous page": "Προηγούμενη σελίδα",
   "Next page": "Επόμενη σελίδα",
   "Clear {filter}": "Εκκαθάριση {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Χωρίς απομαγνητοφώνηση",
+  "Waiting": "Αναμονή",
+  "Couldn't transcribe": "Αποτυχία απομαγνητοφώνησης",
+  "Couldn't summarize": "Αποτυχία σύνοψης"
 }

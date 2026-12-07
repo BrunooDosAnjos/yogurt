@@ -1020,5 +1020,9 @@
   "Previous page": "העמוד הקודם",
   "Next page": "העמוד הבא",
   "Clear {filter}": "ניקוי {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "לא תומלל",
+  "Waiting": "בהמתנה",
+  "Couldn't transcribe": "התמלול נכשל",
+  "Couldn't summarize": "הסיכום נכשל"
 }

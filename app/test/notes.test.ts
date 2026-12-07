@@ -50,6 +50,45 @@ function setup(o: { source?: string; summaryLanguage?: () => string; me?: string
 }
 
 describe('hookNotes', () => {
+  it('refreshes list status on waiting, writing and completion, without refreshing for every draft', async () => {
+    const s = setup()
+    let token!: (text: string) => void, finish!: () => void
+    s.llm.chat = async (_prompt, onToken) => {
+      token = onToken
+      onToken('## Plan\n')
+      await new Promise<void>(resolve => { finish = resolve })
+      return '## Plan\n- Ship Tuesday.\n## Next steps\n- **Mina:** Ship Tuesday.'
+    }
+    const run = s.notes.writeAgain(s.m.id)
+    expect(s.notes.status(s.m.id)).toBe('waiting')
+    expect(s.changed).toHaveLength(1)
+    await until(() => expect(s.notes.status(s.m.id)).toBe('writing'))
+    expect(s.changed).toHaveLength(2)
+    token('- Ship Tuesday.')
+    await until(() => expect(s.notes.view(s.m.id).draft).toContain('Ship Tuesday'))
+    expect(s.changed).toHaveLength(2)
+    finish(); await run
+    expect(s.notes.status(s.m.id)).toBeUndefined()
+    expect(s.changed).toHaveLength(3)
+    // Rewriting an already-done meeting must also clear its working status in the list.
+    s.llm.chat = async (_prompt, onToken) => { onToken('## Plan\n- Ship Friday.'); return '## Plan\n- Ship Friday.\n## Next steps\n- **Mina:** Ship Friday.' }
+    await s.notes.writeAgain(s.m.id)
+    expect(s.notes.status(s.m.id)).toBeUndefined()
+    expect(s.changed).toHaveLength(6)
+  })
+
+  it('refreshes a failed summary and clears it when recording resumes', async () => {
+    const s = setup({ reply: () => { throw new Error('synthetic failure') } })
+    await s.notes.writeAgain(s.m.id)
+    expect(s.notes.status(s.m.id)).toBe('failed')
+    expect(s.changed).toHaveLength(2)
+    const resume = s.notes.suspendForResume(s.m.id)
+    await resume.settled
+    expect(s.notes.status(s.m.id)).toBeUndefined()
+    expect(s.changed).toHaveLength(3)
+    resume.release(false)
+  })
+
   it('waits for an imported transcript before recovery or a manual rewrite creates notes', async () => {
     const s = setup({ source: 'audio-file' })
     s.store.updateMeeting(s.m.id, { transcriptionPending: true })

@@ -1049,5 +1049,9 @@
   "Previous page": "Předchozí stránka",
   "Next page": "Další stránka",
   "Clear {filter}": "Vymazat {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Not transcribed": "Nepřepsáno",
+  "Waiting": "Čekání",
+  "Couldn't transcribe": "Přepis selhal",
+  "Couldn't summarize": "Shrnutí selhalo"
 }
