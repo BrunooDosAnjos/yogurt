@@ -13,6 +13,7 @@ import { hookAudioUploads } from './audioUploadIpc'
 import { uploadedAudio } from './audioUpload'
 import { hookRendererErrors } from './rendererErrors'
 import { hookSearch } from './searchIpc'
+import { searchThread } from './searchThread'
 import { resolvePeople } from './people'
 import { createFolderSuggestions } from './folderSuggestions'
 import { speakerColor } from '../shared/speakerColors'
@@ -1608,7 +1609,7 @@ app.whenReady().then(() => {
     }
     return was
   })
-  hookSearch(store)
+  hookSearch(store, searchThread(join(userDataDir(), 'yogurt.db')))
   // the window's own moves (home, a note from the list): remembered here so a reload stays where it was
   ipcMain.on('nav:go', (_e, r: unknown) => {
     if (!isAppRoute(r)) return
