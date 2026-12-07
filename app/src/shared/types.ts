@@ -489,8 +489,11 @@ export type NoteView = {
   meetingId: string; mine: string; enhanced: string | null; edited: boolean; status: NoteStatus; draft: string
   /** a long meeting is read in parts before the notes are written: which one */
   part?: { part: number; of: number }
-  /** Windows and Linux: waiting while the notes model loads (it can take a while there) */
-  step?: 'loading'
+  /**
+   * What a waiting note waits for. loading: Windows and Linux, the notes model loads (it can take a while there).
+   * transcribing: after Stop, until the summary is queued: the transcript is finished and the speakers told apart.
+   */
+  step?: 'loading' | 'transcribing'
   /** Show the notice for a changed attendee list until this membership is dismissed. */
   peopleChanged: boolean
   /** the notes were just written again (for new people): what they replaced, so an open editor with no edits since takes them */

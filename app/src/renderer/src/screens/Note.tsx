@@ -122,8 +122,11 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const hasEnhanced = m?.id === id && m.state !== 'prepared' && m.state !== 'recording' && !!notes && (notes.status !== 'idle' || manualSummary)
   const finishing = stopRequested && !hasEnhanced
   const summaryPending = notes?.status === 'waiting' || notes?.status === 'writing'
+  /** after Stop, until the summary is queued: the transcript is finished and the speakers told apart (still busy) */
+  const finishingTranscript = notes?.status === 'waiting' && notes.step === 'transcribing'
+  const summaryRunning = summaryPending && !finishingTranscript
   // Reduced motion selects Summary in the very render that first exposes its tab.
-  const instantSummary = finishRequested && hasEnhanced && !waitingForTranscript && reducedMotion
+  const instantSummary = finishRequested && hasEnhanced && !waitingForTranscript && !finishingTranscript && reducedMotion
   const view = instantSummary ? 'enhanced' : viewState
   /** the person picked a side themselves: it is never switched for them after that */
   const picked = useRef(readingViews.has(id))
@@ -218,8 +221,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
       // A reopened failed draft is the useful place to resume, including Settings' Open note action.
       const failedSide = v.saves?.mine?.status === 'failed' ? 'mine' : v.saves?.enhanced?.status === 'failed' ? 'enhanced' : undefined
       if (first && failedSide) { picked.current = true; setView(failedSide); setPrimary('notes') }
-      // Enhanced once there is something to show there, unless they chose, or are typing in their own notes
-      if (v.status !== 'idle' && !picked.current && !typing.current) setView('enhanced')
+      // Enhanced once there is something to show there (not while the transcript is finished), unless they chose, or are typing in their own notes
+      if (v.status !== 'idle' && v.step !== 'transcribing' && !picked.current && !typing.current) setView('enhanced')
     }
     let version = 0
     const off = window.yogurt.notes.onChange(v => { if (v.meetingId === id) { version++; setNotesReadFailed(false); show(v) } })
@@ -237,7 +240,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     if (m?.state !== 'recording' && (m?.stopSavePending || m?.summaryManual || waitingForTranscript || notes?.status !== 'idle')) setFinishing(false)
   }, [m?.state, m?.stopSavePending, m?.summaryManual, waitingForTranscript, notes?.status])
   useEffect(() => {
-    if (!finishRequested || !hasEnhanced || waitingForTranscript) return
+    if (!finishRequested || !hasEnhanced || waitingForTranscript || finishingTranscript) return
     const enter = () => {
       pickTab('notes', 'enhanced', true)
       summaryButton.current?.focus({ preventScroll: true })
@@ -245,7 +248,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     if (reducedMotion) { enter(); return }
     const timer = setTimeout(enter, motion.micro)
     return () => clearTimeout(timer)
-  }, [id, finishRequested, hasEnhanced, waitingForTranscript, reducedMotion])
+  }, [id, finishRequested, hasEnhanced, waitingForTranscript, finishingTranscript, reducedMotion])
   const mineSave = useAutosave(id, 'mine', notes?.mine ?? '', notes?.saves?.mine)
   changeMine.current = mineSave.change
   const enhancedSave = useAutosave(id, 'enhanced', notes?.enhanced ?? '', notes?.saves?.enhanced)
@@ -292,7 +295,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const recent = useBoundaryTime(resumeUntil) < resumeUntil
   const finished = !!m && (m.state === 'stopped' || m.state === 'done') && !finishing && !m.stopSavePending && m.trashedAt == null
   const resumable = finished && resumesNote(m) && !transcriptionBusy(m.transcriptionState)
-  const headerAction = finished && summaryPending ? 'stop' : resumable && recent ? 'resume' : false
+  const headerAction = finished && summaryPending ? !finishingTranscript && 'stop' : resumable && recent ? 'resume' : false
   const actionPresence = usePopoverPresence(headerAction, !reducedMotion, 150)
   const readFailed = meetingReadFailed || notesReadFailed
   if (!m || !notes) return readFailed ? <ReadError testId="note-read-error" retry={retryRead} /> : <LoadingContent pending skeleton={<Loading layout="note" />} className="loading-note-frame" />
@@ -375,9 +378,9 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const hasSummary = !!notes.enhanced?.trim()
   const transcribing=transcriptionBusy(m.transcriptionState)
   const runTranscript=async(again=false)=>{if(!await saveAll())return;try{const started=await window.yogurt.transcript.run(id,again);if(started)setPrimary('transcript')}catch{toasts.add({title:t("Yogurt couldn't transcribe this file.")})}}
-  const transcriptReason=recording||m.stopSavePending?t('Available after recording'):transcribing?t('Transcribing…'):summarizing?t('Summarizing…'):!hasAudio?t('Audio is unavailable.'):undefined
+  const transcriptReason=recording||m.stopSavePending?t('Available after recording'):transcribing||finishingTranscript?t('Transcribing…'):summarizing?t('Summarizing…'):!hasAudio?t('Audio is unavailable.'):undefined
   const generation = summaryAction({ hasSummary, hasContent: hasTranscript || !!notes.mine.trim(), recording, busy: summarizing, downloading: !!(setup?.notesDownloading || setup?.notesError), trashed })
-  if(generation&&transcribing)generation.reason=t('Transcribing…')
+  if(generation&&(transcribing||finishingTranscript))generation.reason=t('Transcribing…')
   const requestRewrite = () => {
     if (!generation || generation.reason) return
     if (hasSummary) setRewriteOpen(true)
@@ -444,6 +447,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                 </div>
               </div>
               {transcribing&&<TranscriptionControl state={m.transcriptionState!} onStop={()=>void window.yogurt.transcript.stop(id).catch(()=>toasts.add({title:t("Yogurt couldn't transcribe this file.")}))}/>}
+              {finished&&finishingTranscript&&!transcribing&&<TranscriptionControl/>}
               <ShareMenu id={id} shown={shown} status={notes.status} hasEnhanced={notes.enhanced != null} beforeUse={saveAll} />
             </div>
           </div>
@@ -459,8 +463,9 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
           <div ref={primaryTabs} className="note-primary-tabs" data-summary-arriving={finishRequested && hasEnhanced && !reducedMotion}>
             <div role="tablist" aria-label={t('Meeting view')} className="contents">
             <button ref={transcriptButton} id="note-transcript-tab" data-testid="note-transcript-toggle" role="tab" aria-selected={primary === 'transcript'} aria-controls="note-transcript-panel"
+              aria-describedby={finishingTranscript ? 'note-transcript-phase' : undefined}
               tabIndex={primary === 'transcript' ? 0 : -1} onKeyDown={primaryKey} onClick={(e) => pickTab('transcript', undefined, e.detail > 0)}>
-              {t('Transcript')}
+              {t('Transcript')}{finishingTranscript && <span className="summary-writing-mark" aria-hidden="true" />}
             </button>
             <button ref={notesButton} id="note-notes-tab" data-testid="note-notes-tab" role="tab" aria-selected={primary === 'notes' && shown === 'mine'} aria-controls="note-notes-panel"
               data-version={shown} tabIndex={primary === 'notes' && shown === 'mine' ? 0 : -1} onKeyDown={primaryKey}
@@ -468,13 +473,14 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
               {t('My notes')}
             </button>
             {hasEnhanced && <button ref={summaryButton} id="note-summary-tab" data-testid="note-summary-tab" role="tab" aria-selected={primary === 'notes' && shown === 'enhanced'} aria-controls="note-notes-panel"
-              aria-describedby={summaryPending ? 'note-summary-phase' : undefined}
+              aria-describedby={summaryRunning ? 'note-summary-phase' : undefined}
               tabIndex={primary === 'notes' && shown === 'enhanced' ? 0 : -1} onKeyDown={primaryKey}
               onClick={(e) => pickTab('notes', 'enhanced', e.detail > 0)}>
-              {t('Summary')}{summaryPending && <span className="summary-writing-mark" aria-hidden="true" />}
+              {t('Summary')}{summaryRunning && <span className="summary-writing-mark" aria-hidden="true" />}
             </button>}
             </div>
-            {hasEnhanced && summaryPending && <span id="note-summary-phase" hidden>{notes.status === 'waiting' ? t('Preparing…') : t('Writing the summary')}</span>}
+            {finishingTranscript && <span id="note-transcript-phase" hidden>{t('Transcribing…')}</span>}
+            {hasEnhanced && summaryRunning && <span id="note-summary-phase" hidden>{notes.status === 'waiting' ? t('Preparing…') : t('Writing the summary')}</span>}
             {primary === 'transcript' && <div ref={setTranscriptToolbar} className="note-primary-tools" />}
             <span data-testid="note-tab-indicator" className="note-tab-indicator" aria-hidden="true" />
           </div>
