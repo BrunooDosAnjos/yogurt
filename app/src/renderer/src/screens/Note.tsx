@@ -1,14 +1,14 @@
 import { PreCallStatus, PreparedRecording, usePreCall } from '../components/PreparedRecording'
 import { InlineError, ReadError } from '../components/InlineError'
 import { TranscriptionControl, transcriptionNotice } from '../components/Transcription'
-import { transcriptionBusy } from '../../../shared/transcription'
+import { transcriptionBusy, type TranscriptionState } from '../../../shared/transcription'
 import { citationTargetIndex } from '../../../shared/citations'
 import { NoteReadingPane } from '../components/NoteReadingPane'
 import type { LibrarySource } from '../../../shared/types'
 import { createPortal, flushSync } from 'react-dom'
 import { Loading } from '../components/Loading'
 import { LoadingContent } from '../components/LoadingContent'
-import { motion, useReducedMotion } from '../motion'
+import { motion, usePopoverPresence, useReducedMotion } from '../motion'
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useBoundaryTime } from '../dates'
 import { resumesNote } from '../../../shared/agendaNote'
@@ -315,9 +315,18 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const finished = !!m && (m.state === 'stopped' || m.state === 'done' || stoppedHere) && !m.stopSavePending && m.trashedAt == null
   const resumable = finished && m?.source !== 'audio-file'
   const headerResume = resumable && !session?.recording && (recent || stoppedHere && m?.state === 'recording')
+  const recording = m?.state === 'recording'
+  const transcribing = transcriptionBusy(m?.transcriptionState)
+  const processing: TranscriptionState | 'summarizing' | null = m?.trashedAt == null && (transcribing || finishingTranscript || finishing || stoppedHere && recording || summaryRunning)
+    ? transcribing ? m!.transcriptionState! : !finishingTranscript && !finishing && !recording && summaryRunning ? 'summarizing' : 'transcribing' : null
+  const status = usePopoverPresence(processing, !reducedMotion, motion.surface)
+  const statusShown = useRef<boolean>(undefined), statusArrived = useRef(false)
+  if (m && notes) {
+    if (statusShown.current === false && processing) statusArrived.current = true
+    statusShown.current = !!processing
+  }
   const readFailed = meetingReadFailed || notesReadFailed
   if (!m || !notes) return readFailed ? <ReadError testId="note-read-error" retry={retryRead} /> : <LoadingContent pending skeleton={<Loading layout="note" />} className="loading-note-frame" />
-  const recording = m.state === 'recording'
   /** in the Trash: it can be read and restored, not recorded into */
   const trashed = m.trashedAt != null
   const shown = hasEnhanced ? view : 'mine'
@@ -388,7 +397,6 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     void window.yogurt.notes.writeAgain(id, note)
   }
   const hasSummary = !!notes.enhanced?.trim()
-  const transcribing=transcriptionBusy(m.transcriptionState)
   const runTranscript=async(again=false)=>{if(!await saveAll())return;try{const started=await window.yogurt.transcript.run(id,again);if(started)setPrimary('transcript')}catch{toasts.add({title:t("Yogurt couldn't transcribe this file.")})}}
   const transcriptReason=recording||m.stopSavePending?t('Available after recording'):transcribing||finishingTranscript?t('Transcribing…'):summarizing?t('Summarizing…'):!hasAudio?t('Audio is unavailable.'):undefined
   const generation = summaryAction({ hasSummary, hasContent: hasTranscript || !!notes.mine.trim(), recording, busy: summarizing, downloading: !!(setup?.notesDownloading || setup?.notesError), trashed })
@@ -414,8 +422,9 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
         </div>
       </Modal>}
       {pageActions && createPortal(<div data-testid="note-topbar" className="note-header-actions">
-        {(transcribing || finishingTranscript || finishing || stoppedHere && recording || summaryRunning) && !trashed && <TranscriptionControl
-          state={transcribing ? m.transcriptionState! : undefined} summarizing={!transcribing && !finishingTranscript && !finishing && !recording && summaryRunning}
+        {status.value && <TranscriptionControl
+          state={status.value === 'summarizing' ? undefined : status.value} summarizing={status.value === 'summarizing'}
+          arriving={statusArrived.current && !reducedMotion} leaving={!processing}
           onStop={() => void (transcribing ? window.yogurt.transcript.stop(id) : window.yogurt.notes.stop(id)).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") }))} />}
         <ShareMenu id={id} shown={shown} status={notes.status} hasEnhanced={notes.enhanced != null} beforeUse={saveAll} />
           <NoteMenu key={id} recordingActions={recording && !stoppedHere ? { paused: !!m.paused, busy: pausing, pause: () => { void togglePause() }, stop: stopRecording } : undefined} onResume={resumable && !headerResume ? () => void resumeRecording() : undefined} resumeDisabled={starting}

@@ -16,6 +16,7 @@ import { RecordingReturn } from './RecordingReturn'
 import { StartRecording } from './StartRecording'
 import { RecorderContext, useRecorder } from '../recorder'
 import { useSwapGuard } from '../useSwapGuard'
+import { useRecorderSwap } from '../useRecorderSwap'
 import { FoldersNav } from './FoldersNav'
 import { Announcements } from './Announcements'
 import { FinishSetup } from './FinishSetup'
@@ -37,6 +38,7 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
   // Starting or restoring a recording must leave Pause, Mic and Stop immediately usable.
   const guard = useSwapGuard(!!recording, !recording, route)
   const actions = useRef<HTMLDivElement>(null)
+  useRecorderSwap(actions, !!recording, route)
   useLayoutEffect(() => {
     if (!recorder.stopped || recorder.stopped.pointer) return
     const frame = requestAnimationFrame(() => actions.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true }))
