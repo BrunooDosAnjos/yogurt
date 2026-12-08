@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { activeMeeting, onMeetingChange } from './meeting'
 import { execFile } from 'node:child_process'
 import { formatTrayTime, hasTrayHost, nextTrayEvent, trayItems, trayLook, type TrayItem } from './trayMenu'
-import { daysAgo } from '../shared/dates'
+import { daysAgo, localeTag } from '../shared/dates'
 import { onLanguage } from '../shared/i18n'
 import { onRecordingEvent, recordingPaused } from './capture'
 import { matchesEvent, type CalEvent } from './calendar'
@@ -16,7 +16,7 @@ function systemTrayTime(start: number, dated: boolean): string {
     if (systemPreferences.getUserDefault('AppleICUForce24HourTime', 'boolean')) hour12 = false
     else if (systemPreferences.getUserDefault('AppleICUForce12HourTime', 'boolean')) hour12 = true
   }
-  return formatTrayTime(start, dated, app.getSystemLocale() || undefined, hour12)
+  return formatTrayTime(start, dated, localeTag(app.getSystemLocale()), hour12)
 }
 
 function iconPath(name = 'tray'): string {
