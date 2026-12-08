@@ -112,6 +112,19 @@ it('the Dictation sound switch uses its visible label and saves only the sound p
   expect(toggle().props['aria-checked']).toBe(false)
 })
 
+it('Dictation shows only its switch while off: the shortcut and the rest fold away until it is on', () => {
+  for (const on of [false, true]) {
+    const initial = { on, playSounds: true, available: true, shortcut: 'F8', canPaste: true }
+    vi.stubGlobal('window', { yogurt: { platform: 'darwin', dictation: { set: vi.fn() } } })
+    const all = elements(host(DictationSettings, [initial, []])())
+    const more = all.filter(e => e.props.className === 'accordion dictation-more')
+    expect(more.length).toBeGreaterThan(0)
+    for (const m of more) { expect(m.props['data-open']).toBe(on); expect(m.props.inert).toBe(!on) }
+    const inside = more.flatMap(m => elements(m))
+    expect(inside.some(e => e.props['data-testid'] === 'dictation-shortcut')).toBe(true)
+  }
+})
+
 it('explains that words stay on the clipboard with either Accessibility choice', () => {
   vi.stubGlobal('window', { yogurt: { platform: 'darwin' } })
   const settings = host(DictationSettings, [{ on: true, available: true, canPaste: false, playSounds: true, shortcut: 'F8' }, []])
@@ -124,7 +137,7 @@ it('keeps the Fn permission hint in the layout when focus moves to another setti
   vi.stubGlobal('window', { yogurt: { platform: 'darwin' } })
   const settings = host(DictationSettings, [{ on: true, available: true, canPaste: false, shortcut: 'F8' }, []])
   const row = elements(settings()).find(e => e.props.className === 'settings-row' && e.props.onFocus)!
-  const hint = () => elements(settings()).find(e => e.props.inert !== undefined &&
+  const hint = () => elements(settings()).find(e => e.props.inert !== undefined && !String(e.props.className).includes('accordion') &&
     elements(e.props.children).some(child => child.props.children === 'Allow Accessibility to use Fn.'))
 
   row.props.onFocus()

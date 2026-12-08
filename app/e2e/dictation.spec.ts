@@ -53,11 +53,15 @@ test('dictation is off until turned on, keeps the shortcut picked, and lists wha
     await page.getByTestId('dictation-clear').click()
     await expect(page.getByTestId('dictation-item')).toHaveCount(0)
 
-    // Saved words can still be managed after the shortcut is released.
+    // Off, only the switch shows: the shortcut and the saved words fold away, and come back as they were when it's on
     await fake(app, 'dictate', 2)
     await expect(page.getByTestId('dictation-item')).toHaveCount(1)
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByTestId('dictation-shortcut')).toBeHidden()
+    await expect(page.getByTestId('dictation-item')).toBeHidden()
+    await toggle.click()
+    await expect(page.getByTestId('dictation-item')).toBeVisible()
     await page.getByTestId('dictation-item').getByRole('button', { name: 'Delete' }).click()
     await expect(page.getByTestId('dictation-item')).toHaveCount(0)
     await expect(page.getByTestId('dictation-shortcut')).toHaveText(mac ? '⌘⌥K' : 'Ctrl+Alt+K')
