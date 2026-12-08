@@ -17,14 +17,15 @@ test('a continuous scrub follows smoothly, settles on release and gives manual s
       fake.go(`/note/${fake.bigMeeting(400)}`)
     })
     await page.getByTestId('note-transcript-toggle').click()
-    const scrubber = page.getByTestId('player-scrubber'), list = page.getByTestId('transcript')
+    const scrubber = page.getByTestId('player-scrubber'), list = page.getByTestId('note-page-scroll')
     await expect(scrubber).toBeVisible()
     await expect.poll(() => scrubber.getAttribute('max')).not.toBe('0')
     await scrubber.fill('40')
     const comfy = () => page.evaluate(() => {
-      const list = document.querySelector('[data-testid="transcript"]')!.getBoundingClientRect()
+      const list = document.querySelector('[data-testid="note-page-scroll"]')!.getBoundingClientRect()
       const line = document.querySelector('[data-testid="transcript-line"][data-playing]')!.getBoundingClientRect()
-      return line.top > list.top && line.top < list.top + list.height * .7
+      const top = Math.max(list.top, document.querySelector('.note-primary-tabs')!.getBoundingClientRect().bottom)
+      return line.top > top && line.top < top + (list.bottom - top) * .7
     })
     await expect.poll(comfy).toBe(true)
     await page.waitForTimeout(400)

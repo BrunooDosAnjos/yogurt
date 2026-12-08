@@ -112,6 +112,28 @@ it('leaves the recorder in Workspace and has no page-local recording controls', 
   expect(find(tree, NoteMenu)?.props.recordingActions).toBeDefined()
 })
 
+it.each([false, true])('starts a different reading panel at its top only when switching from deep in the page: %s', async deep => {
+  notes = { ...notes, status: 'done', enhanced: 'The summary.', mine: 'My notes.' }
+  await render(); await render()
+  ;(find(tree, 'note-notes-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
+  await render()
+  const scrollIntoView = vi.fn(), frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => { frames.push(frame); return frames.length })
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  ;(find(tree, 'note-panels')!.props.ref as { current: unknown }).current = { getBoundingClientRect: () => ({ top: deep ? -400 : 240 }), scrollIntoView }
+  ;(find(tree, 'note-primary-tabs')!.props.ref as { current: unknown }).current = { getBoundingClientRect: () => ({ bottom: 168 }) }
+  ;(find(tree, 'note-summary-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
+  await render()
+  frames.splice(0).forEach(frame => frame(0))
+  expect(find(tree, 'note-summary-tab')!.props['aria-selected']).toBe(true)
+  if (deep) expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'start', behavior: 'instant' })
+  else expect(scrollIntoView).not.toHaveBeenCalled()
+  scrollIntoView.mockClear()
+  ;(find(tree, 'note-summary-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
+  frames.splice(0).forEach(frame => frame(0))
+  expect(scrollIntoView).not.toHaveBeenCalled()
+})
+
 it.each(['note-notes-tab', 'note-transcript-toggle', 'note-summary-tab'])('preserves the reading tab when resuming from %s, using Transcript when Summary closes', async tab => {
   notes = { ...notes, status: 'done', mine: 'Keep this decision.' }; requested = undefined
   let finish!: () => void

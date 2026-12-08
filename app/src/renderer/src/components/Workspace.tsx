@@ -142,7 +142,7 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
             <button data-testid="nav-back" className="ghost-btn workspace-icon no-drag" disabled={!back && !note} onClick={back ?? (() => go(''))} aria-label={t('Back')} title={`${t('Back')} (${keys('⌘[')})`}><ChevronLeft size={14} className="rtl:-scale-x-100" aria-hidden="true" /></button>
             <button data-testid="nav-forward" className="ghost-btn workspace-icon no-drag" disabled={!forward} onClick={forward} aria-label={t('Forward')} title={`${t('Forward')} (${keys('⌘]')})`}><ChevronRight size={14} className="rtl:-scale-x-100" aria-hidden="true" /></button>
           </span>
-          <span data-testid="workspace-heading" aria-current="page" title={label}>{label}</span>
+          {!note && <span data-testid="workspace-heading" aria-current="page" title={label}>{label}</span>}
         </div>
       <NotesSetup go={go} />
       <div id="workspace-note-actions" className="workspace-toolbar-actions no-drag" />

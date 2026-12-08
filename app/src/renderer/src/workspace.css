@@ -743,18 +743,14 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 /* In RTL the gap already clears part of the native inset, including during collapse. */
 :root[data-chrome=overlay] .workspace:dir(rtl) .workspace-toolbar { right:max(0px,calc(var(--controls-end) - (100vw - 100cqw))); }
 
-/* The scroll viewport meets the tab/footer borders; spacing belongs inside the scrolled content. */
+/* Notes keep their reading insets inside the page's shared scroll viewport. */
 .note-reading-frame { position:relative;min-width:0;min-height:0;flex:1;margin:0 calc(max(0px,(100% - 860px)/2) + clamp(20px,calc(10cqw - 42px),48px) - 14px);padding:0 2px;border-radius:12px; }
 /* Keep a status lane even at rest, so progress never covers or displaces the summary. */
 .note-reading-frame[hidden] { display:none; }
-.note-reading-clip { height:100%;overflow:hidden;border-radius:10px; }
-.main-window .note-reading-clip>.note-notes-pane { height:100%;scrollbar-width:auto;scrollbar-gutter:stable; }
-/* The reserved 4px thumb completes the end padding without narrowing or shifting the text column. */
-.note-reading-frame .note-notes-body { max-width:none;padding-block:22px 40px;padding-inline:12px 8px; }
+.note-reading-clip { min-height:100%;border-radius:10px; }
+.main-window .note-reading-clip>.note-notes-pane { min-height:100%; }
+.note-reading-frame .note-notes-body { max-width:none;padding-block:22px 90px;padding-inline:12px; }
 .note-reading-frame .note-notes-body:has(>.empty-state) { display:flex;height:100%;padding-block:0; }
-.note-reading-clip>.note-notes-pane::-webkit-scrollbar { width:4px; }
-.note-reading-clip>.note-notes-pane::-webkit-scrollbar-track,.note-reading-clip>.note-notes-pane::-webkit-scrollbar-thumb { background:transparent; }
-.note-reading-clip>.note-notes-pane[data-scrolling]::-webkit-scrollbar-thumb { background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:3px; }
 .note-latest { position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:3; }
 
 .native-library { --meeting-selection-tint:6%; }

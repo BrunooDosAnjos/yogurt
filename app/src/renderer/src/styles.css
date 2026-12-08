@@ -644,10 +644,10 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .document-meta { padding-bottom:18px; }
 .note-layout { min-height:0; }
 .note-page-width { width:100%;max-width:860px;margin-inline:auto;padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.note-header { flex:none;padding-top:84px; }
+.note-header { flex:none;padding-top:84px;padding-bottom:12px; }
 .note-metadata .note-chip { font-size:12px;line-height:18px; }
 .note-metadata { display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0; }
-.note-meta-row { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px; }
+.note-meta-row { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:4px; }
 .note-header-actions { display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-inline-start:auto; }
 /* Reserve both localized labels so the chips and Share keep their positions at the cutoff. */
 .note-resume-slot { display:grid;align-items:center;justify-items:end; }
@@ -665,7 +665,8 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
   .note-recorder-controls .recording-wave { transition:color var(--dur-micro) ease; }
 }
 .note-elapsed { font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap; }
-.note-primary-tabs { position:relative;display:flex;gap:24px;margin-top:22px;border-bottom:1px solid var(--line); }
+.note-tabs-header { flex:none;padding-top:22px; }
+.note-primary-tabs { position:relative;display:flex;gap:24px;border-bottom:1px solid var(--line); }
 .note-primary-tabs [role=tab] { display:flex;align-items:center;gap:4px;height:36px;padding-inline:4px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:500; }
 .note-primary-tabs [role=tab][aria-selected=true] { color:var(--ink); }
 .summary-writing-mark { flex:none;width:9px;height:9px;margin-inline-start:2px;border:1.5px solid var(--muted);border-inline-end-color:transparent;border-radius:50%; }
@@ -675,7 +676,18 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 @keyframes summary-tab-arrive { from { opacity:0; } }
 
 .note-reading-area { position:relative;display:flex;flex:1;min-height:0; }
-.note-panels { display:flex;flex:1;min-width:0;min-height:0;contain:layout; }
+.note-page-scroll { flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-gutter:stable both-edges; }
+.note-details { flex:none; }
+.note-panels { display:flex;flex:1 0 auto;min-width:0;min-height:0;contain:layout; }
+/* Like the shared page: the content passes under a solid header and a 20px tab fade. */
+@media (min-height:30rem) {
+  .note-page-scroll { scroll-padding-block-start:calc(var(--note-heading-height) + var(--note-tabs-height)); }
+  .note-header,.note-tabs-header { position:sticky;background:var(--bg);box-shadow:-1.25rem 0 var(--bg),1.25rem 0 var(--bg); }
+  .note-header { inset-block-start:0;z-index:6; }
+  .note-tabs-header { inset-block-start:calc(var(--note-heading-height) - 22px);z-index:2; }
+  .note-primary-tabs::after { content:'';position:absolute;inset:calc(100% + 1px) -1.25rem auto;block-size:20px;background:linear-gradient(var(--bg),transparent);pointer-events:none; }
+}
+@media (forced-colors:active) { .note-primary-tabs::after { display:none; } }
 /* Reading panels must never superimpose outgoing and incoming text. */
 :is(.note-panels,.ask-page)::view-transition-group(root) { animation:none; }
 :is(.note-panels,.ask-page)::view-transition-old(root) { display:none;animation:none; }
@@ -689,14 +701,15 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 }
 .note-content { min-height:0;min-width:0;flex:1; }
 /* The summary grows past the fold while it streams; with a classic scrollbar, a gutter that appears mid-stream would shift the centred text sideways. */
-.main-window .note-notes-pane { overflow-y:auto;scrollbar-gutter:stable both-edges; }
+.main-window .note-notes-pane { overflow:visible; }
 .note-notes-pane[hidden] { display:none; }
 .note-notes-body { padding-top:22px;padding-bottom:90px; }
 .note-transcript-pane { display:flex;contain:layout style;--transcript-inset:calc(max(0px,(100% - 860px)/2) + clamp(20px,calc(10cqw - 42px),48px)); }
 .transcript-turn { contain:layout style; }
 .note-footer { position:relative;flex:none;z-index:8;anchor-name:--note-footer;pointer-events:none; }
-.note-footer:has(> :not(.note-floating-ask,.sr-only,.mic-pending-status,[hidden])) { padding-bottom:72px; }
+.note-footer:has(> :not(.note-floating-ask,.sr-only,.mic-pending-status,.transcript-player-dock,.note-latest,[data-testid=transcript-latest],[data-testid=transcript-follow],[hidden])) { padding-bottom:72px; }
 .note-footer> :not(.note-floating-ask,.sr-only) { pointer-events:auto;background:var(--bg); }
+.note-footer>.transcript-player-dock { bottom:64px;background:transparent; }
 .note-floating-ask { anchor-name:--note-ask;position:absolute;inset-inline-end:24px;bottom:18px;pointer-events:auto; }
 .note-floating-ask>.chat-trigger { height:40px;padding-inline:12px;box-shadow:var(--shadow-soft); }
 .chat-trigger kbd { margin-inline-start:6px;font-family:inherit;font-size:11px;font-weight:400;color:var(--muted); }
@@ -836,11 +849,6 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
   .note-primary-tabs { margin-top:12px;gap:16px;flex-wrap:wrap; }
   .note-primary-tools { max-width:100%; }
 }
-/* At large zoom, let the page scroll instead of compressing the transcript to a single line. */
-@media (max-height:420px) {
-  .note-layout { overflow-y:auto; }
-  .note-reading-area { flex:none;height:180px;min-height:180px; }
-}
 /* At high zoom the transcript shares the short viewport with the reading area. */
 @media (max-height:420px) { [data-testid="transcript-panel"] { height:36vh; } }
 
@@ -848,6 +856,7 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 [data-testid="transcript-panel"].transcript-inline { position:relative;display:flex;flex:1;flex-direction:column;min-height:0;height:auto;width:100%;border:0;border-radius:0;background:transparent;box-shadow:none; }
 .transcript-inline>.transcript-toolbar { padding-block:4px 8px;padding-inline:0;border:0; }
 .transcript-inline [data-testid="transcript"] { padding-inline:var(--transcript-inset);padding-top:22px; }
+.note-page-scroll .transcript-inline [data-testid="transcript"] { overflow:visible; }
 [data-testid="transcript-panel"] [data-testid="transcript"] { padding-bottom:max(16px,var(--playback-inset));scroll-padding-bottom:var(--playback-inset); }
 .transcript-player-dock { position:absolute;inset-inline:max(16px, calc((100% - 412px)/2));bottom:12px;z-index:1;clip-path:inset(-16px -16px -12px); }
 .note-transcript-pane .transcript-player-dock { bottom:64px; }
