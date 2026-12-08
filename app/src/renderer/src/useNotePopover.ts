@@ -6,7 +6,7 @@ export function useNotePopover(card: RefObject<HTMLDivElement | null>, chip: Ref
     card.current = el
     const anchor = chip.current
     if (!el || !anchor || !active) return
-    el.querySelector<HTMLElement>('input, button, [tabindex="-1"]')?.focus({ preventScroll: true })
+    (el.querySelector<HTMLElement>('input') ?? el.querySelector<HTMLElement>('button, [tabindex="-1"]'))?.focus({ preventScroll: true })
     const away = (e: PointerEvent) => { if (!el.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose(false) }
     document.addEventListener('pointerdown', away)
     return () => { card.current = null; document.removeEventListener('pointerdown', away) }
