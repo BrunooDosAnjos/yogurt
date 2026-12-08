@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest'
+import { EventEmitter } from 'node:events'
+import { expect, it, vi } from 'vitest'
 import { titleBarOverlay, windowChrome } from '../src/main/windowChrome'
 
 it('a Mac keeps its inset traffic lights and native glass, exactly as before', () => {
@@ -12,4 +13,21 @@ it('Windows and Linux: no title or menu bar; the system draws its window buttons
     expect(windowChrome(os, true)).toEqual({ titleBarStyle: 'hidden', titleBarOverlay: { color: '#242425', symbolColor: '#E7E6EB', height: 52 }, autoHideMenuBar: true, backgroundColor: '#242425' })
   }
   expect(titleBarOverlay(true)).toEqual({ color: '#242425', symbolColor: '#E7E6EB', height: 52 })
+})
+
+it('reflects native fullscreen state on the document without exposing window controls to the page', async () => {
+  const ipc = new EventEmitter(), toggleAttribute = vi.fn(), expose = vi.fn()
+  vi.doMock('electron', () => ({ ipcRenderer: ipc, contextBridge: { exposeInMainWorld: expose } }))
+  vi.stubGlobal('document', { documentElement: { toggleAttribute } })
+  try {
+    await import('../src/preload/index')
+    ipc.emit('window:fullscreen', {}, true)
+    ipc.emit('window:fullscreen', {}, false)
+    expect(toggleAttribute.mock.calls).toEqual([['data-fullscreen', true], ['data-fullscreen', false]])
+    expect(expose).toHaveBeenCalledOnce()
+    expect(expose.mock.calls[0][1]).not.toHaveProperty('window')
+  } finally {
+    vi.unstubAllGlobals()
+    vi.doUnmock('electron')
+  }
 })

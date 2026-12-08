@@ -8,7 +8,10 @@
 /* One stationary drag region; later no-drag controls cut holes in it for native clicks. */
 .workspace-window-bar { width:inherit;min-width:var(--window-bar-min);position:absolute;left:0;top:0;height:52px;z-index:55;background:transparent; }
 .workspace-drag-region { position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none;border-bottom:1px solid var(--line); }
-.workspace-sidebar-toggle { position:absolute;left:88px;top:13px;-webkit-app-region:no-drag; }
+/* Native Mac buttons start at 20px and are 14px tall; other chrome uses the 52px bar's centre. */
+:root { --titlebar-center:27px; }
+:root[data-chrome=overlay],:root[data-fullscreen] { --titlebar-center:26px; }
+.workspace-sidebar-toggle { position:absolute;left:88px;top:calc(var(--titlebar-center) - 14px);-webkit-app-region:no-drag; }
 .workspace:dir(rtl) .workspace-window-bar { width:var(--window-bar-min); }
 /* the note's More button sits in the title bar beside the window's own buttons, so on the left in RTL, clear of them */
 .workspace:dir(rtl) .note-topbar { left:calc(var(--window-bar-min) + 8px);right:auto; }
@@ -158,14 +161,16 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .workspace-content { position:relative;z-index:1;contain:layout;flex:1;min-width:0;height:100%;background:var(--reading-surface);container-type:inline-size; }
 .workspace-content>.bg-bg,.workspace-content .document-main { background:transparent; }
 .document-body { padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--line);background:transparent; }
+.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;padding:calc(2 * var(--titlebar-center) - 51px) 24px 0;border-bottom:1px solid var(--line);background:transparent; }
 .workspace-toolbar[data-note=true] { padding-inline-end:185px; }
-/* Match the 30px controls centred above the title bar's bottom hairline. */
-.note-topbar { top:calc((52px - 1px - 30px) / 2); }
+.note-topbar { top:calc(var(--titlebar-center) - 15px); }
 .note-topbar > div > button { width:30px;height:30px; }
 .workspace-breadcrumb { display:flex;gap:9px;align-items:center;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap; }
 .workspace-breadcrumb>svg { flex:none; }
 .workspace-breadcrumb>[aria-current] { color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis; }
+/* Keep room for accents and descenders while centring the capitals. */
+.workspace-toolbar :is([aria-current],.recording-label) { text-box:trim-both cap alphabetic;padding-block:.5em; }
+.workspace-toolbar button { text-box:trim-both cap alphabetic; }
 .workspace-history { display:flex;gap:2px;flex:none; }
 .workspace-history button:disabled { opacity:.3;background:transparent; }
 /* Keep chrome edge-to-edge while the canvas moves; only the controls need clearance. */
@@ -691,7 +696,7 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
    so the toolbar stops short of them. No native glass there: the chrome is opaque. */
 :root[data-chrome=overlay] { --controls-start:env(titlebar-area-x,0px);--controls-end:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)); }
 :root[data-chrome=overlay] .workspace { --window-bar-min:calc(56px + var(--controls-start));--chrome-glass:var(--chrome); }
-:root[data-chrome=overlay] .workspace-sidebar-toggle { left:calc(14px + var(--controls-start));top:12px; }
+:root[data-chrome=overlay] .workspace-sidebar-toggle { left:calc(14px + var(--controls-start)); }
 :root[data-chrome=overlay] .workspace-toolbar { right:var(--controls-end); }
 :root[data-chrome=overlay] .workspace:dir(ltr) .note-topbar { right:calc(16px + var(--controls-end)); }
 /* In RTL the gap already clears part of the native inset, including during collapse. */
