@@ -13,7 +13,7 @@ async function openRowMenu(row: Locator) {
   await more.click()
 }
 
-test('one fixed header recorder follows navigation, pause, rename and finish', async () => {
+test('one recorder stays anchored to its page through navigation, pause, rename and finish', async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
     ...process.env, YOGURT_BACKGROUND: '1', YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-recording-return-')),
   } })
@@ -33,7 +33,7 @@ test('one fixed header recorder follows navigation, pause, rename and finish', a
     await page.getByTestId('note-title-input').press('Enter')
     await expect(page.getByTestId('note-title')).toHaveText('Launch planning and customer feedback')
     await expect(link).toHaveAttribute('aria-current', 'page')
-    const fixed = await recorder.boundingBox()
+    const fixed = (await recorder.boundingBox())!
 
     const go = async (route: string) => {
       await page.evaluate((route) => window.yogurt.nav.go(route), route)
@@ -45,7 +45,11 @@ test('one fixed header recorder follows navigation, pause, rename and finish', a
       await expect(link.locator('time')).toHaveText(/\d+:\d{2}/)
       await expect(link).toHaveAccessibleName(/^Recording, \d+:\d{2}$/)
       await expect(link).toHaveAttribute('title', 'Open Launch planning and customer feedback')
-      expect(await recorder.boundingBox()).toEqual(fixed)
+      expect(await recorder.boundingBox()).toMatchObject({ y: fixed.y, width: fixed.width, height: fixed.height })
+      await expect.poll(() => recorder.evaluate(el => {
+        const toolbar = el.closest('.workspace-toolbar')!, box = toolbar.getBoundingClientRect()
+        return Math.abs(box.right - parseFloat(getComputedStyle(toolbar).paddingRight) - el.getBoundingClientRect().right)
+      })).toBeLessThan(1)
       await expect(page.locator('.workspace-toolbar').getByTestId('recording-return')).toBeVisible()
       expect((await link.boundingBox())!.height).toBeLessThanOrEqual(32)
       expect((await link.boundingBox())!.y).toBeLessThan(40)

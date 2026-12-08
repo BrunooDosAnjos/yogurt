@@ -68,7 +68,7 @@ test('sidebar reveal keeps its toggle anchored and can reverse before it finishe
   } finally { await app.close() }
 })
 
-for (const colorScheme of ['light', 'dark'] as const) test(`the ${colorScheme} sidebar peek fills its corner under the title bar`, async ({}, info) => {
+for (const colorScheme of ['light', 'dark'] as const) test(`the ${colorScheme} sidebar peek fills its full-height corner`, async ({}, info) => {
   const { app, page } = await launch()
   try {
     const panel = page.locator('#workspace-sidebar')
@@ -92,10 +92,10 @@ for (const colorScheme of ['light', 'dark'] as const) test(`the ${colorScheme} s
     for (const phase of ['sliding', 'open']) {
       if (phase === 'open') await panel.evaluate(el => el.getAnimations().forEach(a => a.finish()))
       const box = (await fill.boundingBox())!
-      expect(box.y).toBe(bar.y + bar.height)
+      expect(box.y).toBe(bar.y)
       if (phase === 'sliding') expect(box.x).toBeLessThan(pinned.x)
       else expect(box).toEqual(pinned)
-      const clip = { x: Math.floor(box.x + box.width) - 48, y: box.y - 16, width: 96, height: 64 }
+      const clip = { x: Math.floor(box.x + box.width) - 48, y: box.y, width: 96, height: 64 }
       for (const transparency of ['no-preference', 'reduce']) {
         await cdp.send('Emulation.setEmulatedMedia', { features: [
           { name: 'prefers-color-scheme', value: colorScheme },
@@ -107,7 +107,7 @@ for (const colorScheme of ['light', 'dark'] as const) test(`the ${colorScheme} s
         const png = await page.screenshot({ clip, path, scale: 'css' })
         const solid = await app.evaluate(({ nativeImage }, png) => {
           const image = nativeImage.createFromBuffer(Buffer.from(png, 'base64'))
-          const block = (x: number) => image.crop({ x, y: 16, width: 8, height: 8 }).toBitmap()
+          const block = (x: number) => image.crop({ x, y: 8, width: 8, height: 8 }).toBitmap()
           // Compare the corner just inside the divider to the adjacent flat sidebar fill.
           return block(39).equals(block(24))
         }, png.toString('base64'))
@@ -211,7 +211,7 @@ test('native titlebar drag regions leave the sidebar and toolbar controls clicka
   } finally { await app.close() }
 })
 
-for (const reducedTransparency of ['no-preference', 'reduce']) test(`titlebar chrome stays continuous throughout either sidebar direction with transparency ${reducedTransparency}`, async ({}, testInfo) => {
+for (const reducedTransparency of ['no-preference', 'reduce']) test(`the full-height frame stays continuous throughout either sidebar direction with transparency ${reducedTransparency}`, async ({}, testInfo) => {
   const { app, page } = await launch()
   try {
     await app.evaluate(() => (globalThis as unknown as { __fake__: { manyMeetings(o: { n: number; clean: boolean }): void } }).__fake__.manyMeetings({ n: 1, clean: true }))
@@ -220,7 +220,7 @@ for (const reducedTransparency of ['no-preference', 'reduce']) test(`titlebar ch
     await expect(page.getByTestId('note')).toBeVisible()
     const cdp = await page.context().newCDPSession(page)
     const divider = await page.locator('.workspace-sidebar').evaluate(el => ({ border: getComputedStyle(el).borderInlineEndColor, start: el.getBoundingClientRect().top + parseFloat(getComputedStyle(el, '::after').top) }))
-    expect(divider).toEqual({ border: 'rgba(0, 0, 0, 0)', start: 52 })
+    expect(divider).toEqual({ border: 'rgba(0, 0, 0, 0)', start: 0 })
     for (const colorScheme of ['light', 'dark'] as const) {
       await cdp.send('Emulation.setEmulatedMedia', { features: [
         { name: 'prefers-color-scheme', value: colorScheme },
@@ -238,26 +238,31 @@ for (const reducedTransparency of ['no-preference', 'reduce']) test(`titlebar ch
               for (const animation of workspace.getAnimations({ subtree: true })) {
                 animation.pause(); animation.currentTime = time
               }
-              const pieces = ['.workspace-window-bar', '.workspace-toolbar', '.workspace-sidebar'].flatMap((selector) => {
+              const pieces = ['.workspace-sidebar-gap', '.workspace-content'].map((selector) => {
                 const el = document.querySelector(selector)!, style = getComputedStyle(el)
-                if (style.visibility !== 'visible') return []
                 const bounds = el.getBoundingClientRect()
-                return [{ left: bounds.left, right: bounds.right, color: style.backgroundColor }]
+                return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom, color: style.backgroundColor }
               }).sort((a, b) => a.left - b.left)
-              return { pieces, width: innerWidth }
+              return { pieces, width: innerWidth, height: innerHeight }
             }, time)
             let edge = 0
             for (const piece of chrome.pieces) {
               expect(piece.left, `${colorScheme}/${direction} gap at ${time}ms: ${JSON.stringify(chrome)}`).toBeLessThanOrEqual(edge + 0.5)
-              expect(piece.color).toBe(chrome.pieces[0].color)
+              expect(piece.top).toBe(0)
+              expect(piece.bottom).toBe(chrome.height)
               edge = Math.max(edge, piece.right)
             }
             expect(edge).toBeGreaterThanOrEqual(chrome.width - 0.5)
-            // The loaded note must not paint over the title bar through its loading wrappers.
+            // The page ground reaches the top; the floating controls add no title-bar fill or line.
             await expect(page.getByTestId('note')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
             await expect(page.getByTestId('note')).toHaveCSS('background-image', 'none')
-            await expect(page.locator('.workspace-content')).toHaveCSS('background-image', /rgba\(0, 0, 0, 0\) 52px/)
-            await expect(page.locator('.workspace')).toHaveCSS('background-image', /^linear-gradient\(rgb\(.+52px/)
+            await expect(page.locator('.workspace-content')).toHaveCSS('background-image', 'none')
+            await expect(page.locator('.workspace-content')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+            await expect(page.locator('.workspace')).toHaveCSS('background-image', 'none')
+            for (const selector of ['.workspace-window-bar', '.workspace-toolbar']) {
+              await expect(page.locator(selector)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+              await expect(page.locator(selector)).toHaveCSS('border-bottom-width', '0px')
+            }
             if (direction === 'ltr' && time === 120) {
               const name = `${colorScheme}-${toggle === 0 ? 'collapse' : 'expand'}`
               const path = testInfo.outputPath(`${name}.png`)
@@ -323,10 +328,14 @@ test('a note keeps its title, transcript and controls in place at the start of b
     await page.getByTestId('note-transcript-toggle').click()
     await page.getByTestId('transcript-panel').evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
     const selectors = ['[data-testid="note-title"]', '[data-testid="note-topbar"]', '[data-testid="chat-open"]', '[data-testid="transcript-panel"]']
-    const boxes = () => page.evaluate((selectors) => selectors.map((s) => {
-      const b = document.querySelector(s)!.getBoundingClientRect()
-      return { x: b.x, y: b.y, width: b.width, height: b.height }
-    }), selectors)
+    const boxes = () => page.evaluate(async (selectors) => {
+      // Let the page's resize observers settle, including after seeking the sidebar back to time zero.
+      await new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+      return selectors.map(s => {
+        const b = document.querySelector(s)!.getBoundingClientRect()
+        return { x: b.x, y: b.y, width: b.width, height: b.height }
+      })
+    }, selectors)
     const icon = await page.locator('.workspace-sidebar-toggle svg').innerHTML()
     for (const width of [1100, 920, 720]) {
       await app.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#'))!.setSize(width, 760), width)

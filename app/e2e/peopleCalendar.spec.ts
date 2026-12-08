@@ -2,6 +2,7 @@ import { _electron as electron, expect, test } from '@playwright/test'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { eventTimeRange } from '../src/shared/dates'
 
 for (const theme of ['light', 'dark'] as const) test(`split metadata popovers stay separate in a short note (${theme})`, async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
@@ -56,7 +57,11 @@ for (const theme of ['light', 'dark'] as const) test(`split metadata popovers st
     await expect(choice).toContainText('Work')
     await expect(choice).not.toContainText('Jamie')
     const chip = page.getByTestId('note-date')
-    const noteDate = await chip.innerText()
+    const eventLabel = (event: typeof events[number]) => {
+      const start = +new Date(event.start), end = +new Date(event.end)
+      const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(start)
+      return `${event.title}, ${day}, ${eventTimeRange(start, end, 'en')}`
+    }
     // Access lost between listing and selection must be a retryable error.
     await app.evaluate(() => (globalThis as any).__fake__.calendarStatus('denied'))
     await page.getByTestId('note-date-event').filter({ hasText: 'Launch planning' }).press('Enter')
@@ -66,7 +71,7 @@ for (const theme of ['light', 'dark'] as const) test(`split metadata popovers st
     await page.getByTestId('note-date-event').filter({ hasText: 'Launch planning' }).press('Enter')
     await expect(date).toContainText('Launch planning')
     await expect(chip.locator('.note-date-chip-dot')).toHaveCSS('background-color', 'rgb(67, 136, 121)')
-    await expect(chip).toHaveAccessibleName(`${noteDate} Launch planning`)
+    await expect(chip).toHaveAccessibleName(eventLabel(events[0]))
     await expect(date.getByTestId('note-date-events-toggle')).not.toContainText('Jamie')
     await expect(date).toContainText('Work')
     await expect(date).not.toContainText('owner@example.com')
@@ -104,8 +109,8 @@ for (const theme of ['light', 'dark'] as const) test(`split metadata popovers st
     }
     await choices.filter({ hasText: 'Next day review' }).click()
     await expect(chip.locator('.note-date-chip-dot')).toHaveCount(0)
-    await expect(chip).toContainText('·')
-    await expect(chip).toHaveAccessibleName(`${noteDate} ${nextTitle}`)
+    await expect(chip.locator('.note-date-chip-time')).toContainText(',')
+    await expect(chip).toHaveAccessibleName(eventLabel(events[1]))
     await expect(chip).toHaveAttribute('title', nextTitle)
     const name = chip.locator('.note-date-chip-name')
     await expect(name).toHaveText(nextTitle)
@@ -136,6 +141,8 @@ for (const theme of ['light', 'dark'] as const) test(`split metadata popovers st
     await expect(date.getByTestId('note-date-event')).toHaveCount(1)
     await expect(page.getByTestId('note-title')).toHaveText(meeting.title)
     expect((await page.evaluate(id => window.yogurt.meetings.get(id), meeting.id))?.startedAt).toBe(meeting.startedAt)
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('note-date')).toBeFocused()
     await page.getByTestId('note-attendees').click()
     await expect(date).toHaveCount(0)
     const people = page.getByTestId('people-card')

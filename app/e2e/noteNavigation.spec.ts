@@ -119,8 +119,8 @@ test('the underline slides on pointer tab changes without moving the reading pan
         await tab.hover()
         if (process.env.YOGURT_UI_REVIEW !== 'before') {
           await expect(tab.locator('svg')).toHaveCount(0)
-          await expect(tab).toHaveCSS('padding-inline-start', '4px')
-          await expect(tab).toHaveCSS('padding-inline-end', '4px')
+          await expect(tab).toHaveCSS('padding-inline-start', '0px')
+          await expect(tab).toHaveCSS('padding-inline-end', '0px')
           await expect(tab).toHaveCSS('column-gap', '4px')
         }
         await tab.click()

@@ -225,6 +225,9 @@ test('linking an event updates the date chip, people chip and Summary separately
     await page.getByTestId('note-date-event').filter({ hasText: 'Team standup' }).click()
     await expect(page.getByTestId('note-title')).toHaveText('Team standup')
     await expect(page.getByTestId('note-attendees-summary')).toHaveText('Ann, Bo')
+    // The Meeting popup now sits over the property rows below it.
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('note-date')).toBeFocused()
     await page.getByTestId('note-attendees').click()
     await expect(page.getByTestId('people-row')).toHaveCount(3)
     expect((await page.evaluate((id) => window.yogurt.meetings.get(id), id))?.eventId).toMatch(/^fake-standup:/)
