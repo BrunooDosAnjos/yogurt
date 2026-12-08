@@ -168,7 +168,8 @@ html.widget, .widget-pill[data-illustration] { --pill:#232326;--pill-ink:#F7F7FA
 }
 .widget-pill:focus-visible { outline: 2px solid var(--pill-accent); outline-offset: -3px; }
 .widget-retry { color:#FFB0BD; }
-.widget-morph { --row-center:20px;position:absolute;visibility:hidden;overflow:hidden;isolation:isolate;user-select:none;color:var(--pill-ink);cursor:default;border-radius:10px; }
+/* The mounted preview overflows the pill; focus/scrollIntoView must not scroll its shell. */
+.widget-morph { --row-center:20px;position:absolute;visibility:hidden;overflow:clip;isolation:isolate;user-select:none;color:var(--pill-ink);cursor:default;border-radius:10px; }
 .widget-morph[data-open=true] { cursor:grab; }
 .widget-morph[data-open=true]:not([data-mic-only]) { --row-center:26px;border-radius:16px; }
 .widget-details { position:absolute;left:0;right:0;top:0;z-index:2; }
