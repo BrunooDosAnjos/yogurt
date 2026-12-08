@@ -48,6 +48,8 @@ test('a live event resumes the same note from the title bar and menu, keeping th
     await stop(page)
     await expect.poll(() => page.evaluate(id => window.yogurt.notes.get(id).then(notes => notes.status), id)).toBe('writing')
     await page.getByTestId('note-summary-tab').click()
+    // The tab changes in a view-transition callback; establish the reading state before leaving.
+    await expect(page.getByTestId('note-summary-tab')).toHaveAttribute('aria-selected', 'true')
     const prior = await page.evaluate(id => window.yogurt.transcript.get(id), id)
     await page.getByTestId('nav-home').click()
     await expect(page.getByTestId('new-note')).toHaveText('Resume recording')

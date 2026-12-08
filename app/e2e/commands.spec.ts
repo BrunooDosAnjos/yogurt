@@ -605,6 +605,8 @@ test('typing keeps the input anchored and replaces meeting and command results t
     const palette = page.getByTestId('search')
     const input = page.getByTestId('search-input')
     await expect(palette.getByTestId('search-result')).toHaveCount(3)
+    // Measure typing after the opening scale transition, which intentionally moves the input.
+    await expect(palette).toHaveCSS('transform', 'none')
     await page.evaluate(() => {
       const frames: number[] = []
       const measure = () => {
