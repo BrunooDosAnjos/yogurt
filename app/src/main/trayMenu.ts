@@ -1,6 +1,7 @@
 import { language, t } from '../shared/i18n'
 import { dayLabel, daysAgo } from '../shared/dates'
 import { formatElapsed } from '../shared/wave'
+import { matchesEvent } from '../shared/calendarIdentity'
 import type { CalEvent } from './calendar'
 
 export type TrayItem = { id: 'status' | 'warning' | 'open' | 'new' | 'stop' | 'pause' | 'ask' | 'next' | 'record' | 'join' | 'recent' | 'settings' | 'quit' | 'sep' | `note:${string}`; label: string; enabled: boolean; eventId?: string; accelerator?: string; submenu?: TrayItem[] }
@@ -14,9 +15,11 @@ export function trayWindowEnd(now: number): number {
   return end.getTime()
 }
 
-export function nextTrayEvent(events: CalEvent[], now = Date.now()): CalEvent | undefined {
+/** While recording, only a meeting that starts after now is next: not one under way, nor the recording's own event. */
+export function nextTrayEvent(events: CalEvent[], now = Date.now(), recording?: { eventId: string | null } | null): CalEvent | undefined {
   const end = trayWindowEnd(now)
-  return events.filter(e => !e.declined && e.end > now && e.start < end && (e.attendees.length > 0 || !!e.url?.trim()))
+  return events.filter(e => !e.declined && e.end > now && e.start < end && (e.attendees.length > 0 || !!e.url?.trim())
+    && (!recording || (e.start > now && !matchesEvent(e, recording.eventId))))
     .sort((a, b) => a.start - b.start)[0]
 }
 
@@ -51,10 +54,14 @@ export function trayTitle(active: { elapsedMs: number; paused: boolean } | null,
   if (active) return active.paused ? t('Paused') : formatElapsed(active.elapsedMs)
   if (!next || next.end <= now) return ''
   const title = shortMeetingTitle(next.title)
-  if (next.start <= now) return t('Now · {title}', { title })
-  const dated = daysAgo(next.start, now) !== 0
-  const minutes = Math.ceil((next.start - now) / MINUTE)
-  if (dated || minutes > 60) return `${title} · ${clock(next.start, dated)}`
+  return next.start <= now ? t('Now · {title}', { title }) : startsIn(title, next.start, now, clock)
+}
+
+/** "Title · in 25m" within the hour, else "Title · 2:00 PM", with the date on another day */
+function startsIn(title: string, start: number, now: number, clock: typeof formatTrayTime): string {
+  const dated = daysAgo(start, now) !== 0
+  const minutes = Math.ceil((start - now) / MINUTE)
+  if (dated || minutes > 60) return `${title} · ${clock(start, dated)}`
   const time = new Intl.NumberFormat(language(), { style: 'unit', unit: minutes === 60 ? 'hour' : 'minute', unitDisplay: 'narrow' }).format(minutes === 60 ? 1 : minutes)
   return t('{title} · in {time}', { title, time })
 }
@@ -85,8 +92,10 @@ export function trayItems(active: { id?: string; title: string; paused?: boolean
     { id: 'status', label: active.paused ? t('Paused · {title}', { title: active.title }) : t('Recording · {title}', { title: active.title }), enabled: false },
     ...(active.fallingBehind ? [{ id: 'warning' as const, label: t('Yogurt is falling behind. Some lines may be missing.'), enabled: false }] : []),
     { id: 'pause', label: active.paused ? t('Resume recording') : t('Pause recording'), enabled: true },
-    { id: 'stop', label: t('Stop recording'), enabled: true }, sep,
-    ask, open, history, settings, sep, quit,
+    { id: 'stop', label: t('Stop recording'), enabled: true },
+    // still says what's next, read only: a second recording can't start (next comes from nextTrayEvent with the recording)
+    ...(next ? [{ id: 'next' as const, label: startsIn(next.title.trim() || t('Meeting'), next.start, now, clock), enabled: false }] : []),
+    sep, ask, open, history, settings, sep, quit,
   ]
 }
 
