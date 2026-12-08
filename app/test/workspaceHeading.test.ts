@@ -43,9 +43,13 @@ it('keeps the flexible breadcrumb draggable and only its buttons non-draggable',
   }
 })
 
-it('shows the current meeting title without leaking the previous meeting heading', () => {
-  expect(heading('/note/a', { id: 'a', title: 'Launch & review' })).toContain('>Launch &amp; review</span>')
-  const next = heading('/note/b', { id: 'a', title: 'Launch & review' })
-  expect(next).not.toContain('Launch')
-  expect(next).toContain('>Meeting</span>')
+it('leaves the meeting title on the page while retaining both history controls', () => {
+  for (const route of ['/note/a', '/note/b']) {
+    const html = heading(route, { id: 'a', title: 'Launch & review' })
+    expect(html).not.toContain('workspace-heading')
+    expect(html).not.toContain('Launch')
+    expect(html).not.toContain('>Meeting</span>')
+    expect(html).toContain('data-testid="nav-back"')
+    expect(html).toContain('data-testid="nav-forward"')
+  }
 })
