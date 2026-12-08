@@ -570,7 +570,8 @@ describe('a title from the notes', () => {
       expect(s.store.meeting(s.m.id)!.title).toBe('Zoom call')
       expect(s.prompts.some((p) => /Now give this meeting a title/.test(p))).toBe(false)
     }
-  })
+    // two whole set-ups (a database each) on disk: a busy Linux runner once took past the 5 s default (105 ms here)
+  }, 20_000)
   it('renamed while the notes were written: theirs stands', async () => {
     let s!: ReturnType<typeof setup>
     s = setup({ title: 'Zoom call', reply: (p) => { if (/Now give this meeting a title/.test(p)) s.store.updateMeeting(s.m.id, { title: 'Mine', titleSource: 'user' }); return reply(p) } })
