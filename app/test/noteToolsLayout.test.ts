@@ -23,3 +23,13 @@ it('uses the small muted language label and chevron, without a translate glyph o
   expect(html).toContain('data-icon="ChevronDown"')
   expect(html).not.toContain('data-icon="Languages"')
 })
+
+it('keeps separate language and search hit targets when two side panels leave a narrow tab row', () => {
+  const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
+  const narrow = css.slice(css.indexOf('@container note-tabs (width < 300px)'))
+  expect(narrow).toContain('.note-primary-tools { flex:none;gap:4px;min-width:0; }')
+  expect(narrow).toContain('[data-testid=spoken-chip] { width:20px;')
+  expect(narrow).toContain('text-overflow:ellipsis;white-space:nowrap;')
+  expect(narrow).toContain('clip-path:inset(50%)')
+  expect(css).toContain('width:min(376px,var(--note-tools-width,calc(100vw - 60px)))')
+})

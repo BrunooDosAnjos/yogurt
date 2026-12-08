@@ -6,7 +6,7 @@ it('pins the meeting title and tabs only in windows at least 480px tall, with th
   const pinned = css.slice(css.indexOf('@media (min-height:30rem) {'), css.indexOf('@media (forced-colors:active) { .note-primary-tabs'))
   expect(pinned).toContain('.note-header,.note-tabs-header { position:sticky;background:var(--bg);box-shadow:-1.25rem 0 var(--bg),1.25rem 0 var(--bg); }')
   expect(pinned).toContain('.note-header { inset-block-start:0;z-index:6; }')
-  expect(pinned).toContain('.note-tabs-header { inset-block-start:calc(var(--note-heading-height) - 22px);z-index:2; }')
+  expect(pinned).toContain('.note-tabs-header { inset-block-start:calc(var(--note-heading-height) + var(--note-property-gap) - var(--note-tab-gap));z-index:2; }')
   expect(pinned).not.toMatch(/animation:|transition:/)
   expect(css).toContain('@media (forced-colors:active) { .note-primary-tabs::after { display:none; } }')
 })

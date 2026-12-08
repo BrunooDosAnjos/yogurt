@@ -122,7 +122,7 @@ it.each([false, true])('starts a different reading panel at its top only when sw
   vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => { frames.push(frame); return frames.length })
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   ;(find(tree, 'note-panels')!.props.ref as { current: unknown }).current = { getBoundingClientRect: () => ({ top: deep ? -400 : 240 }), scrollIntoView }
-  ;(find(tree, 'note-primary-tabs')!.props.ref as { current: unknown }).current = { getBoundingClientRect: () => ({ bottom: 168 }) }
+  ;(find(tree, 'note-primary-tabs')!.props.ref as { current: unknown }).current = { getBoundingClientRect: () => ({ bottom: 168 }), clientWidth: 500, style: { setProperty: vi.fn() } }
   ;(find(tree, 'note-summary-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
   await render()
   frames.splice(0).forEach(frame => frame(0))

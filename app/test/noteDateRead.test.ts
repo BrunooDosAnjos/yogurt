@@ -124,7 +124,7 @@ it('dismisses on Escape and restores the date chip for outside dismissal', () =>
   const close = vi.fn()
   const render = setup(vi.fn(() => new Promise(() => {})), close)
   const preventDefault = vi.fn(), stopPropagation = vi.fn()
-  render(unlinked).props.onKeyDown({ key: 'Escape', preventDefault, stopPropagation })
+  byId(render(unlinked), 'note-date-card').props.onKeyDown({ key: 'Escape', preventDefault, stopPropagation })
   expect(close).toHaveBeenCalledOnce()
   expect(preventDefault).toHaveBeenCalledOnce()
   expect(stopPropagation).toHaveBeenCalledOnce()
@@ -148,7 +148,7 @@ it('toggles the linked actions and collapses them on Escape before dismissing th
   expect(picker(tree).props.open).toBe(true)
   expect(picker(tree).props.keyboard).toBe(true)
   const escape = { key: 'Escape', preventDefault: vi.fn(), stopPropagation: vi.fn() }
-  tree.props.onKeyDown(escape)
+  byId(tree, 'note-date-card').props.onKeyDown(escape)
   tree = render(linked)
   expect(picker(tree).props.open).toBe(false)
   expect(focus).toHaveBeenCalledWith({ preventScroll: true })
@@ -158,7 +158,7 @@ it('toggles the linked actions and collapses them on Escape before dismissing th
   byId(tree, 'note-date-events-toggle').props.onClick({ detail: 1 })
   tree = render(linked)
   expect(picker(tree).props.open).toBe(false)
-  tree.props.onKeyDown(escape)
+  byId(tree, 'note-date-card').props.onKeyDown(escape)
   expect(close).toHaveBeenCalledOnce()
 })
 

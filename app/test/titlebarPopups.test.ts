@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import { isValidElement, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
+import { useNotePopover } from '../src/renderer/src/useNotePopover'
 import { PopupLayer } from '../src/renderer/src/components/PopupLayer'
 import { MicMenu } from '../src/renderer/src/components/MicMenu'
 import { SpokenPicker } from '../src/renderer/src/components/SpokenMenu'
@@ -107,4 +109,23 @@ it.each([
   path(tree, menuId)!.at(-1)!.props.onKeyDown({ key: 'Tab', preventDefault })
   expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
   expect(preventDefault).not.toHaveBeenCalled()
+})
+
+it('focuses a metadata card when the portal actually mounts and removes its outside listener on exit', () => {
+  const addEventListener = vi.fn(), removeEventListener = vi.fn(), focus = vi.fn(), close = vi.fn()
+  vi.stubGlobal('document', { addEventListener, removeEventListener })
+  const card = { current: null as HTMLDivElement | null }
+  const chip = { current: { contains: () => false } as unknown as HTMLButtonElement }
+  const mount = useNotePopover(card, chip, close)
+  expect(focus).not.toHaveBeenCalled()
+  const element = { querySelector: () => ({ focus }), contains: () => false } as unknown as HTMLDivElement
+  const cleanup = mount(element)
+  expect(card.current).toBe(element)
+  expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+  const away = addEventListener.mock.calls[0][1]
+  away({ target: {} })
+  expect(close).toHaveBeenCalledExactlyOnceWith(false)
+  cleanup?.()
+  expect(removeEventListener).toHaveBeenCalledExactlyOnceWith('pointerdown', away)
+  expect(card.current).toBeNull()
 })

@@ -1,3 +1,4 @@
+import { PopupLayer } from './PopupLayer'
 import { attendeeSuggestions, searchPersonKey } from '../../../shared/searchPeople'
 import { usePopoverPresence } from '../motion'
 import { attendeePrivacy, emailName, groupPeople, initials, personEmail } from '../../../shared/people'
@@ -112,7 +113,7 @@ function Card({ m, me, motionProps, chip, onClose }: { m: Meeting; me: string; m
     // A save can return before the meeting refresh moves or merges the row.
     if (m.attendees !== target.before) focusAfterEdit.current = null
   }, [editing, m.attendees, motionProps.inert])
-  useNotePopover(card, chip, onClose, !motionProps.inert)
+  const mountCard = useNotePopover(card, chip, onClose, !motionProps.inert)
   useEffect(() => { card.current?.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }) }, [active])
   useEffect(() => { if (adding) input.current?.focus({ preventScroll: true }) }, [adding])
   const change = async (action: 'add' | 'remove', p: Person, index?: number) => {
@@ -150,8 +151,8 @@ function Card({ m, me, motionProps, chip, onClose }: { m: Meeting; me: string; m
   const groups = groupPeople<{ p: Person; i: number; mine?: boolean }>([{ p: { name: me || t('Me'), email: m.ownEmail ?? null }, i: -1, mine: true }, ...others])
 
   return (
-    <div ref={card} data-testid="people-card" {...motionProps} data-anchor="start" role="dialog" aria-label={t('People')} onKeyDown={key}
-      className="people-card menu-entry absolute start-0 top-full z-30 mt-2 w-[min(340px,calc(100vw-48px))] rounded-lg border border-line bg-float text-ink shadow-[var(--shadow)]">
+    <PopupLayer anchor={chip} align="start"><div ref={mountCard} data-testid="people-card" {...motionProps} data-anchor="start" role="dialog" aria-label={t('People')} onKeyDown={key}
+      className="people-card menu-entry w-[min(340px,calc(100vw-48px))] rounded-lg border border-line bg-float text-ink shadow-[var(--shadow)]">
       {editing ? <AttendeeEditor person={editing.p} onSave={save} onCancel={() => showList(editing.p)} /> : <>
         <div data-testid="people-list" className="people-list grouped-people overflow-y-auto p-1.5">
           {groups.map(group => <section key={group.domain} aria-label={group.label || t('Other people')}>
@@ -193,7 +194,7 @@ function Card({ m, me, motionProps, chip, onClose }: { m: Meeting; me: string; m
         </p>}
         </div>
       </>}
-    </div>
+    </div></PopupLayer>
   )
 }
 

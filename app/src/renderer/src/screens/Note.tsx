@@ -261,6 +261,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     const tabs = primaryTabs.current
     if (!tabs) return
     const position = () => {
+      tabs.style.setProperty('--note-tools-width', `${tabs.clientWidth}px`)
       const heading = readingScroll.current?.querySelector<HTMLElement>('.note-header')
       if (heading) {
         readingScroll.current!.style.setProperty('--note-heading-height', `${heading.offsetHeight}px`)
@@ -463,13 +464,11 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
           <Title id={id} title={m.title} editing={renaming} onEdit={setRenaming} />
         </header>
         <div className="note-details note-page-width">
-          <div className="note-meta-row">
-            <div className="note-metadata" data-testid="note-metadata">
-              <NoteDate m={m} />
-              <People m={m} />
-              <FolderChip meetingId={id} onNew={() => setNamingFolder(true)} suggestion={folderSuggestion} />
-            </div>
-          </div>
+          <dl className="note-properties" data-testid="note-metadata">
+            <div><dt>{t('Meeting')}</dt><dd><NoteDate m={m} /></dd></div>
+            <div><dt>{t('People')}</dt><dd><People m={m} /></dd></div>
+            <div><dt>{t('Folder')}</dt><dd><FolderChip meetingId={id} onNew={() => setNamingFolder(true)} suggestion={folderSuggestion} /></dd></div>
+          </dl>
           {m.state === 'prepared' && !trashed && <><MicMenu recording={false} placement="below" />{preCall && <PreCallStatus state={preCall} />}</>}
             {trashed && (
               <div data-testid="note-trashed" role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[13px] leading-relaxed">

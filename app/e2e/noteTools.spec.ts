@@ -90,7 +90,10 @@ test('meeting tools expose all copy choices, an anchored search, and a multiline
       await expect(page.getByTestId('spoken-menu')).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(page.getByTestId('spoken-menu')).toHaveCount(0)
-      const blocked = await page.locator('.note-meta-row button').evaluateAll(buttons => buttons.flatMap(button => {
+      // Properties scroll away beneath the pinned title and tabs; bring them back before testing their hit targets.
+      await page.getByTestId('note-page-scroll').evaluate(el => { el.scrollTop = 0 })
+      await expect(page.getByTestId('note-date')).toBeInViewport()
+      const blocked = await page.locator('.note-properties button').evaluateAll(buttons => buttons.flatMap(button => {
         const r = button.getBoundingClientRect()
         if (!r.width || !r.height) return []
         const points = [[r.x + r.width / 2, r.y + r.height / 2], [r.left + 3, r.top + 3], [r.right - 3, r.bottom - 3]]
