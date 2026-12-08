@@ -196,6 +196,22 @@ describe('a dictation', () => {
     s.cancel()
   })
 
+  it('the meter leaves out the start cue the read takes out, and shows speech after it', () => {
+    const { d, s } = make()
+    const signal = s.press()!
+    s.release()
+    const packet = (value: number) => new Float32Array(1024).fill(value)
+    s.startCueRequested(1000, signal)
+    s.audio(packet(0), 1000)
+    // the cue reaches the microphone: as loud as speech, for its 1.2 s
+    for (let heard = 1024; heard < 1.2 * 16000; heard += 1024) s.audio(packet(0.1))
+    expect(d.level.mock.calls.some(([p]) => p.speech.speaking)).toBe(false)
+    for (let heard = 1.2 * 16000; heard < 1.5 * 16000; heard += 1024) s.audio(packet(0))
+    s.audio(packet(0.1))
+    expect(d.level.mock.lastCall![0].speech.speaking).toBe(true)
+    s.cancel()
+  })
+
   it('closes the microphone after a 100 ms capture', () => {
     const { d, s } = make()
     s.press(); s.release(); s.audio(second(0.1)); s.press()

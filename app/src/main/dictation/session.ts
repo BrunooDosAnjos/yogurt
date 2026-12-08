@@ -15,6 +15,8 @@ const MAX_SAMPLES = 10 * 60 * 16_000
 const TOO_SHORT = 16000 * 0.3
 /** held at least this long, the shortcut is push to talk: letting go types it. Shorter is a tap: press again to finish */
 export const HOLD_MS = 400
+/** the start cue's length (1.22 s; Purr, where it is missing, 0.76 s), from when it was asked for, at 16 kHz */
+const START_CUE = 16000 * 1.25
 
 /**
  * Capture one dictation, then read the complete recording and deliver it with the person's preferred spelling.
@@ -44,12 +46,14 @@ export function createDictation(d: {
   let noteTimer: ReturnType<typeof setTimeout> | undefined
   let holding = false, pressedAt = 0
 
+  /** where the start cue was asked for, in samples from the take's first one */
+  const cueAt = (r: Run) => r.startCueRequestedAt !== undefined && r.firstSampleAt !== undefined
+    ? Math.round((r.startCueRequestedAt - r.firstSampleAt) * 16) : undefined
   const read = async (r: Run) => {
     const samples = new Float32Array(r.length)
     let offset = 0
     for (const chunk of r.chunks) { samples.set(chunk, offset); offset += chunk.length }
-    const expected = r.startCueRequestedAt !== undefined && r.firstSampleAt !== undefined
-      ? Math.round((r.startCueRequestedAt - r.firstSampleAt) * 16) : undefined
+    const expected = cueAt(r)
     const onset = expected !== undefined && !removeStartCue(samples, expected) ? findPurr(samples, expected) : undefined
     const speech = await d.hasSpeech(onset === undefined ? samples : outsidePurr(samples, onset), r.abort.signal)
     if (!speech || run !== r) return ''
@@ -137,6 +141,9 @@ export function createDictation(d: {
       run.length += samples.length
       // a tap that's never finished ends by itself, as a hold does: the mic doesn't stay open for good
       if (run.length > MAX_SAMPLES) { void finish(run); return }
+      // the start cue the read takes out: the meter leaves it out too, so the pill doesn't answer its own sound
+      const cue = cueAt(run), at = run.length - samples.length
+      if (cue !== undefined && at < cue + START_CUE && at + samples.length > cue) return
       const levels = { me: pcmLevel(samples), them: 0 }
       run.speech = speechSample(run.speech, levels, performance.timeOrigin + performance.now(), micFloor(run.floor, levels))
       d.level({ ...levels, speech: run.speech })
