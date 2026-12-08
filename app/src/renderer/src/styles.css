@@ -644,7 +644,7 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .document-meta { padding-bottom:18px; }
 .note-layout { min-height:0; }
 .note-page-width { width:100%;max-width:860px;margin-inline:auto;padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.note-header { flex:none;padding-top:84px;padding-bottom:12px; }
+.note-header { flex:none;padding-top:16px;padding-bottom:12px; }
 .note-metadata .note-chip { font-size:12px;line-height:18px; }
 .note-metadata { display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0; }
 .note-meta-row { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:4px; }
@@ -846,7 +846,6 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 /* Electron zoom can make the CSS viewport narrower than the native window minimum. */
 @media (max-width: 600px) {
   .window-wordmark { display: none; }
-  .note-header { padding-top:76px; }
   .note-header .note-title-type { font-size:23px; }
   .note-meta-row { gap:8px;margin-top:10px; }
   .note-header-actions { gap:8px; }

@@ -120,6 +120,12 @@ describe('Home Agenda', () => {
     expect(render()).not.toContain('class="native-agenda"')
     saveAgendaOpen(true)
     expect(render()).toContain('class="native-agenda"')
+    const note = renderToStaticMarkup(createElement(Home, { open() {}, openSearch() {}, content: createElement('article', { 'data-testid': 'note-fixture' }, 'Meeting content') }))
+    expect(note).toContain('class="home-note"')
+    expect(note).toContain('data-testid="note-fixture"')
+    expect(note).toContain('class="native-agenda"')
+    expect(note).not.toContain('data-testid="home"')
+    expect(note).not.toContain('Your meetings')
     capabilities.calendar = false
     expect(render()).toContain('native-home no-agenda')
     expect(render()).not.toContain('id="home-agenda"')

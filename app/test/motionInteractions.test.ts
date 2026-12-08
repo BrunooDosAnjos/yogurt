@@ -504,7 +504,7 @@ function find(node: ReactNode, testId: string): ReactElement<any> {
     if (!value || typeof value !== 'object' || !('props' in value)) return
     const element = value as ReactElement<any>
     if ((typeof element.type === 'function' && element.type.name === testId) || element.props['data-testid'] === testId || element.props.id === testId || element.props['aria-label'] === testId || element.props.className === testId) return element
-    return visit(element.props.children)
+    return visit([element.props.children, element.props.content])
   }
   const result = visit(node)
   if (!result) throw new Error(`Missing ${testId}`)
