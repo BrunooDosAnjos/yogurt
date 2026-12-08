@@ -254,7 +254,7 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 /* Menu focus guards may be siblings: the last cell is selected by name, never by position. */
 .workspace-recorder .note-recording-group .recorder-choices { width:28px;padding:0;border-start-end-radius:8px;border-end-end-radius:8px; }
 .workspace-recorder :is(.recorder-open,.note-record-action):focus-visible { outline:2px solid var(--primary-ink);outline-offset:-2px; }
-.recorder-mic-notice { position:absolute;inset-block-start:calc(100% + 8px);inset-inline-end:0;width:260px;white-space:normal;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--float);box-shadow:var(--shadow); }
+.recorder-mic-notice { display:block;width:260px;font-size:12px;font-weight:500;white-space:normal;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--float);box-shadow:var(--shadow); }
 @container recorder-bar (width < 534px) { .meeting-status .swap-text { position:absolute;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; } }
 @container recorder-bar (width < 402px) { .meeting-status { display:none; } }
 @container recorder-bar (width < 388px) {

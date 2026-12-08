@@ -1680,6 +1680,7 @@ it.each([true, false])('focuses the first available Share action when a summary 
   const focused = vi.fn()
   for (const item of items) item.props.ref({ disabled: item.props.disabled, focus: () => focused(item.props['data-testid']) })
   const cleanup = vi.mocked(useEffect).mock.calls.find(([, deps]) => deps?.includes('keyboard'))![0]()
+  menu.props.ref({}) // The portal mounts after its owner's effects.
   expect(focused).toHaveBeenCalledExactlyOnceWith(hasEnhanced ? 'share-copy-summary' : 'share-copy-notes')
   if (typeof cleanup === 'function') cleanup()
 })

@@ -5,6 +5,7 @@ import type { MicsView } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
 import { osWords } from '../keys'
 import { Swap } from './Swap'
+import { PopupLayer } from './PopupLayer'
 
 const autoInfo = () => osWords({ mac: t('Uses the microphone your Mac is set to'), other: t('Uses the microphone your computer is set to') })
 
@@ -26,6 +27,7 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
   /** the mic that went away, for the note saying Auto took over */
   const [lost, setLost] = useState<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const shown = useRef<MicsView | undefined>(undefined)
   const load = useCallback(() => window.yogurt.audio.mics().then((v) => { shown.current = v; setView(v) }).catch(() => {}), [])
@@ -51,13 +53,13 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
     if (!open) return
     void load()
     const timer = setInterval(load, OPEN_REFRESH_MS)
-    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
+    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('mousedown', away)
     return () => { clearInterval(timer); document.removeEventListener('mousedown', away) }
   }, [open, load])
-  // focus the checked row once the menu is there
-  useEffect(() => {
-    if (open) root.current?.querySelector<HTMLButtonElement>('[role="menuitemradio"][aria-checked="true"], [role="menuitemradio"]')?.focus()
+  const mountMenu = useCallback((el: HTMLDivElement | null) => {
+    menu.current = el
+    if (open) (el?.querySelector<HTMLButtonElement>('[role="menuitemradio"][aria-checked="true"]') ?? el?.querySelector<HTMLButtonElement>('[role="menuitemradio"]'))?.focus({ preventScroll: true })
   }, [open])
 
   const choose = async (id: string | null) => {
@@ -67,19 +69,22 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
     void load()
   }
   const onKey = (e: KeyboardEvent) => {
-    const list = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [])
+    const list = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [])
     const at = list.indexOf(document.activeElement as HTMLButtonElement)
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); button.current?.focus() }
     else if (e.key === 'ArrowDown') { e.preventDefault(); list[(at + 1) % list.length]?.focus() }
     else if (e.key === 'ArrowUp') { e.preventDefault(); list[(at - 1 + list.length) % list.length]?.focus() }
     else if (e.key === 'Home') { e.preventDefault(); list[0]?.focus() }
     else if (e.key === 'End') { e.preventDefault(); list.at(-1)?.focus() }
-    else if (e.key === 'Tab') setOpen(false)
+    else if (e.key === 'Tab') { setOpen(false); button.current?.focus({ preventScroll: true }) }
   }
 
   const name = view?.using ?? t('No microphone')
   const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none'
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
+  const notice = lost !== null && <span data-testid="rec-mic-note" role="status" className={compact ? 'recorder-mic-notice text-ink' : 'text-ink'}>
+    {t('The selected microphone is unavailable, so recording is using your system microphone.')}
+  </span>
   return (
     <div ref={root} className={compact ? 'recorder-mic-menu' : 'relative flex min-w-0 items-center gap-1.5'}>
       <button ref={button} data-testid="rec-mic-chip" aria-haspopup="menu" aria-expanded={!!open} title={t('Microphone')} aria-label={t('Microphone')}
@@ -89,14 +94,11 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
         <span data-testid="rec-mic" className={compact ? 'sr-only' : 'truncate'}>{paused ? t('Recording paused') : name}</span>
         <ChevronDown size={compact ? 13 : 11} aria-hidden="true" className="shrink-0" />
       </button>
-      {lost !== null && (
-        <span data-testid="rec-mic-note" role="status" className={compact ? 'recorder-mic-notice text-ink' : 'text-ink'}>
-          {t('The selected microphone is unavailable, so recording is using your system microphone.')}
-        </span>
-      )}
+      {compact && notice ? <PopupLayer anchor={button} side={placement === 'below' ? 'bottom' : 'top'} align={placement === 'below' ? 'end' : 'start'}>{notice}</PopupLayer> : notice}
       {presence.value && view && (
-        <div data-testid="mic-menu" {...presence.props} data-anchor={placement === 'below' ? 'end' : 'bottom-start'} role="menu" aria-label={t('Microphone')} onKeyDown={onKey}
-          className={`menu-entry absolute z-30 w-72 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)] ${placement === 'below' ? 'top-full end-0 mt-1 max-h-64 overflow-y-auto' : 'bottom-full start-0 mb-2'}`}>
+        <PopupLayer anchor={button} side={placement === 'below' ? 'bottom' : 'top'} align={placement === 'below' ? 'end' : 'start'} offset={placement === 'below' ? 4 : 8}>
+        <div ref={mountMenu} data-testid="mic-menu" {...presence.props} data-anchor={placement === 'below' ? 'end' : 'bottom-start'} role="menu" aria-label={t('Microphone')} onKeyDown={onKey}
+          className={`menu-entry w-72 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)] ${compact ? 'font-medium' : ''} ${placement === 'below' ? 'max-h-64 overflow-y-auto' : ''}`}>
           <button role="menuitemradio" aria-checked={view.choice === null} data-testid="mic-auto" onClick={() => void choose(null)} className={row}>
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1.5">
@@ -117,6 +119,7 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
             </button>
           ))}
         </div>
+        </PopupLayer>
       )}
     </div>
   )
