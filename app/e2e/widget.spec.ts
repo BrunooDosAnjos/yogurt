@@ -129,14 +129,14 @@ async function captureCenteredReadout(app: ElectronApplication, pill: Locator, p
   expect(Math.abs(ink[0] - ink[1])).toBeLessThanOrEqual(0.5)
 }
 
-test('each visible recorder frame fits its contents across hover, mute and unmute', async () => {
+test('each visible recorder frame fits its contents across hover, mute and unmute', async ({}, testInfo) => {
   const { app, page } = await launch()
   try {
     const w = await record(app, page), pill = w.getByTestId('widget')
     const header = page.getByTestId('note-mic'), mic = w.getByTestId('widget-mic')
     const badge = w.getByTestId('widget-mic-off')
     const watch = await pill.evaluateHandle(el => {
-      const errors = new Set<string>(), seen = new Set<string>()
+      const errors = new Set<string>(), seen = new Set<string>(), clipped: unknown[] = []
       const header = ['logo', 'widget-wave', 'widget-time'].map(id => el.querySelector(`[data-testid="${id}"]`))
       const sample = () => {
         const open = el.dataset.open === 'true', bounds = el.getBoundingClientRect()
@@ -156,7 +156,14 @@ test('each visible recorder frame fits its contents across hover, mute and unmut
         if (mark.right > wave.left + 0.5) errors.add('mark overlaps bars')
         for (const [name, box] of [['mark', mark], ['wave', wave]] as const) {
           const over = Math.max(bounds.left - box.left, box.right - bounds.right, bounds.top - box.top, box.bottom - bounds.bottom)
-          if (over > .5) errors.add(`header clipped: ${name} by ${over.toFixed(2)}px, ${label}${moving ? ', moving' : ''}`)
+          if (over > .5) {
+            errors.add(`header clipped: ${name} by ${over.toFixed(2)}px, ${label}${moving ? ', moving' : ''}`)
+            if (clipped.length < 60) clipped.push({ name, label, at: performance.now(), bounds: bounds.toJSON(), content: box.toJSON(),
+              overflow: { left: bounds.left - box.left, right: box.right - bounds.right, top: bounds.top - box.top, bottom: box.bottom - bounds.bottom },
+              readout: el.querySelector('.widget-readout')!.getBoundingClientRect().toJSON(),
+              animations: el.getAnimations({ subtree: true }).map(a => ({ time: a.currentTime, state: a.playState, target: (a.effect as KeyframeEffect | null)?.target?.getAttribute('class') })),
+            })
+          }
         }
         if (!moving && timer && ((getComputedStyle(timer).opacity !== '0') !== open)) errors.add('timer visibility')
         if (divider && timer) {
@@ -178,7 +185,7 @@ test('each visible recorder frame fits its contents across hover, mute and unmut
       let frame = 0
       const tick = () => { sample(); frame = requestAnimationFrame(tick) }
       tick()
-      return { stop: () => { observer.disconnect(); cancelAnimationFrame(frame); return { errors: [...errors], seen: [...seen] } } }
+      return { stop: () => { observer.disconnect(); cancelAnimationFrame(frame); return { errors: [...errors], seen: [...seen], clipped } } }
     })
     // First change mute in the compact pill, then collapse directly from each expanded mic state.
     await header.click()
@@ -196,8 +203,9 @@ test('each visible recorder frame fits its contents across hover, mute and unmut
     await leaveRecorder(w)
     await expect(pill).toHaveAttribute('data-open', 'false')
     const result = await watch.evaluate(watch => watch.stop())
+    if (result.errors.length) await testInfo.attach('recorder-frame-geometry', { body: JSON.stringify(result, null, 2), contentType: 'application/json' })
     expect(result.seen.sort()).toEqual(['expanded', 'muted pill', 'unmuted pill'])
-    expect(result.errors).toEqual([])
+    expect(result.errors, JSON.stringify(result.clipped[0])).toEqual([])
   } finally { await app.close() }
 })
 

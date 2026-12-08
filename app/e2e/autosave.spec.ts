@@ -45,7 +45,7 @@ test('failed My notes saves retain exact text across navigation and reload; Copy
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#'))!.setSize(720, 520))
     await expect(page.getByTestId('note-mine')).toBeInViewport()
     const warning = (await page.getByTestId('note-save-status').boundingBox())!
-    const toolbar = (await page.getByTestId('note-bar').boundingBox())!
+    const toolbar = (await page.getByTestId('note-topbar').boundingBox())!
     expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(warning.y)
     expect(warning.x).toBeGreaterThanOrEqual(0)
     expect(warning.x + warning.width).toBeLessThanOrEqual(720)

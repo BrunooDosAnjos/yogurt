@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {afterEach,expect,it,vi} from 'vitest'
-import {useState,type ReactElement,type ReactNode} from 'react'
+import {useLayoutEffect,useState,type ReactElement,type ReactNode} from 'react'
 import {Transcript} from '../src/renderer/src/components/Transcript'
 import {SwapText} from '../src/renderer/src/components/Swap'
 import {TranscriptionControl, TranscriptionNotice, transcriptionNotice, type TranscriptNotice} from '../src/renderer/src/components/Transcription'
@@ -10,7 +10,7 @@ import {stepUploadClock,uploadClock} from '../src/shared/audioUpload'
 vi.mock('react',async original=>({...await original<typeof import('react')>(),useState:vi.fn(),useRef:(current:unknown)=>({current}),useMemo:(fn:()=>unknown)=>fn(),useCallback:(fn:unknown)=>fn,useEffect:vi.fn(),useLayoutEffect:vi.fn()}))
 vi.mock('../src/renderer/src/i18n',()=>({useLanguage(){}}))
 vi.mock('../src/renderer/src/useLoadingState',()=>({useLoadingState:()=> 'ready'}))
-afterEach(()=>vi.clearAllMocks())
+afterEach(()=>{vi.clearAllMocks();vi.unstubAllGlobals()})
 function elements(node:ReactNode):ReactElement<any>[] {
  if(Array.isArray(node))return node.flatMap(elements)
  if(!node||typeof node!=='object'||!('props' in node))return []
@@ -20,7 +20,7 @@ function elements(node:ReactNode):ReactElement<any>[] {
 function transcriptElements(processing: boolean, hasLines: boolean, replacing = false, notice?: TranscriptNotice) {
  const lines=hasLines?[{id:1,meetingId:'sample',track:'them',startMs:0,endMs:1000,text:'The draft is ready.'}]:[]
  const states:unknown[]=[[],lines,false,true,{},false,false,['them']]
- vi.mocked(useState).mockImplementation((initial?:unknown):[unknown,()=>void]=>[states.length?states.shift():typeof initial==='function'?initial():initial,()=>{}])
+ vi.mocked(useState).mockImplementation((initial?:unknown):[unknown,()=>void]=>[states.length?states.shift():typeof initial==='function'?initial():initial,vi.fn()])
  return elements(Transcript({id:'sample',recording:false,processing,replacing,notice}))
 }
 const transcript = (processing: boolean, hasLines: boolean, replacing = false) =>
@@ -33,6 +33,24 @@ it('shows the transcription placeholder only until the first text, and hides pla
   expect(working).not.toContain('transcript-player-dock')
  }
  expect(transcript(false,true)).toContain('transcript-player-dock')
+})
+
+it('reserves the player offset and its changing height for following and searching the transcript', () => {
+ const dock = transcriptElements(false,true).find(e=>e.props.className==='transcript-player-dock')!
+ let height = 42, bottom = 64, resized = () => {}
+ const element = {getBoundingClientRect:()=>({height})}
+ dock.props.ref.current = element
+ vi.stubGlobal('getComputedStyle',()=>({bottom:`${bottom}px`}))
+ const disconnect = vi.fn()
+ vi.stubGlobal('ResizeObserver',class {constructor(callback:()=>void){resized=callback} observe(){} disconnect=disconnect})
+ const cleanup = vi.mocked(useLayoutEffect).mock.calls[0][0]()
+ const setter = vi.mocked(useState).mock.results.map(result=>result.value[1]).find(set=>set.mock.calls.length)!
+ expect(setter).toHaveBeenLastCalledWith(122)
+ height = 80; resized() // A wrapped playback error must not cover the follow button either.
+ expect(setter).toHaveBeenLastCalledWith(160)
+ bottom = 12; resized()
+ expect(setter).toHaveBeenLastCalledWith(108)
+ cleanup?.(); expect(disconnect).toHaveBeenCalledOnce()
 })
 
 const rows = (notice: TranscriptNotice | undefined, hasLines = false, processing = false) =>
@@ -100,14 +118,14 @@ it('keeps the shared busy button box and label, without the extra inset edge',()
  for(const state of ['preparing','transcribing'] as const) {
   const onStop=vi.fn()
   const control=TranscriptionControl({state,onStop})
-  expect(control.props.className).toBe('ghost-btn note-resume-action')
+  expect(control.props.className).toBe('ghost-btn note-resume-action meeting-status')
   expect(control.props['data-testid']).toBe('transcription-stop')
   expect(control.props['aria-label']).toBe(state==='preparing'?'Cancel':'Stop transcription')
   expect(control.props.title).toBe(control.props['aria-label'])
   expect(control.props['data-processing']).toBe('true')
   expect(control.props['aria-busy']).toBe('true')
   const children=elements(control)
-  expect(children.find(e=>e.type===SwapText)?.props.text).toBe(state==='preparing'?'Preparing audio…':'Transcribing…')
+  expect(children.find(e=>e.type===SwapText)?.props.text).toBe('Transcribing…')
   expect(children.some(e=>e.props.className==='chat-step')).toBe(false)
   const html=renderToStaticMarkup(control)
   expect(html).toContain('data-icon="Loader"')
