@@ -7,6 +7,7 @@ import { command, onMac } from '../keys'
 import { flushOpenNotes } from '../noteAutosave'
 import { shareTarget } from '../../../shared/exportNotes'
 import type { NoteStatus } from '../../../shared/types'
+import { PopupLayer } from './PopupLayer'
 
 type Feedback = { text: string; kind: 'copied' | 'saved' | 'notice' | 'error' }
 
@@ -16,6 +17,7 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
   const presence = usePopoverPresence(open)
   const [said, setSaid] = useState<Feedback>()
   const root = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const items = useRef<Array<HTMLButtonElement | null>>([])
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -75,10 +77,13 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
 
   useEffect(() => {
     if (!open) return
-    items.current.find(item => item && !item.disabled)?.focus()
-    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
+    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('mousedown', away)
     return () => document.removeEventListener('mousedown', away)
+  }, [open])
+  const mountMenu = useCallback((el: HTMLDivElement | null) => {
+    menu.current = el
+    if (el && open) items.current.find(item => item && !item.disabled)?.focus({ preventScroll: true })
   }, [open])
 
   const onMenuKey = (e: KeyboardEvent) => {
@@ -98,14 +103,16 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
   return (
     <div ref={root} className="relative flex items-center gap-1.5">
       {/* Feedback does not resize the titlebar controls or compete with the centered wordmark. */}
+      <PopupLayer anchor={button}>
       <span data-testid="share-said" data-tone={said?.kind} role="status" aria-live="polite" aria-atomic="true"
-        className={`pointer-events-none absolute end-0 top-full z-20 mt-2 flex w-max max-w-[min(280px,calc(100vw-48px))] items-start gap-1.5 rounded-md text-xs text-muted ${said ? 'border border-line bg-float px-2.5 py-1.5 shadow-[var(--shadow-soft)]' : ''}`}>
+        className={`pointer-events-none flex w-max max-w-[min(280px,calc(100vw-48px))] items-start gap-1.5 rounded-md text-xs text-muted ${said ? 'border border-line bg-float px-2.5 py-1.5 shadow-[var(--shadow-soft)]' : ''}`}>
         {said && <>
           {(said.kind === 'copied' || said.kind === 'saved') && <Check data-testid="share-success" size={12} aria-hidden="true" className="mt-px shrink-0" />}
           {said.kind === 'error' && <CircleAlert size={12} aria-hidden="true" className="mt-px shrink-0 text-danger" />}
           {said.text}
         </>}
       </span>
+      </PopupLayer>
       <button ref={button} data-testid="share-button" data-state={copied ? 'copied' : 'idle'} aria-haspopup="menu" aria-expanded={!!open} title={t('Share')}
         onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen('keyboard') } }}
         onClick={(e) => setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard')} className="ghost-btn">
@@ -113,8 +120,9 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
         <Lock size={14} aria-hidden="true" />{t('Share')}
       </button>
       {presence.value && (
-        <div data-testid="share-menu" {...presence.props} role="menu" aria-label={t('Share')} onKeyDown={onMenuKey}
-          className="menu-entry absolute end-0 top-full z-[80] mt-2 w-60 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)]">
+        <PopupLayer anchor={button}>
+        <div ref={mountMenu} data-testid="share-menu" {...presence.props} role="menu" aria-label={t('Share')} onKeyDown={onMenuKey}
+          className="menu-entry w-60 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)]">
           <button ref={(el) => { items.current[0] = el }} role="menuitem" data-testid="share-copy-summary" disabled={!hasEnhanced && !writing}
             onClick={() => run(() => void copy('notes', 'enhanced'))} className={`${row} disabled:opacity-40`}>
             <Copy size={15} aria-hidden="true" className="flex-none text-muted" />{t('Copy summary')}
@@ -130,6 +138,7 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
             <FileDown size={15} aria-hidden="true" className="text-muted" />{t('Save Markdown…')}
           </button>
         </div>
+        </PopupLayer>
       )}
     </div>
   )

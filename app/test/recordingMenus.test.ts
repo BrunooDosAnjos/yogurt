@@ -8,6 +8,7 @@ import { RecordingReturn } from '../src/renderer/src/components/RecordingReturn'
 import type { WidgetView } from '../src/shared/types'
 
 vi.mock('../src/renderer/src/motion', () => ({ usePopoverPresence: () => ({ value: 'button', props: {} }) }))
+vi.mock('../src/renderer/src/components/PopupLayer', () => ({ PopupLayer: ({ children }: { children: unknown }) => children }))
 vi.mock('react-dom', async original => ({ ...await original<typeof import('react-dom')>(), createPortal: (node: unknown) => node }))
 afterEach(() => vi.unstubAllGlobals())
 
