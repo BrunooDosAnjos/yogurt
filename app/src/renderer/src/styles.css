@@ -798,8 +798,10 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-record-action.primary:active:not(:disabled) { box-shadow:none; }
 @media(prefers-reduced-motion:reduce) { .note-record-action { transition:none; } }
 [data-testid="transcript-panel"] { border-radius: 12px; }
-.note-primary-tools { display:flex;align-items:center;align-self:flex-start;height:34px;margin-inline-start:auto;min-width:32px;flex:1; }
-.note-transcript-tools { min-width:32px;flex:1;container-type:inline-size; }
+.note-primary-tools { display:flex;align-items:center;align-self:flex-start;height:34px;margin-inline-start:auto;min-width:32px;flex:0 1 auto;gap:8px; }
+.note-primary-tools [data-testid=spoken-chip] { --muted:#737373; }
+@media (prefers-color-scheme:dark) { .note-primary-tools [data-testid=spoken-chip] { --muted:#b1b1b3; } }
+.note-transcript-tools { width:32px;min-width:32px;flex:none;container-type:inline-size; }
 .note-primary-tools .transcript-toolbar { padding:0;border:0;flex-wrap:nowrap;width:100%;justify-content:flex-end; }
 .note-primary-tools .transcript-find-clip { width:clamp(240px,100cqw,376px); }
 .note-primary-tools .transcript-actions { order:-1;margin-inline-start:0; }
@@ -836,6 +838,8 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-primary-tools [data-find-below=true] .transcript-find { clip-path:inset(-4px -4px -48px -600px); }
 .note-primary-tools [data-find-below=true] .transcript-find:dir(rtl) { clip-path:inset(-4px -600px -48px -4px); }
 .note-primary-tools [data-find-below=true] .transcript-find-clip { top:40px;width:min(376px,calc(100vw - 60px)); }
+/* The lowered search field must also clear the first line, which cannot scroll above the page start. */
+.note-page-scroll:has([data-find-below=true] .transcript-find[data-open=true]) .transcript-inline [data-testid=transcript] { padding-top:58px; }
 @media(prefers-reduced-motion:reduce) { .transcript-find[data-open] :is(.transcript-find-trigger,.transcript-find-clip,.transcript-search-field,.transcript-find-results,.transcript-find-close) { transition:none; } }
 .transcript-actions { display:flex;align-items:center;gap:4px;margin-inline-start:auto; }
 

@@ -500,7 +500,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             </button>}
             </div>
             {hasEnhanced && summaryPending && <span id="note-summary-phase" hidden>{finishingTranscript ? t('Transcribing…') : notes.status === 'waiting' ? t('Preparing…') : t('Writing the summary')}</span>}
-            {primary === 'transcript' && <div className="note-primary-tools"><SpokenMenu /><div ref={setTranscriptToolbar} className="note-transcript-tools" /></div>}
+            {primary === 'transcript' && <div className="note-primary-tools">{(recording && !finishing || !transcriptReason && !summaryPending && !trashed) && <SpokenMenu />}<div ref={setTranscriptToolbar} className="note-transcript-tools" /></div>}
             <span data-testid="note-tab-indicator" className="note-tab-indicator" aria-hidden="true" />
           </div>
         </div>

@@ -5,6 +5,7 @@ import { Ask } from '../src/renderer/src/components/Chat'
 import { NoteMenu } from '../src/renderer/src/components/NoteMenu'
 import { Note, ManualSummary } from '../src/renderer/src/screens/Note'
 import { TranscriptionControl } from '../src/renderer/src/components/Transcription'
+import { SpokenMenu } from '../src/renderer/src/components/SpokenMenu'
 import type { MeetingView, NoteView, SetupState, WidgetView } from '../src/shared/types'
 
 // Run the note's effects and handlers without mounting editors, a browser, or capture.
@@ -55,7 +56,7 @@ async function render() {
   }
   for (let i = 0; i < 6; i++) await Promise.resolve()
 }
-function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeof ManualSummary | typeof TranscriptionControl): ReactElement<Record<string, unknown>> | undefined {
+function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeof ManualSummary | typeof TranscriptionControl | typeof SpokenMenu): ReactElement<Record<string, unknown>> | undefined {
   if (Array.isArray(node)) return node.map(child => find(child, id)).find(Boolean)
   if (!isValidElement<Record<string, unknown>>(node)) return
   return node.type === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find(node.props.children as ReactNode, id)
@@ -132,6 +133,28 @@ it.each([false, true])('starts a different reading panel at its top only when sw
   ;(find(tree, 'note-summary-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
   frames.splice(0).forEach(frame => frame(0))
   expect(scrollIntoView).not.toHaveBeenCalled()
+})
+
+it.each(['recording', 'paused', 'transcribing', 'summarizing', 'done'] as const)('keeps reading tools on Transcript and shows language only when available: %s', async phase => {
+  const live = phase === 'recording' || phase === 'paused'
+  meeting = { ...meeting, state: live ? 'recording' : phase === 'done' ? 'done' : 'stopped', paused: phase === 'paused' || undefined }
+  notes = { ...notes, status: live ? 'idle' : phase === 'done' ? 'done' : 'waiting', step: phase === 'transcribing' ? 'transcribing' : undefined, enhanced: phase === 'done' ? 'Summary.' : null }
+  window.yogurt.audio.tracks = async () => ['me']
+  await render(); await render()
+  ;(find(tree, 'note-transcript-toggle')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
+  await render()
+  expect(find(tree, 'note-primary-tools')).toBeDefined()
+  expect(!!find(tree, SpokenMenu)).toBe(live || phase === 'done')
+  ;(find(tree, 'note-notes-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
+  await render()
+  expect(find(tree, 'note-primary-tools')).toBeUndefined()
+  expect(find(tree, SpokenMenu)).toBeUndefined()
+  if (!live) {
+    ;(find(tree, 'note-summary-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
+    await render()
+    expect(find(tree, 'note-primary-tools')).toBeUndefined()
+    expect(find(tree, SpokenMenu)).toBeUndefined()
+  }
 })
 
 it.each(['note-notes-tab', 'note-transcript-toggle', 'note-summary-tab'])('preserves the reading tab when resuming from %s, using Transcript when Summary closes', async tab => {
