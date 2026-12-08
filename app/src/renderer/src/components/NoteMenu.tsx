@@ -1,10 +1,11 @@
 import { Tooltip } from '@base-ui/react/tooltip'
 import { usePopoverPresence } from '../motion'
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { AudioLines, ChevronRight, Ellipsis, Folder as FolderIcon, Mic, Pencil, RotateCcw, Trash2 } from './Icons'
 import { RegenerateForm } from './RegenerateForm'
 import { t } from '../../../shared/i18n'
 import { RecordingMenuItems, type RecordingMenuActions } from './RecordingMenuItems'
+import { PopupLayer } from './PopupLayer'
 
 /** Only show generation when it can produce a summary; explain temporary waits. */
 export function summaryAction({ hasSummary, hasContent, recording, busy, downloading, trashed }: {
@@ -32,25 +33,28 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
   const presence = usePopoverPresence(rewriteOpen && generation ? 'rewrite' : open)
   const [inFolders, setInFolders] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
   const close = (restore = true) => { setOpen(false); setRewriteOpen(false); if (restore) button.current?.focus({ preventScroll: true }) }
   useEffect(() => { if (!generation) setRewriteOpen(false) }, [!!generation])
   useEffect(() => {
-    if (rewriteOpen) root.current?.querySelector('input')?.focus({ preventScroll: true })
     if (!open && !rewriteOpen) { if (!presence.value) setInFolders(false); return }
-    if (!rewriteOpen) root.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled), [role="menuitemcheckbox"]:not(:disabled)')?.focus()
-    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) close(false) }
+    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node)) close(false) }
     document.addEventListener('mousedown', away)
     return () => document.removeEventListener('mousedown', away)
   }, [open, rewriteOpen, presence.value])
+  const mountMenu = useCallback((el: HTMLDivElement | null) => {
+    menu.current = el
+    if (open || rewriteOpen) el?.querySelector<HTMLElement>(rewriteOpen ? 'input' : '[role="menuitem"]:not(:disabled), [role="menuitemcheckbox"]:not(:disabled)')?.focus({ preventScroll: true })
+  }, [open, rewriteOpen])
   const onKey = (e: KeyboardEvent) => {
-    const list = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled), [role="menuitemcheckbox"]') ?? [])
+    const list = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled), [role="menuitemcheckbox"]') ?? [])
     const at = list.indexOf(document.activeElement as HTMLButtonElement)
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); button.current?.focus() }
     else if (e.key === 'ArrowDown') { e.preventDefault(); list[(at + 1) % list.length]?.focus() }
     else if (e.key === 'ArrowUp') { e.preventDefault(); list[(at - 1 + list.length) % list.length]?.focus() }
-    else if (e.key === 'Tab') setOpen(false)
+    else if (e.key === 'Tab') { setOpen(false); button.current?.focus({ preventScroll: true }) }
   }
   const run = (fn: () => void) => { setOpen(false); fn() }
 
@@ -60,15 +64,18 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
       <button ref={button} data-testid="note-menu-button" aria-haspopup={rewriteOpen ? "dialog" : "menu"} aria-expanded={!!open || rewriteOpen} aria-label={t('More')} title={t('More')}
         onClick={(e) => { if (rewriteOpen) close(); else setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard') }} className="ghost-btn workspace-icon"><Ellipsis size={17} aria-hidden="true" /></button>
       {presence.value === 'rewrite' ? (
-        <div key="rewrite" role="dialog" data-testid="note-regenerate" aria-label={hasSummary ? t('Regenerate summary') : t('Generate summary')}
+        <PopupLayer anchor={button}>
+        <div ref={mountMenu} key="rewrite" role="dialog" data-testid="note-regenerate" aria-label={hasSummary ? t('Regenerate summary') : t('Generate summary')}
           aria-describedby={edited ? 'note-rewrite-description' : undefined} {...presence.props} data-anchor="end"
           className="menu-entry summary-regenerate" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }}>
           <RegenerateForm active={rewriteOpen} hasSummary={hasSummary} edited={edited} disabled={!generation || !!generation.reason}
             onClose={close} onSubmit={(note) => { if (!generation || generation.reason) return; close(); onWriteAgain(note) }} />
         </div>
+        </PopupLayer>
       ) : presence.value && (
-        <div key="menu" data-testid="note-menu" {...presence.props} role="menu" data-anchor="end" aria-label={t('More')} onKeyDown={onKey}
-          className="menu-entry absolute end-0 top-full z-30 mt-2 w-max min-w-60 max-w-[calc(100vw-32px)] rounded-xl border border-line bg-float p-1.5 shadow-[var(--shadow)]">
+        <PopupLayer anchor={button}>
+        <div ref={mountMenu} key="menu" data-testid="note-menu" {...presence.props} role="menu" data-anchor="end" aria-label={t('More')} onKeyDown={onKey}
+          className="menu-entry w-max min-w-60 max-w-[calc(100vw-32px)] rounded-xl border border-line bg-float p-1.5 shadow-[var(--shadow)]">
           {inFolders && folders ? folders(() => { setOpen(false); button.current?.focus() }) : <>
           <RecordingMenuItems actions={recordingActions} close={() => close()} className={row} />
           <button role="menuitem" data-testid="note-rename" onClick={() => run(onRename)} className={row}>
@@ -77,7 +84,7 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
           {folders && <button role="menuitem" data-testid="note-add-to-folder" aria-haspopup="menu" onClick={() => {
             setInFolders(true)
             // the list takes the menu's place: keyboard focus moves to its first folder
-            requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[role="menuitemcheckbox"], [role="menuitem"]')?.focus())
+            requestAnimationFrame(() => menu.current?.querySelector<HTMLElement>('[role="menuitemcheckbox"], [role="menuitem"]')?.focus())
           }} className={row}>
             <FolderIcon size={15} aria-hidden="true" className="text-muted" /><span className="flex-1">{t('Add to folder')}</span><ChevronRight size={14} aria-hidden="true" className="text-muted rtl:-scale-x-100" />
           </button>}
@@ -105,6 +112,7 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
           </button>
           </>}
         </div>
+        </PopupLayer>
       )}
     </div>
   )
