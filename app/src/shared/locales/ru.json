@@ -1081,5 +1081,6 @@
   "Previous page": "Предыдущая страница",
   "Next page": "Следующая страница",
   "Clear {filter}": "Очистить {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Waiting": "Ожидание"
 }

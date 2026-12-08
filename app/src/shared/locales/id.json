@@ -986,5 +986,6 @@
   "Previous page": "Halaman sebelumnya",
   "Next page": "Halaman berikutnya",
   "Clear {filter}": "Hapus {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Waiting": "Menunggu"
 }

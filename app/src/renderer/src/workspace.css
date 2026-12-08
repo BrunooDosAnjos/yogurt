@@ -243,6 +243,11 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .meeting-description { min-width:0;flex:1; }
 .meeting-description strong { display:block;font-weight:500;font-size:13px;line-height:19px;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .meeting-description>span { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:16px;margin-top:2px;color:var(--written); }
+.meeting-description>.meeting-people { display:flex;align-items:center;gap:4px; }
+.meeting-people-names { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+.meeting-progress-separator,.meeting-progress { flex:none; }
+.meeting-progress { display:inline-flex;align-items:center;gap:4px; }
+.meeting-progress .summary-writing-mark { width:6px;height:6px;margin:0;border-color:currentColor;border-inline-end-color:transparent; }
 .meeting-meta { display:flex;flex-direction:column;gap:4px;flex:none;min-width:49px;text-align:end;color:var(--written);font-size:10px;font-variant-numeric:tabular-nums; }
 .meeting-meta small { font-size:9px;line-height:12px; }
 .meeting-drag-preview { position:fixed;inset-block-start:0;inset-inline-start:0;display:flex;align-items:center;gap:9px;width:max-content;max-width:280px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--float);color:var(--ink);box-shadow:var(--shadow);pointer-events:none; }

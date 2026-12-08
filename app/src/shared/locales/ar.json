@@ -1098,5 +1098,6 @@
   "Previous page": "الصفحة السابقة",
   "Next page": "الصفحة التالية",
   "Clear {filter}": "مسح {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Waiting": "بالانتظار"
 }

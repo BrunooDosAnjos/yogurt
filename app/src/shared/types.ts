@@ -32,7 +32,7 @@ export type AppVisibility = 'both' | 'menu-bar' | 'dock'
 /** The capture has stopped, but its final database state may still need an explicit retry. */
 export type MeetingView = Meeting & { stopSavePending?: true; paused?: true }
 export type FolderMeetingChoice = Pick<Meeting, 'id' | 'title' | 'startedAt'> & { inFolder: boolean }
-export type MeetingCard = StoredMeetingCard & { paused?: true }
+export type MeetingCard = StoredMeetingCard & { paused?: true; noteProgress?: NoteProgress }
 
 /** What the window sees of the app: window.yogurt (the preload bridge, contextIsolation on) */
 export type YogurtApi = {
@@ -507,6 +507,7 @@ export type SearchResult = {
 /** failed: the folder couldn't be written last time (tried again on the next change); audio: recordings are saved there too */
 export type AutoExportState = { on: boolean; folder: string | null; failed: boolean; offerEarlier: boolean; audio: boolean }
 export type NoteStatus = 'idle' | 'waiting' | 'writing' | 'done' | 'failed' | 'empty' | 'stopped'
+export type NoteProgress = 'transcribing' | 'summarizing'
 export type NoteSide = 'mine' | 'enhanced'
 export type NoteSaveResult = { revision: number; status: 'saved' | 'failed'; retained?: boolean; reason?: 'too-long' }
 export type NoteView = {

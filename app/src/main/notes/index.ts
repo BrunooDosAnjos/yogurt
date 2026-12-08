@@ -2,6 +2,7 @@ import { attendeeMembership as stamp, sameAttendeeMembership } from '../../share
 import type { Meeting, Store } from '../store'
 import type { NotesModel } from './model'
 import type { NoteSaveResult, NoteSide, NoteStatus, NoteView } from '../../shared/types'
+import { noteProgress } from '../../shared/noteProgress'
 import { cleanTitle, enhance, languageName, titlePrompt, type Llm, type PartSummary } from './enhance'
 import { meetingWords } from '../vocab'
 import type { Queue } from './queue'
@@ -41,7 +42,7 @@ export function hookNotes(p: {
   onStop: (fn: (m: Meeting) => void) => unknown
   /** a meeting's notes changed: status, draft or saved text */
   send: (v: NoteView) => void
-  /** the meeting's own row changed (it is done) */
+  /** the meeting's own row changed (title, work in progress or completion) */
   changed: (id: string) => void
   summarized?: (id: string) => void
   namesWaitMs?: number
@@ -86,7 +87,11 @@ export function hookNotes(p: {
     const membership = n.enhanced != null && !rewriteTimers.has(id) && !rewriting.has(id) ? changedMembership(id) : null
     return { meetingId: id, mine: n.mine, enhanced: n.enhanced, edited: n.edited, status: l?.status ?? (n.enhanced != null ? 'done' : 'idle'), draft: l?.draft ?? '', peopleChanged: membership != null && !p.store.attendeeNoticeDismissed(id, membership), ...(l?.part ? { part: l.part } : {}), ...(l?.step ? { step: l.step } : {}), ...(saves ? { saves } : {}) }
   }
-  const set = (id: string, status: NoteStatus, draft = '', part?: { part: number; of: number }, step?: NoteView['step']) => { live.set(id, { status, draft, part, step }); p.send(view(id)) }
+  const set = (id: string, status: NoteStatus, draft = '', part?: { part: number; of: number }, step?: NoteView['step']) => {
+    const before = noteProgress(live.get(id))
+    live.set(id, { status, draft, part, step }); p.send(view(id))
+    if (before !== noteProgress(live.get(id))) p.changed(id)
+  }
 
   const saveEdit = (id: string, side: NoteSide, md: string, revision?: number, extra?: Pick<NoteView, 'mineFrom'>): NoteSaveResult => {
     const sides = edits.get(id) ?? {}, previous = sides[side]
@@ -224,10 +229,12 @@ export function hookNotes(p: {
   }
 
   const finish = (m: Meeting, status: NoteStatus) => {
-    if (m.state === 'stopped') { p.store.updateMeeting(m.id, { state: 'done' }); p.changed(m.id) }
+    const changed = m.state === 'stopped' || noteProgress(live.get(m.id)) !== undefined
+    if (m.state === 'stopped') p.store.updateMeeting(m.id, { state: 'done' })
     live.delete(m.id)
     if (status === 'empty') live.set(m.id, { status, draft: '' })
     p.send(view(m.id))
+    if (changed) p.changed(m.id)
   }
 
   const queueWrite = (id: string, note?: string, allowPartial = false) => {
@@ -260,6 +267,7 @@ export function hookNotes(p: {
 
   const notes = {
     view,
+    progress: (id: string) => noteProgress(live.get(id)),
     dismissPeopleChange(id: string, membership: string) {
       if (changedMembership(id) === membership) p.store.setDismissedAttendees(id, membership)
       p.send(view(id))
@@ -272,7 +280,7 @@ export function hookNotes(p: {
       stopped.add(id)
       afterStop.delete(id)
       const m = p.store.meeting(id)
-      if (m?.state === 'stopped') { p.store.updateMeeting(id, { state: 'done' }); p.changed(id) }
+      if (m?.state === 'stopped') p.store.updateMeeting(id, { state: 'done' })
       set(id, 'stopped')
       const settled = p.queue.cancelAnalysis(id, 'enhance').finally(() => { stopping.delete(id) })
       stopping.set(id, settled)
@@ -288,7 +296,11 @@ export function hookNotes(p: {
         await afterStop.get(id)
         // Final read-ahead may have queued after transcription settled.
         await p.queue.cancelAnalysis(id)
-        if (resuming.get(id) === token) { live.delete(id); p.send(view(id)) }
+        if (resuming.get(id) === token) {
+          const changed = noteProgress(live.get(id)) !== undefined
+          live.delete(id); p.send(view(id))
+          if (changed) p.changed(id)
+        }
       })()
       return { settled, release(restart: boolean) {
         if (resuming.get(id) !== token) return

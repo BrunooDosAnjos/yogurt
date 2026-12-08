@@ -1,6 +1,7 @@
 import { PreCallStatus, PreparedRecording, usePreCall } from '../components/PreparedRecording'
 import { InlineError, ReadError } from '../components/InlineError'
 import { TranscriptionControl, transcriptionNotice } from '../components/Transcription'
+import { noteProgress } from '../../../shared/noteProgress'
 import { transcriptionBusy } from '../../../shared/transcription'
 import { citationTargetIndex } from '../../../shared/citations'
 import { NoteReadingPane } from '../components/NoteReadingPane'
@@ -121,12 +122,13 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const manualSummary = !!m?.summaryManual && !m.transcriptionPending && (hasTranscript || !!notes?.mine.trim())
   const hasEnhanced = m?.id === id && m.state !== 'prepared' && m.state !== 'recording' && !!notes && (notes.status !== 'idle' || manualSummary)
   const finishing = stopRequested && !hasEnhanced
-  const summaryPending = notes?.status === 'waiting' || notes?.status === 'writing'
+  const progress = noteProgress(notes)
+  const summaryPending = progress !== undefined
   /**
    * after Stop, until the summary is queued: the transcript is finished and the speakers told apart (still busy). The
    * page has already moved to Summary at Stop; only the words say so, in place.
    */
-  const finishingTranscript = notes?.status === 'waiting' && notes.step === 'transcribing'
+  const finishingTranscript = progress === 'transcribing'
   // Reduced motion selects Summary in the very render that first exposes its tab.
   const instantSummary = finishRequested && hasEnhanced && !waitingForTranscript && reducedMotion
   const view = instantSummary ? 'enhanced' : viewState

@@ -1043,5 +1043,6 @@
   "Previous page": "Vorherige Seite",
   "Next page": "Nächste Seite",
   "Clear {filter}": "{filter} löschen",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Waiting": "Warten"
 }

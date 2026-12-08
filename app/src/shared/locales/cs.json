@@ -1084,5 +1084,6 @@
   "Previous page": "Předchozí stránka",
   "Next page": "Další stránka",
   "Clear {filter}": "Vymazat {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Waiting": "Čekání"
 }

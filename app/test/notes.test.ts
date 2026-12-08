@@ -8,6 +8,7 @@ import { createQueue } from '../src/main/notes/queue'
 import type { Llm } from '../src/main/notes/enhance'
 import type { NoteView } from '../src/shared/types'
 import { attendeeMembership, matchingEmailAttendee } from '../src/shared/people'
+import { noteProgress } from '../src/shared/noteProgress'
 
 const dirs: string[] = []
 const stores: Store[] = []
@@ -35,6 +36,7 @@ function setup(o: { source?: string; summaryLanguage?: () => string; me?: string
   const sent: NoteView[] = []
   const prompts: string[] = []
   const changed: string[] = []
+  const progressChanges: Array<ReturnType<typeof noteProgress>> = []
   const signals: AbortSignal[] = []
   const llm: Llm = {
     contextSize: 32_000, count: async (xs) => xs.map((x) => x.length),
@@ -44,9 +46,9 @@ function setup(o: { source?: string; summaryLanguage?: () => string; me?: string
   const notes = hookNotes({
     store, queue, model: { llm: async (signal) => { if (signal) signals.push(signal); await o.load; return llm }, needsLoad: () => true }, showLoading: o.showLoading,
     transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage,
-    onStop: (fn) => stops.push(fn), send: (v) => sent.push(v), changed: (id) => changed.push(id), peopleRewriteMs: 30, me: () => o.me ?? '',
+    onStop: (fn) => stops.push(fn), send: (v) => sent.push(v), changed: (id) => { changed.push(id); progressChanges.push(noteProgress([...sent].reverse().find(v => v.meetingId === id))) }, peopleRewriteMs: 30, me: () => o.me ?? '',
   })
-  return { store, m, notes, sent, prompts, changed, queue, llm, signals, stop: () => stops.forEach((f) => f(m)), stopWith: (now: Meeting) => stops.forEach((f) => f(now)), transcribed }
+  return { store, m, notes, sent, prompts, changed, progressChanges, queue, llm, signals, stop: () => stops.forEach((f) => f(m)), stopWith: (now: Meeting) => stops.forEach((f) => f(now)), transcribed }
 }
 
 describe('hookNotes', () => {
@@ -192,12 +194,16 @@ describe('hookNotes', () => {
     // the transcript is in and the names too: still telling the voices apart, so still not summarizing
     expect(s.notes.view(s.m.id)).toMatchObject({ status: 'waiting', step: 'transcribing' })
     expect(seen()).toEqual(['waiting/transcribing'])
+    expect(s.notes.progress(s.m.id)).toBe('transcribing')
+    expect(s.progressChanges).toEqual(['transcribing'])
     expect(s.prompts).toEqual([])
     // voices.forSummary resolves when the pass is done, or at VOICES_WAIT_MS with the pass put behind the summary
     // (voicesPass.test.ts): either way the summary is queued now, and the status moves to Summarizing at that moment
     voiced()
     await s.notes.written(s.m.id)
     expect(seen()).toEqual(['waiting/transcribing', 'waiting', 'writing', 'done'])
+    expect(s.notes.progress(s.m.id)).toBeUndefined()
+    expect(s.progressChanges).toEqual(['transcribing', 'summarizing', undefined])
     expect(s.notes.view(s.m.id).step).toBeUndefined()
   })
 
@@ -797,4 +803,36 @@ describe('notes replaced from another app (MCP)', () => {
     expect(s.notes.replace(s.m.id, 'enhanced', 'x'.repeat(NOTES_MAX + 1))).toBe('too-long')
     expect(s.notes.replace('nope', 'mine', 'x')).toBe('failed')
   })
+})
+
+it('reads list progress without reading saved notes or draft content', () => {
+  const s = setup()
+  s.stop()
+  const read = vi.spyOn(s.store, 'notes')
+  expect(s.notes.progress(s.m.id)).toBe('transcribing')
+  expect(s.notes.progress('not-a-meeting')).toBeUndefined()
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('clears list progress after failure, stopping and preparing to resume', async () => {
+  const failed = setup({ reply: () => { throw new Error('fictional generation failure') } })
+  await failed.notes.writeAgain(failed.m.id)
+  expect(failed.notes.view(failed.m.id).status).toBe('failed')
+  expect(failed.notes.progress(failed.m.id)).toBeUndefined()
+  expect(failed.progressChanges).toEqual(['summarizing', undefined])
+
+  for (const operation of ['stop', 'resume'] as const) {
+    const s = setup({ recording: () => true, smallMac: true })
+    const pending = s.notes.writeAgain(s.m.id)
+    expect(s.notes.progress(s.m.id)).toBe('summarizing')
+    if (operation === 'stop') await s.notes.stop(s.m.id)
+    else {
+      const suspended = s.notes.suspendForResume(s.m.id)
+      await suspended.settled
+      suspended.release(false)
+    }
+    await pending
+    expect(s.notes.progress(s.m.id)).toBeUndefined()
+    expect(s.progressChanges).toEqual(['summarizing', undefined])
+  }
 })

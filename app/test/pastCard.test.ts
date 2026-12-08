@@ -30,3 +30,46 @@ it('does not offer suggestions for filed meetings, trash, loading rows or lists 
   }
   expect(render({ c: { ...meeting, folders: [folder] } })).toContain('data-testid="past-note-folder"')
 })
+
+it.each([
+  [{ transcriptionState: 'transcribing' as const }, 'Transcribing…'],
+  [{ transcriptionState: 'done' as const, noteProgress: 'transcribing' as const }, 'Transcribing…'],
+  [{ transcriptionState: 'done' as const, noteProgress: 'summarizing' as const }, 'Summarizing…'],
+  [{ transcriptionState: 'waiting-model' as const }, 'Waiting'],
+])('keeps people and time while showing inline work: %j', (work, label) => {
+  const html = render({ c: { ...meeting, attendees: [{ name: 'Mina Park', email: null }, { name: 'Alex River', email: null }], ...work } })
+  expect(html).toContain('Mina, Alex')
+  expect(html).toContain(label)
+  expect(html.indexOf('Mina, Alex')).toBeLessThan(html.indexOf(label))
+  expect(html.indexOf(label)).toBeLessThan(html.indexOf('<time>'))
+  expect(html).toContain('data-testid="past-note-duration">1 min')
+})
+
+it.each(['manual', 'stopped', 'error', 'done'] as const)('keeps only people for transcription outcome %s', transcriptionState => {
+  const html = render({ c: { ...meeting, transcriptionState } })
+  expect(html).toContain('Personal notes')
+  expect(html).not.toContain('meeting-progress')
+  expect(html).toContain('<time>')
+  expect(html).toContain('data-testid="past-note-duration">1 min')
+})
+
+it('clears finished work and preserves the time and duration through all phases', () => {
+  for (const noteProgress of ['transcribing', 'summarizing', undefined] as const) {
+    const html = render({ c: { ...meeting, transcriptionState: 'done', noteProgress } })
+    expect(html).toContain('Personal notes')
+    expect(html).toContain('<time>')
+    expect(html).toContain('data-testid="past-note-duration">1 min')
+    expect(html.includes('meeting-progress')).toBe(!!noteProgress)
+  }
+})
+
+it('keeps main recording, paused, trash-date and loading metadata', () => {
+  for (const paused of [undefined, true] as const) {
+    const html = render({ c: { ...meeting, state: 'recording', paused, noteProgress: 'transcribing' } })
+    expect(html).toContain('meeting-live-label')
+    expect(html).not.toContain('meeting-progress')
+    expect(html).not.toContain('<time>')
+  }
+  expect(render({ when: 'Yesterday' })).toContain('<time>Yesterday</time>')
+  expect(render({ loading: true, c: { ...meeting, noteProgress: 'summarizing' } })).not.toContain('Summarizing…')
+})
