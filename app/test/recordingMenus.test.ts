@@ -34,13 +34,11 @@ it('disables pending pause and publishes pause before dismissing the menu', () =
   expect(calls).toEqual(['pause', 'close', 'close', 'stop:false'])
 })
 it.each([false, true])('the return pill keeps its active styling and announces its state (paused=%s)', paused => {
-  const view = { kind: 'recording', meetingId: 'meeting', title: 'Planning', elapsedMs: 37_000, at: 100, paused } as WidgetView
-  const go = vi.fn(), button = RecordingReturn({ view, go })
-  const markup = html(button)
-  expect(markup).toContain('class="workspace-recording-link no-drag"')
-  expect(markup).toContain(`aria-description="${paused ? 'Paused' : 'Recording'}"`)
-  expect(markup).toContain('aria-label="Open Planning"')
+  const view = { kind: 'recording', meetingId: 'meeting', title: 'Planning', elapsedMs: 37_000, at: Date.now(), paused } as WidgetView
+  const markup = html(h(RecordingReturn, { view, go: vi.fn(), stop: vi.fn() }))
+  expect(markup).toContain('workspace-recorder no-drag')
+  expect(markup).toContain(`aria-label="${paused ? 'Paused' : 'Recording'}, 0:37"`)
+  expect(markup).toContain('title="Open Planning"')
   expect(markup).toContain(`<span data-on="${paused}"><svg`)
-  button.props.onClick()
-  expect(go).toHaveBeenCalledExactlyOnceWith('/note/meeting')
+  for (const id of ['note-mic', 'note-pause', 'note-stop', 'rec-mic-chip']) expect(markup).toContain(`data-testid="${id}"`)
 })
