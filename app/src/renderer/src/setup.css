@@ -271,7 +271,7 @@
 .ob-lane-who { font-size:13px;line-height:18px;font-weight:600;color:var(--ink); }
 .ob-lane-from { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:15px;color:var(--muted); }
 .ob-wave { display:flex;align-items:center;justify-self:end;gap:3px;height:24px; }
-.ob-wave i { width:3px;height:22px;border-radius:3px;background:var(--control-pressed);transform:scaleY(.136364); }
+.ob-wave i { width:3px;height:22px;border-radius:3px;background:var(--control-pressed);transform:scaleY(calc(7 / 22)); }
 .ob-lane[data-active=true] .ob-wave i { background:var(--accent);transform:scaleY(calc(.136364 + var(--peak) * .65)); }
 /* Recorded loudness from the site’s speech-data.json, every 80 ms. The zero tail leaves a pause at the loop seam. */
 .ob-lane[data-channel=mic] {
@@ -297,7 +297,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .ob-lane[data-active=true] .ob-wave i { animation:ob-speech var(--phrase-duration) var(--phrase) var(--lag) infinite; }
 }
-@keyframes ob-speech { from { transform:scaleY(.136364); } to { transform:scaleY(calc(.136364 + var(--peak) * .863636)); } }
+@keyframes ob-speech { from { transform:scaleY(calc(7 / 22)); } to { transform:scaleY(calc(.136364 + var(--peak) * .863636)); } }
 
 /* calendar: the day, and the note that knows the meeting */
 .ob-calendar { display:block;height:300px; }
