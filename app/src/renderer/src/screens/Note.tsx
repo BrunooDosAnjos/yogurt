@@ -38,6 +38,7 @@ import { useSmoothText } from '../useSmoothText'
 import { NoteAutosave, registerAutosave } from '../noteAutosave'
 import { People } from '../components/People'
 import { NoteDate } from '../components/NoteDate'
+import { StartRecording } from '../components/StartRecording'
 import { MicMenu } from '../components/MicMenu'
 import { SpokenMenu } from '../components/SpokenMenu'
 import { RecordingHint } from '../components/RecordingHint'
@@ -447,13 +448,13 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
       </div>, pageActions)}
+      {headerResume && <StartRecording resumeBusy={starting} resume={
+        <button data-testid="note-resume" type="button" disabled={starting} aria-busy={starting || undefined} aria-label={t('Resume recording')}
+          title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
+          {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
+        </button>
+      } />}
       {toolbar && !session?.recording && createPortal(<>
-        {headerResume && <div className="recording-split no-drag">
-          <button data-testid="note-resume" type="button" disabled={starting} aria-busy={starting || undefined} aria-label={t('Resume recording')}
-            title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
-            {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
-          </button>
-        </div>}
         {m.state === 'prepared' && !trashed && <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
           onCancel={() => { void window.yogurt.preCall.cancel(id).catch(() => setStartFailed(true)) }} />}
       </>, toolbar)}

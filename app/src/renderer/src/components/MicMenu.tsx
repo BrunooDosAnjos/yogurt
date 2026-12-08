@@ -1,10 +1,12 @@
 import { usePopoverPresence } from '../motion'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Info, Mic, Pause } from './Icons'
+import { Check, ChevronDown, ChevronRight, Info, Mic, Pause } from './Icons'
 import type { MicsView } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
 import { osWords } from '../keys'
 import { Swap } from './Swap'
+import { Menu } from '@base-ui/react/menu'
+import { toasts } from './TrashToast'
 import { PopupLayer } from './PopupLayer'
 
 const autoInfo = () => osWords({ mac: t('Uses the microphone your Mac is set to'), other: t('Uses the microphone your computer is set to') })
@@ -123,4 +125,40 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
       )}
     </div>
   )
+}
+
+/** The same input choice, nested in the idle recorder's action menu. */
+export function MicrophoneSubmenu() {
+  const [view, setView] = useState<MicsView>()
+  useEffect(() => {
+    let active = true
+    const load = () => { void window.yogurt.audio.mics().then(value => { if (active) setView(value) }).catch(() => {}) }
+    load()
+    const off = window.yogurt.audio.onMics(load), timer = setInterval(load, OPEN_REFRESH_MS)
+    return () => { active = false; off(); clearInterval(timer) }
+  }, [])
+  const choose = async (id: string | null) => {
+    try {
+      if (!await window.yogurt.audio.setMic(id)) throw new Error('Microphone unavailable')
+      setView(await window.yogurt.audio.mics())
+    } catch { toasts.add({ title: t("Yogurt couldn't make that change. Try again.") }) }
+  }
+  return <Menu.SubmenuRoot>
+    <Menu.SubmenuTrigger data-testid="recording-mic-choice" className="flex items-center gap-2" aria-label={t('Microphone')}>
+      <span className="min-w-0 flex-1 truncate">{view?.using ?? t('No microphone')}</span><ChevronRight size={14} aria-hidden="true" />
+    </Menu.SubmenuTrigger>
+    <Menu.Portal><Menu.Positioner side="left" align="start" sideOffset={6} collisionPadding={12} className="ask-menu-positioner">
+      <Menu.Popup data-testid="recording-mic-menu" aria-label={t('Microphone')} className="menu-entry ask-actions-menu recording-menu">
+        <Menu.RadioGroup value={view?.choice ?? ''} onValueChange={value => void choose(value || null)}>
+          <Menu.RadioItem value="" disabled={!view} className="flex items-center gap-2">
+            <span className="flex-1">{t('Auto')}{view?.defaultName && <small className="block text-muted">{view.defaultName}</small>}</span>
+            <Menu.RadioItemIndicator><Check size={14} aria-hidden="true" /></Menu.RadioItemIndicator>
+          </Menu.RadioItem>
+          {view?.devices.map(device => <Menu.RadioItem key={device.id} value={device.id} className="flex items-center gap-2">
+            <span className="flex-1">{device.name}</span><Menu.RadioItemIndicator><Check size={14} aria-hidden="true" /></Menu.RadioItemIndicator>
+          </Menu.RadioItem>)}
+        </Menu.RadioGroup>
+      </Menu.Popup>
+    </Menu.Positioner></Menu.Portal>
+  </Menu.SubmenuRoot>
 }
