@@ -86,7 +86,10 @@ test('one title-bar recorder and floating Ask stay usable at minimum size, with 
     await page.getByTestId('note-pause').click()
     await expect(page.getByTestId('note-pause')).toHaveAccessibleName('Resume recording')
     await expect(open).toHaveAccessibleName(/^Paused, \d+:\d{2}$/)
-    await expect(open.getByTestId('recording-return-pause').locator('..')).toHaveCSS('opacity', '1')
+    await expect(recorder).toHaveAttribute('data-paused', 'true')
+    // With the timer hidden at this width, D retains flat bars rather than an empty first cell.
+    await expect(open.locator('time')).toBeHidden()
+    await expect(open.locator('.recording-return-icon')).toHaveCSS('opacity', '1')
     expect((await recorder.boundingBox())!.width).toBe(recordingWidth)
     const pausedWave = await meterHeights(page.getByTestId('note-wave'))
     expect(pausedWave.map(Math.round)).toEqual([3, 3, 3, 3, 3])

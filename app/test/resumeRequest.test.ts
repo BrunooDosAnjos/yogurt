@@ -28,7 +28,8 @@ vi.mock('react', async original => {
   }
 })
 vi.mock('react-dom', async original => ({ ...await original<typeof import('react-dom')>(), createPortal: (node: unknown) => node }))
-vi.mock('../src/renderer/src/motion', async original => ({ ...await original<typeof import('../src/renderer/src/motion')>(), useReducedMotion: () => true }))
+const motionMode = vi.hoisted(() => ({ reduced: true }))
+vi.mock('../src/renderer/src/motion', async original => ({ ...await original<typeof import('../src/renderer/src/motion')>(), useReducedMotion: () => motionMode.reduced }))
 let meeting: MeetingView, notes: NoteView
 const session = { view: null as WidgetView | null, recording: false, stopped: undefined as { id: string; pointer: boolean } | undefined,
   stop: (id: string, pointer: boolean) => { window.yogurt.meetings.stop(id); session.stopped = { id, pointer }; session.recording = false; return true } }
@@ -60,6 +61,7 @@ function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeo
   return node.type === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find(node.props.children as ReactNode, id)
 }
 beforeEach(() => {
+  motionMode.reduced = true
   vi.clearAllMocks();meetingListeners.clear();meetingChanged=()=>meetingListeners.forEach(cb=>cb())
   meeting = { id: `resume-fixture-${++fixtureNumber}`, title: 'Resume fixture', startedAt: Date.now() - 60_000, endedAt: Date.now(), eventId: null, app: null, attendees: [], state: 'stopped', language: null, titleSource: 'calendar' }
   notes = { meetingId: meeting.id, mine: '', enhanced: null, edited: false, status: 'writing', draft: '', peopleChanged: false }
@@ -276,6 +278,26 @@ it('a tab they pick during Transcribing… is never changed for them', async () 
     notesChanged({ ...notes, ...next }); await render(); await render()
     expect(find(tree, 'note-transcript-toggle')!.props['aria-selected']).toBe(true)
   }
+})
+
+it('fades an arriving status and keeps its last word inert for 240 ms at completion', async () => {
+  motionMode.reduced = false; vi.useFakeTimers()
+  meeting.state = 'recording'; notes.status = 'idle'
+  await render(); await render()
+  session.stop(meeting.id, false)
+  meeting = { ...meeting, state: 'stopped' }; meetingChanged()
+  notesChanged({ ...notes, status: 'waiting', step: 'transcribing' }); await render(); await render()
+  expect(find(tree, TranscriptionControl)?.props.arriving).toBe(true)
+  notesChanged({ ...notes, status: 'writing' }); await render(); await render()
+  notesChanged({ ...notes, status: 'done' }); await render(); await render()
+  const status = find(tree, TranscriptionControl)!
+  expect(status.props).toMatchObject({ summarizing: true, leaving: true })
+  expect(renderToStaticMarkup(status)).toContain('aria-hidden="true"')
+  expect(renderToStaticMarkup(status)).toContain('inert=""')
+  vi.advanceTimersByTime(239); await render()
+  expect(find(tree, TranscriptionControl)).toBeDefined()
+  vi.advanceTimersByTime(1); await render(); await render()
+  expect(find(tree, TranscriptionControl)).toBeUndefined()
 })
 
 it('stopped from the pill: Summary is picked at Stop as main does, and stays', async () => {

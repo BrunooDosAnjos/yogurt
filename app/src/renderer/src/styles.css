@@ -721,8 +721,8 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-recording-group[data-recording=true] .note-mic-action { border-inline-start:0;border-start-start-radius:5px;border-end-start-radius:5px; }
 .note-recording-group[data-recording=true] .note-mic-action[aria-pressed=true] { color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent); }
 .note-recording-group[data-recording=true] .note-finish-action { border-start-end-radius:6px;border-end-end-radius:6px; }
-.note-recording-group[data-recording=true] .note-record-action:hover:not(:disabled,[aria-pressed=true]) { background:var(--control-hover);color:var(--ink); }
-.note-recording-group[data-recording=true] .note-record-action:active:not(:disabled) { background:var(--control-pressed); }
+.note-recording-group[data-recording=true] .note-record-action:hover:not(:disabled,[aria-pressed=true]):not(:where(#workspace-actions[data-recorder-swap] *)) { background:var(--control-hover);color:var(--ink); }
+.note-recording-group[data-recording=true] .note-record-action:active:not(:disabled):not(:where(#workspace-actions[data-recorder-swap] *)) { background:var(--control-pressed); }
 .note-recording-group[data-recording=true] .note-finish-action { width:30px;padding:0; }
 .note-finish-action::before { content:"";width:8px;height:8px;border-radius:2px;background:currentColor; }
 .note-stop-label { display:none; }
@@ -788,8 +788,8 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
   .chat-panel { inset-block:16px;height:auto;max-height:none; }
 }
 .note-record-action { display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;padding-inline:12px;border:1px solid var(--line);border-radius:6px;background:var(--float);color:var(--ink);font-size:12px;font-weight:500;white-space:nowrap;transition:background-color var(--dur-micro) ease,color var(--dur-micro) ease; }
-.note-record-action:hover:not(:disabled) { background:var(--control-hover); }
-.note-record-action:active:not(:disabled) { background:var(--control-pressed); }
+.note-record-action:hover:not(:disabled):not(:where(#workspace-actions[data-recorder-swap] *)) { background:var(--control-hover); }
+.note-record-action:active:not(:disabled):not(:where(#workspace-actions[data-recorder-swap] *)) { background:var(--control-pressed); }
 .note-record-action:disabled { opacity:.45; }
 .note-record-action.primary { background:var(--primary);border-color:var(--primary);color:var(--primary-ink);box-shadow:var(--shadow-soft); }
 .note-record-action.primary:hover:not(:disabled) { background:var(--primary-hover); }
