@@ -16,3 +16,7 @@ it('uses one page viewport and leaves the floating player outside it', () => {
   expect(css).toContain('.main-window .note-notes-pane { overflow:visible; }')
   expect(css).toContain('.note-footer>.transcript-player-dock { bottom:64px;background:transparent; }')
 })
+
+it('keeps long folder suggestions within their existing limit inside the labeled property row', () => {
+  expect(css).toContain('.note-properties .note-folder-proposal { max-width:min(256px,100%); }')
+})

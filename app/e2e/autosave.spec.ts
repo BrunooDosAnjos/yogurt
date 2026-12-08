@@ -55,11 +55,15 @@ test('failed My notes saves retain exact text across navigation and reload; Copy
     await page.getByTestId('transcript-panel').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
     const transcript = (await page.getByTestId('transcript-panel').boundingBox())!
     expect(transcript.y).toBeGreaterThanOrEqual(40)
-    // Sidebar collapse can rewrap the warning after resize; compare both live bounds together.
-    await expect.poll(() => page.getByTestId('transcript-panel').evaluate(el => {
+    // The transcript grows inside the page scroller; its visible viewport must clear the warning.
+    await expect.poll(() => page.getByTestId('note-page-scroll').evaluate(el => {
       const warning = document.querySelector('[data-testid="note-save-status"]')!.getBoundingClientRect()
       return el.getBoundingClientRect().bottom - warning.top
     })).toBeLessThanOrEqual(0)
+    expect(await page.getByTestId('note-save-retry').evaluate(el => {
+      const b = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
+    })).toBe(true)
     await page.getByTestId('note-notes-tab').click()
     await expect(page.getByTestId('note-mine')).toHaveText(latest)
     await page.getByTestId('chat-open').click()
