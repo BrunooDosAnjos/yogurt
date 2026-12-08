@@ -111,6 +111,12 @@ it.each([
   expect(preventDefault).not.toHaveBeenCalled()
 })
 
+it('keeps a portaled menu entry at its own corner instead of inheriting the anchor offset', () => {
+  const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
+  expect(css).toContain('.popup-layer>.menu-entry { --transform-origin:top right; }')
+  expect(css).toContain('.popup-layer[data-side=top]>.menu-entry { --transform-origin:bottom right; }')
+})
+
 it('focuses a metadata card when the portal actually mounts and removes its outside listener on exit', () => {
   const addEventListener = vi.fn(), removeEventListener = vi.fn(), focus = vi.fn(), close = vi.fn()
   vi.stubGlobal('document', { addEventListener, removeEventListener })

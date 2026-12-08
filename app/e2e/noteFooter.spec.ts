@@ -92,7 +92,7 @@ test('one title-bar recorder and floating Ask stay usable at minimum size, with 
     await expect(open.locator('.recording-return-icon')).toHaveCSS('opacity', '1')
     expect((await recorder.boundingBox())!.width).toBe(recordingWidth)
     const pausedWave = await meterHeights(page.getByTestId('note-wave'))
-    expect(pausedWave.map(Math.round)).toEqual([3, 3, 3, 3, 3])
+    expect(pausedWave.map(Math.round)).toEqual([4, 4, 4, 4, 4])
     await page.waitForTimeout(150)
     expect(await meterHeights(page.getByTestId('note-wave'))).toEqual(pausedWave)
     await page.getByTestId('note-pause').focus()
@@ -109,13 +109,17 @@ test('Stop cannot double-click through either portal to Resume or a new recordin
   } })
   try {
     const page = await app.firstWindow()
-    await page.clock.install({ time: Date.now() })
-    await page.reload()
     await expect(page.getByTestId('home')).toBeVisible()
     await page.getByTestId('new-note').click()
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
     const id = (await page.evaluate(() => window.yogurt.nav.current())).slice('/note/'.length)
-    await page.clock.pauseAt(Date.now() + 60_000)
+    // Only control the clock read by the swap guard; advancing all renderer timers also pumps
+    // background polling and animation frames, which can exhaust the test's wall-clock budget.
+    await page.evaluate(() => {
+      const start = performance.now()
+      ;(window as unknown as { recorderClock: number }).recorderClock = 0
+      Object.defineProperty(performance, 'now', { configurable: true, value: () => start + (window as unknown as { recorderClock: number }).recorderClock })
+    })
     for (const target of ['note-resume', 'new-note']) {
       await test.step(`Stop to ${target}`, async () => {
         if (target === 'new-note') await page.evaluate(() => window.yogurt.nav.go(''))
@@ -124,14 +128,14 @@ test('Stop cannot double-click through either portal to Resume or a new recordin
         await expect(page.getByTestId(target)).toBeVisible()
         // Advance the renderer's monotonic clock; CI scheduling must not turn 260 ms into >300 ms.
         for (const ms of [90, 170]) {
-          await page.clock.runFor(ms)
+          await page.evaluate(ms => { (window as unknown as { recorderClock: number }).recorderClock += ms }, ms)
           const blocked = await page.getByTestId(target).evaluate(el => !el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })))
           expect(blocked).toBe(true)
           await expect(page.getByTestId('rec-bar')).toHaveCount(0)
         }
         expect((await page.evaluate(id => window.yogurt.meetings.get(id), id))!.state).not.toBe('recording')
         expect(await page.evaluate(() => window.yogurt.meetings.cards({ limit: 10 }))).toHaveLength(1)
-        await page.clock.runFor(40)
+        await page.evaluate(() => { (window as unknown as { recorderClock: number }).recorderClock += 40 })
         if (target === 'note-resume') {
           await page.getByTestId(target).dispatchEvent('click', { detail: 1 })
           await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')

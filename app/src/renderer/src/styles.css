@@ -310,7 +310,10 @@ html.widget, html.dictation, .widget-pill[data-illustration] { --pill:#232326;--
 /* The card may focus a name on open. Always reveal an action that receives focus itself. */
 .person-row:hover .person-action, .person-row:has([data-focus-ring]) .person-action, .person-action:focus { opacity: 1; }
 .menu-entry { transform-origin:var(--transform-origin, top right); }
+/* Positioning offsets must not change the existing menu's corner-based entry. */
+.popup-layer>.menu-entry { --transform-origin:top right; }
 .popup-layer>.people-card { --people-available-height:var(--available-height); }
+.popup-layer[data-side=top]>.menu-entry { --transform-origin:bottom right; }
 /* Menus share the floating surface in each theme. */
 .menu-entry[role="menu"] { color:var(--ink);border-color:var(--line);border-radius:9px;padding:5px;background:var(--float);box-shadow:var(--shadow); }
 .menu-entry[role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) { min-height:32px;border-radius:5px;padding:6px 9px;font-size:12px;line-height:20px; }

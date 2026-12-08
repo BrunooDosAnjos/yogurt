@@ -135,7 +135,7 @@ it.each([false, true])('starts a different reading panel at its top only when sw
   expect(scrollIntoView).not.toHaveBeenCalled()
 })
 
-it.each(['recording', 'paused', 'transcribing', 'summarizing', 'done'] as const)('keeps reading tools on Transcript and shows language only when available: %s', async phase => {
+it.each(['recording', 'paused', 'transcribing', 'summarizing', 'done'] as const)('keeps reading tools on Transcript and keeps the language choice available for the next recording: %s', async phase => {
   const live = phase === 'recording' || phase === 'paused'
   meeting = { ...meeting, state: live ? 'recording' : phase === 'done' ? 'done' : 'stopped', paused: phase === 'paused' || undefined }
   notes = { ...notes, status: live ? 'idle' : phase === 'done' ? 'done' : 'waiting', step: phase === 'transcribing' ? 'transcribing' : undefined, enhanced: phase === 'done' ? 'Summary.' : null }
@@ -144,7 +144,7 @@ it.each(['recording', 'paused', 'transcribing', 'summarizing', 'done'] as const)
   ;(find(tree, 'note-transcript-toggle')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
   await render()
   expect(find(tree, 'note-primary-tools')).toBeDefined()
-  expect(!!find(tree, SpokenMenu)).toBe(live || phase === 'done')
+  expect(find(tree, SpokenMenu)).toBeDefined()
   ;(find(tree, 'note-notes-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
   await render()
   expect(find(tree, 'note-primary-tools')).toBeUndefined()
