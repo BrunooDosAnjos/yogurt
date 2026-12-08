@@ -171,8 +171,8 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .workspace[data-sidebar-motion=true] .workspace-toolbar { transition:padding-inline-start 200ms cubic-bezier(.22,1,.36,1); }
 .workspace button:focus-visible { outline:2px solid var(--focus);outline-offset:2px; }
 .workspace-button.primary { background-color:var(--primary);background-image:linear-gradient(180deg,#FFFFFF14,transparent 55%,#0000000A);border-color:#00000014;color:var(--primary-ink);box-shadow:inset 0 1px 0 #FFFFFF29,0 1px 2px #00000024; }
-.workspace-button.primary:hover:not(:disabled) { background-color:var(--primary-hover); }
-.workspace-button.primary:active:not(:disabled) { background-image:none;box-shadow:inset 0 1px 2px #00000033; }
+.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:hover:not(:disabled) { background-color:var(--primary-hover); }
+.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { background-image:none;box-shadow:inset 0 1px 2px #00000033; }
 .recording-split { display:flex;min-width:0;max-width:min(100%,276px); }
 .recording-main { flex:0 1 auto;min-width:0; }
 .recording-main>svg { flex:none; }
@@ -804,8 +804,8 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 
 .note-reading-frame[data-resetting=true] .note-reading-clip { visibility:hidden; }
 .workspace-button.primary { transition:background-color var(--dur-micro) ease,color var(--dur-micro) ease,box-shadow var(--dur-micro) ease,transform var(--dur-micro) var(--ease-out); }
-.workspace-button.primary:active:not(:disabled) { transform:scale(.97); }
-@media (prefers-reduced-motion:reduce) { .workspace-button.primary { transition:none; } .workspace-button.primary:active:not(:disabled) { transform:none; } }
+.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { transform:scale(.97); }
+@media (prefers-reduced-motion:reduce) { .workspace-button.primary { transition:none; } .recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { transform:none; } }
 
 .workspace-corner { display:flex;align-items:center;min-height:var(--workspace-footer-height);border-top:0;padding-top:1px;margin-top:9px;margin-inline:calc(-1 * var(--sidebar-inset));padding-inline:calc(var(--sidebar-inset) + var(--nav-inset) - 6px); }
 .workspace-icon.corner-trigger { position:relative;width:28px;height:28px;flex:none;display:grid;place-items:center; }

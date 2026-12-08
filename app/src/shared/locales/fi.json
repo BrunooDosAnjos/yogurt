@@ -28,7 +28,6 @@
   "Go to {date}": "Siirry päivään {date}",
   "Resume notes · {title}": "Jatka muistiinpanoja · {title}",
   "Take notes · {title}": "Tee muistiinpanoja · {title}",
-  "Take notes · {count} now": "Tee muistiinpanoja · {count} käynnissä",
   "Now": "Nyt",
   "in {count} min": "{count} min kuluttua",
   "No matching meetings with {name}.": "Ei vastaavia kokouksia henkilön {name} kanssa.",
