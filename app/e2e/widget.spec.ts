@@ -139,6 +139,9 @@ test('each visible recorder frame fits its contents across hover, mute and unmut
       const errors = new Set<string>(), seen = new Set<string>(), clipped: unknown[] = []
       const header = ['logo', 'widget-wave', 'widget-time'].map(id => el.querySelector(`[data-testid="${id}"]`))
       const sample = () => {
+        // Focus/reveal during the morph must not scroll the shell, even while its preview overflows.
+        el.scrollTo({ left: el.scrollWidth, top: el.scrollHeight, behavior: 'instant' })
+        if (el.scrollLeft !== 0 || el.scrollTop !== 0) errors.add('recorder shell scrolled')
         const open = el.dataset.open === 'true', bounds = el.getBoundingClientRect()
         const timer = el.querySelector('.widget-time')
         const mark = el.querySelector('[data-testid="logo"]')!.getBoundingClientRect()
@@ -160,6 +163,7 @@ test('each visible recorder frame fits its contents across hover, mute and unmut
             errors.add(`header clipped: ${name} by ${over.toFixed(2)}px, ${label}${moving ? ', moving' : ''}`)
             if (clipped.length < 60) clipped.push({ name, label, at: performance.now(), bounds: bounds.toJSON(), content: box.toJSON(),
               overflow: { left: bounds.left - box.left, right: box.right - bounds.right, top: bounds.top - box.top, bottom: box.bottom - bounds.bottom },
+              scroll: { left: el.scrollLeft, top: el.scrollTop, width: el.scrollWidth, height: el.scrollHeight },
               readout: el.querySelector('.widget-readout')!.getBoundingClientRect().toJSON(),
               animations: el.getAnimations({ subtree: true }).map(a => ({ time: a.currentTime, state: a.playState, target: (a.effect as KeyframeEffect | null)?.target?.getAttribute('class') })),
             })
