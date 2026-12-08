@@ -310,6 +310,7 @@ html.widget, html.dictation, .widget-pill[data-illustration] { --pill:#232326;--
 /* The card may focus a name on open. Always reveal an action that receives focus itself. */
 .person-row:hover .person-action, .person-row:has([data-focus-ring]) .person-action, .person-action:focus { opacity: 1; }
 .menu-entry { transform-origin:var(--transform-origin, top right); }
+.popup-layer>.people-card { --people-available-height:var(--available-height); }
 /* Menus share the floating surface in each theme. */
 .menu-entry[role="menu"] { color:var(--ink);border-color:var(--line);border-radius:9px;padding:5px;background:var(--float);box-shadow:var(--shadow); }
 .menu-entry[role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) { min-height:32px;border-radius:5px;padding:6px 9px;font-size:12px;line-height:20px; }
@@ -653,12 +654,22 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .document-main { background: var(--bg); }
 .document-body { padding-top: 86px; }
 .document-meta { padding-bottom:18px; }
-.note-layout { min-height:0; }
+.note-layout { min-height:0;--note-property-gap:13px;--note-tab-gap:15px; }
 .note-page-width { width:100%;max-width:860px;margin-inline:auto;padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.note-header { flex:none;padding-top:16px;padding-bottom:12px; }
-.note-metadata .note-chip { font-size:12px;line-height:18px; }
-.note-metadata { display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0; }
-.note-meta-row { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:4px; }
+.note-header { flex:none;padding-top:16px; }
+.note-properties { margin-top:var(--note-property-gap);font-size:14px;line-height:20px; }
+.note-properties>div { display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;min-height:40px;padding-block:3px; }
+.note-properties dt { color:var(--muted); }
+.note-properties dd { margin:0;min-width:0; }
+.note-properties .note-chip { display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;min-height:30px;height:auto;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;box-shadow:none;color:var(--ink);font-size:14px;line-height:20px; }
+.note-properties .note-chip:hover { background:var(--control-hover); }
+.note-properties .note-chip:active { background:var(--control-pressed); }
+.note-properties :is([data-testid=note-attendees-summary],[data-testid=note-folders]) { min-width:0;max-width:100%; }
+.note-properties [data-testid=note-attendees-summary]>span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+@media (max-height:640px) {
+  .note-layout { --note-property-gap:10px;--note-tab-gap:10px; }
+  .note-properties>div { min-height:36px; }
+}
 .note-header-actions { display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-inline-start:auto; }
 /* Reserve both localized labels so the chips and Share keep their positions at the cutoff. */
 .note-resume-slot { display:grid;align-items:center;justify-items:end; }
@@ -676,9 +687,9 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
   .note-recorder-controls .recording-wave { transition:color var(--dur-micro) ease; }
 }
 .note-elapsed { font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap; }
-.note-tabs-header { flex:none;padding-top:22px; }
+.note-tabs-header { flex:none;padding-top:var(--note-tab-gap);container:note-tabs / inline-size; }
 .note-primary-tabs { position:relative;display:flex;gap:24px;border-bottom:1px solid var(--line); }
-.note-primary-tabs [role=tab] { display:flex;align-items:center;gap:4px;height:36px;padding-inline:4px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:500; }
+.note-primary-tabs [role=tab] { display:flex;align-items:center;gap:4px;height:40px;padding:0 0 2px;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;font-weight:500; }
 .note-primary-tabs [role=tab][aria-selected=true] { color:var(--ink); }
 .summary-writing-mark { flex:none;width:9px;height:9px;margin-inline-start:2px;border:1.5px solid var(--muted);border-inline-end-color:transparent;border-radius:50%; }
 @media (prefers-reduced-motion:no-preference) { .summary-writing-mark { animation:icon-spin 1.3s linear infinite; } }
@@ -692,10 +703,10 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-panels { display:flex;flex:1 0 auto;min-width:0;min-height:0;contain:layout; }
 /* Like the shared page: the content passes under a solid header and a 20px tab fade. */
 @media (min-height:30rem) {
-  .note-page-scroll { scroll-padding-block-start:calc(var(--note-heading-height) + var(--note-tabs-height)); }
+  .note-page-scroll { scroll-padding-block-start:calc(var(--note-heading-height) + var(--note-property-gap) + var(--note-tabs-height)); }
   .note-header,.note-tabs-header { position:sticky;background:var(--bg);box-shadow:-1.25rem 0 var(--bg),1.25rem 0 var(--bg); }
   .note-header { inset-block-start:0;z-index:6; }
-  .note-tabs-header { inset-block-start:calc(var(--note-heading-height) - 22px);z-index:2; }
+  .note-tabs-header { inset-block-start:calc(var(--note-heading-height) + var(--note-property-gap) - var(--note-tab-gap));z-index:2; }
   .note-primary-tabs::after { content:'';position:absolute;inset:calc(100% + 1px) -1.25rem auto;block-size:20px;background:linear-gradient(var(--bg),transparent);pointer-events:none; }
 }
 @media (forced-colors:active) { .note-primary-tabs::after { display:none; } }
@@ -848,7 +859,7 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .transcript-find:dir(rtl)[data-open=true] :is(.transcript-find-clip,.transcript-search-field) { transform:none; }
 .note-primary-tools [data-find-below=true] .transcript-find { clip-path:inset(-4px -4px -48px -600px); }
 .note-primary-tools [data-find-below=true] .transcript-find:dir(rtl) { clip-path:inset(-4px -600px -48px -4px); }
-.note-primary-tools [data-find-below=true] .transcript-find-clip { top:40px;width:min(376px,calc(100vw - 60px)); }
+.note-primary-tools [data-find-below=true] .transcript-find-clip { top:40px;width:min(376px,var(--note-tools-width,calc(100vw - 60px))); }
 /* The lowered search field must also clear the first line, which cannot scroll above the page start. */
 .note-page-scroll:has([data-find-below=true] .transcript-find[data-open=true]) .transcript-inline [data-testid=transcript] { padding-top:58px; }
 @media(prefers-reduced-motion:reduce) { .transcript-find[data-open] :is(.transcript-find-trigger,.transcript-find-clip,.transcript-search-field,.transcript-find-results,.transcript-find-close) { transition:none; } }
@@ -858,7 +869,6 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 @media (max-width: 600px) {
   .window-wordmark { display: none; }
   .note-header .note-title-type { font-size:23px; }
-  .note-meta-row { gap:8px;margin-top:10px; }
   .note-header-actions { gap:8px; }
   .note-primary-tabs { margin-top:12px;gap:16px;flex-wrap:wrap; }
   .note-primary-tools { max-width:100%; }
@@ -931,11 +941,13 @@ html:not(.widget) button:focus-visible, html:not(.widget) input:focus-visible { 
 .line-who[data-folder-color=violet] { background:var(--bg);border-radius:4px; }
 
 /* Calendar linking lives in the date popover; attendee editing stays in People. */
-.note-date-anchor { min-width:0;max-width:min(100%, 17rem); }
+.note-date-anchor { min-width:0;max-width:100%; }
 .note-date-chip { max-width:100%;white-space:nowrap; }
-.note-date-chip>:not(.note-date-chip-name) { flex:none; }
+.note-date-chip-icon { display:grid;place-items:center;width:14px;flex:none; }
+.note-date-chip-label { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.note-date-chip-time { color:var(--muted); }
 .note-date-chip-dot { width:6px;height:6px;border-radius:50%;flex:none; }
-.note-date-chip-name { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+.note-date-chip-name { font-weight:500; }
 .note-date-card { --note-date-ms:var(--dur-base);--note-date-ease:var(--ease-out); }
 .note-date-swap { position:relative;overflow:hidden; }
 .note-date-retiring { position:absolute;inset:0 0 auto;pointer-events:none; }
@@ -1267,3 +1279,12 @@ button.primary:disabled { background:var(--control);border-color:transparent;box
 .dictation-text { margin:0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere; }
 .dictation-actions { flex:none;display:flex;align-items:center;gap:2px; }
 .dictation-actions .ghost-btn { width:28px;height:28px;display:grid;place-items:center;border-radius:6px; }
+
+/* Two side panels can leave less than 300px for tabs; keep each action reachable. */
+@container note-tabs (width < 300px) {
+  .note-primary-tabs { gap:12px; }
+  .note-primary-tabs [role=tab] { display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .note-primary-tools { flex:none;gap:4px;min-width:0; }
+  .note-primary-tools [data-testid=spoken-chip] { width:20px;padding-inline:2px; }
+  .note-primary-tools [data-testid=spoken-chip]>span { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+}
