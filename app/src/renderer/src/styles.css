@@ -656,6 +656,7 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-properties .note-chip { display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;min-height:30px;height:auto;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;box-shadow:none;color:var(--ink);font-size:14px;line-height:20px; }
 .note-properties .note-chip:hover { background:var(--control-hover); }
 .note-properties .note-chip:active { background:var(--control-pressed); }
+.note-properties .note-folder-proposal { max-width:min(256px,100%); }
 .note-properties :is([data-testid=note-attendees-summary],[data-testid=note-folders]) { min-width:0;max-width:100%; }
 .note-properties [data-testid=note-attendees-summary]>span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 @media (max-height:640px) {
