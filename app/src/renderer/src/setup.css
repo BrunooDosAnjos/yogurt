@@ -154,7 +154,10 @@
 
 /* The checklist uses the same row geometry and hover as its sidebar neighbours. */
 .finish-setup { z-index:80;position:fixed;inset:auto;margin:0;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 160px);overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--float);color:var(--ink);box-shadow:var(--shadow);padding:0; }
+/* The card border occupies 1px of the nav inset, so icons and labels keep their columns. */
+.setup-checklist-trigger.announcement-card { flex-direction:row;height:35px;padding:0 calc(var(--nav-inset) - 1px); }
 .setup-checklist-trigger>span { flex:1; }
+.setup-checklist-trigger .search-group-count { corner-shape:squircle; }
 .settings-calendar-dot { flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted); }
 .settings-calendar-choice { cursor:pointer; }
 
