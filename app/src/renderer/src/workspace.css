@@ -8,7 +8,10 @@
 /* One stationary drag region; later no-drag controls cut holes in it for native clicks. */
 .workspace-window-bar { width:inherit;min-width:var(--window-bar-min);position:absolute;left:0;top:0;height:52px;z-index:55;background:transparent; }
 .workspace-drag-region { position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none;border-bottom:1px solid var(--line); }
-.workspace-sidebar-toggle { position:absolute;left:88px;top:13px;-webkit-app-region:no-drag; }
+/* Native Mac buttons start at 20px and are 14px tall; other chrome uses the 52px bar's centre. */
+:root { --titlebar-center:27px; }
+:root[data-chrome=overlay],:root[data-fullscreen] { --titlebar-center:26px; }
+.workspace-sidebar-toggle { position:absolute;left:88px;top:calc(var(--titlebar-center) - 14px);-webkit-app-region:no-drag; }
 .workspace:dir(rtl) .workspace-window-bar { width:var(--window-bar-min); }
 .workspace:dir(rtl).sidebar-collapsed .workspace-toolbar { left:0;right:0;padding-left:var(--window-bar-min);padding-right:24px; }
 .workspace [hidden] { display:none!important; }
@@ -155,10 +158,13 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .workspace-content { position:relative;z-index:1;contain:layout;flex:1;min-width:0;height:100%;background:var(--reading-surface);container-type:inline-size; }
 .workspace-content>.bg-bg,.workspace-content .document-main { background:transparent; }
 .document-body { padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;gap:12px;padding:0 17px 0 24px;border-bottom:1px solid var(--line);background:transparent;container:recorder-bar / inline-size; }
+.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;gap:12px;padding:calc(2 * var(--titlebar-center) - 51px) 17px 0 24px;border-bottom:1px solid var(--line);background:transparent;container:recorder-bar / inline-size; }
 .workspace-breadcrumb { display:flex;flex:1;overflow:hidden;gap:9px;align-items:center;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap; }
 .workspace-breadcrumb>svg { flex:none; }
 .workspace-breadcrumb>[aria-current] { color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis; }
+/* Keep room for accents and descenders while centring the capitals. */
+.workspace-breadcrumb>[aria-current],.workspace-toolbar .recording-label { text-box:trim-both cap alphabetic;padding-block:.5em; }
+.workspace-toolbar button { text-box:trim-both cap alphabetic; }
 .workspace-history { display:flex;gap:2px;flex:none; }
 .workspace-history button:disabled { opacity:.3;background:transparent; }
 /* Keep chrome edge-to-edge while the canvas moves; only the controls need clearance. */
@@ -738,7 +744,7 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
    so the toolbar stops short of them. No native glass there: the chrome is opaque. */
 :root[data-chrome=overlay] { --controls-start:env(titlebar-area-x,0px);--controls-end:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)); }
 :root[data-chrome=overlay] .workspace { --window-bar-min:calc(56px + var(--controls-start));--chrome-glass:var(--chrome); }
-:root[data-chrome=overlay] .workspace-sidebar-toggle { left:calc(14px + var(--controls-start));top:12px; }
+:root[data-chrome=overlay] .workspace-sidebar-toggle { left:calc(14px + var(--controls-start)); }
 :root[data-chrome=overlay] .workspace-toolbar { right:var(--controls-end); }
 /* In RTL the gap already clears part of the native inset, including during collapse. */
 :root[data-chrome=overlay] .workspace:dir(rtl) .workspace-toolbar { right:max(0px,calc(var(--controls-end) - (100vw - 100cqw))); }
