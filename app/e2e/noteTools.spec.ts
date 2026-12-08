@@ -14,7 +14,7 @@ test('meeting tools expose all copy choices, an anchored search, and a multiline
     await page.reload()
     await page.getByTestId('past-note').click()
     const share = page.getByTestId('share-button')
-    await expect(page.locator('.note-header').getByTestId('share-button')).toHaveText('Share')
+    await expect(page.locator('#workspace-note-actions').getByTestId('share-button')).toHaveText('Share')
     await share.click()
     await expect(page.getByTestId('share-menu').getByRole('menuitem')).toHaveText(['Copy summary', 'Copy my notes', 'Copy transcript', 'Save Markdown…'])
     await expect(page.getByTestId('share-copy-summary')).toBeFocused()
@@ -77,12 +77,18 @@ test('meeting tools expose all copy choices, an anchored search, and a multiline
       const openBox = (await field.boundingBox())!
       const tabBoxes = await page.locator('.note-primary-tabs [role=tab]').evaluateAll(tabs => tabs.map(tab => { const r=tab.getBoundingClientRect();return { top:r.top,bottom:r.bottom,left:r.left,right:r.right } }))
       expect(tabBoxes.every(tab => openBox.y >= tab.bottom || openBox.x >= tab.right || openBox.x + openBox.width <= tab.left)).toBe(true)
-      const available = (await page.locator('.note-primary-tools').boundingBox())!.width
+      const available = (await page.locator('.note-transcript-tools').boundingBox())!.width
       const minimum = Math.max(240, (await page.locator('.transcript-find-controls').boundingBox())!.width + 76)
       if (available >= minimum) {
         expect(openBox.y).toBeLessThan(tabBoxes[0].bottom)
         expect(openBox.width).toBeCloseTo(Math.min(376, available), 1)
       } else expect(openBox.y).toBeGreaterThanOrEqual(tabBoxes[0].bottom)
+      const language = (await page.getByTestId('spoken-chip').boundingBox())!
+      expect(openBox.y >= language.y + language.height || openBox.x >= language.x + language.width).toBe(true)
+      await page.getByTestId('spoken-chip').click()
+      await expect(page.getByTestId('spoken-menu')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('spoken-menu')).toHaveCount(0)
       const blocked = await page.locator('.note-meta-row button').evaluateAll(buttons => buttons.flatMap(button => {
         const r = button.getBoundingClientRect()
         if (!r.width || !r.height) return []

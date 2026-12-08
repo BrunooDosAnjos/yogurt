@@ -5,17 +5,17 @@ import { transcriptionBusy } from '../../../shared/transcription'
 import { citationTargetIndex } from '../../../shared/citations'
 import { NoteReadingPane } from '../components/NoteReadingPane'
 import type { LibrarySource } from '../../../shared/types'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { Loading } from '../components/Loading'
 import { LoadingContent } from '../components/LoadingContent'
-import { motion, usePopoverPresence, useReducedMotion } from '../motion'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { motion, useReducedMotion } from '../motion'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useBoundaryTime } from '../dates'
 import { resumesNote } from '../../../shared/agendaNote'
 import { useScrollMemory } from '../useScrollMemory'
-import { Lock, RotateCcw, Trash2, Mic, Pause, Play, X, FileText } from '../components/Icons'
+import { RotateCcw, Trash2, Mic, Loader, X, FileText } from '../components/Icons'
 import { attendeeMembership } from '../../../shared/people'
-import type { MeetingView, NoteSaveResult, NoteSide, NoteView, SetupState, WidgetView } from '../../../shared/types'
+import type { MeetingView, NoteSaveResult, NoteSide, NoteView, SetupState } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
 import { osWords } from '../keys'
 import { Modal, ModalClose } from '../components/Modal'
@@ -25,11 +25,9 @@ import { Editor } from '../components/Editor'
 import { mergeNoteView } from '../noteMerge'
 import { Transcript } from '../components/Transcript'
 import { Ask } from '../components/Chat'
-import { LevelBars } from '../components/LevelBars'
-import { RecordingTime } from '../components/RecordingTime'
-import { MicToggle, MicFeedback } from '../components/MicToggle'
-import { RecordingAction } from '../components/RecordingAction'
+import { MicFeedback } from '../components/MicToggle'
 import { useRecordingControls } from '../useRecordingControls'
+import { RecorderContext } from '../recorder'
 import { ShareMenu } from '../components/ShareMenu'
 import { NoteMenu, summaryAction } from '../components/NoteMenu'
 import { DeleteNote } from '../components/DeleteNote'
@@ -45,10 +43,6 @@ import { SpokenMenu } from '../components/SpokenMenu'
 import { RecordingHint } from '../components/RecordingHint'
 import { FolderChip, FolderPicker, type FolderSuggestion } from '../components/FolderPicker'
 import { FolderName } from '../components/FolderDialogs'
-import { Swap } from '../components/Swap'
-import { StopIcon } from '../components/StopIcon'
-
-const RECORDING_CONTROL_TREATMENT: 'neutral-icons' | 'accent-icons' | 'word' = 'neutral-icons'
 
 /** A revision is dirty until main acknowledges it; failed text also remains there across navigation/reload. */
 function useAutosave(id: string, side: NoteSide, text: string, saved?: NoteSaveResult) {
@@ -82,6 +76,17 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   useEffect(() => { if (m) onTitleChange({ id: m.id, title: m.title }) }, [m?.id, m?.title, onTitleChange])
   const [retryingStop, setRetryingStop] = useState(false)
   const [starting, setStarting] = useState(false)
+  const [resumeQueued, setResumeQueued] = useState(false)
+  const resuming = useRef(false)
+  const mounted = useRef(true)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  const session = useContext(RecorderContext)
+  const [toolbar, setToolbar] = useState<HTMLElement | null>(null)
+  const [pageActions, setPageActions] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    setToolbar(document.getElementById('workspace-actions'))
+    setPageActions(document.getElementById('workspace-note-actions'))
+  }, [])
   const preCall = usePreCall(id)
   const [stopRequested, setFinishing] = useState(false)
   const [startFailed, setStartFailed] = useState(false)
@@ -127,6 +132,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
    * page has already moved to Summary at Stop; only the words say so, in place.
    */
   const finishingTranscript = notes?.status === 'waiting' && notes.step === 'transcribing'
+  const summaryRunning = summaryPending && !finishingTranscript
   // Reduced motion selects Summary in the very render that first exposes its tab.
   const instantSummary = finishRequested && hasEnhanced && !waitingForTranscript && reducedMotion
   const view = instantSummary ? 'enhanced' : viewState
@@ -162,7 +168,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const current = useRef<NoteView | undefined>(undefined)
   const changeMine = useRef<(md: string) => void>(() => {})
   /** what the recorder has to say right now (a hint, a hiccup), shown under the note too */
-  const [recorder, setRecorder] = useState<WidgetView | null>(null)
+  const recorder = session?.view?.meetingId === id ? session.view : null
   const hint = recorder?.note
   const sourceDone = useRef<number | undefined>(undefined)
   useEffect(() => {
@@ -181,17 +187,12 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     if (next) setM(next)
   }
   const stopRecording = (pointer: boolean) => {
-    if (!controls.stop()) return
-    requestFinish(true); picked.current = true; setView('mine'); setFinishing(true); setTabPointer(pointer)
+    session?.stop(id, pointer)
   }
   useEffect(() => {
-    let current = true, updated = false
-    setRecorder(null)
-    const take = (v: WidgetView | null) => setRecorder(v && v.meetingId === id ? v : null)
-    const off = window.yogurt.widget.onState(v => { updated = true; take(v) })
-    void window.yogurt.widget.state().then(v => { if (current && !updated) take(v) })
-    return () => { current = false; off() }
-  }, [id])
+    if (session?.stopped?.id !== id) return
+    requestFinish(true); picked.current = true; setView('mine'); setFinishing(true); setTabPointer(session.stopped.pointer)
+  }, [id, session?.stopped])
 
   useEffect(() => {
     let version = 0
@@ -277,11 +278,26 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const resumeHandled = useRef(false)
   useEffect(() => {
     if (!onResumeRequested) { resumeHandled.current = false; return }
-    if (resumeHandled.current || !m || !notes || summarizing || starting || m.stopSavePending) return
+    if (resumeHandled.current || !m || !notes || starting || m.stopSavePending) return
     resumeHandled.current = true
     onResumeRequested()
     if (m.trashedAt == null && !m.stopSavePending && (m.state === 'stopped' || m.state === 'done')) void resumeRecording()
-  }, [onResumeRequested, m, notes, summarizing, starting])
+  }, [onResumeRequested, m, notes, starting])
+  useEffect(() => {
+    if (!resumeQueued || resuming.current || !m || m.state === 'recording' || transcriptionBusy(m.transcriptionState)) return
+    if (m.stopSavePending || m.trashedAt != null || !resumesNote(m)) {
+      setResumeQueued(false); setStarting(false); setResumeFailed(true); return
+    }
+    resuming.current = true
+    void window.yogurt.meetings.resume(id).then(result => {
+      if (!mounted.current) return
+      if ('error' in result) setResumeFailed(true)
+      else { requestFinish(false); setEditedHere(false) }
+    }).catch(() => { if (mounted.current) setResumeFailed(true) }).finally(() => {
+      resuming.current = false
+      if (mounted.current) { setResumeQueued(false); setStarting(false) }
+    })
+  }, [id, resumeQueued, m])
 
   const [hasAudio,setHasAudio]=useState(false)
   useEffect(()=>{let active=true;const load=()=>void window.yogurt.audio.tracks(id).then(tracks=>{if(active)setHasAudio(!!tracks.length)});load();const off=window.yogurt.meetings.onChange(load);return()=>{active=false;off()}},[id])
@@ -295,19 +311,16 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   }, [m, id, waitingForTranscript])
   const resumeUntil = Math.max(m?.eventEndedAt ?? 0, m?.endedAt == null ? 0 : m.endedAt + 10 * 60_000)
   const recent = useBoundaryTime(resumeUntil) < resumeUntil
-  const finished = !!m && (m.state === 'stopped' || m.state === 'done') && !finishing && !m.stopSavePending && m.trashedAt == null
-  const resumable = finished && resumesNote(m) && !transcriptionBusy(m.transcriptionState)
-  const headerAction = finished && summaryPending ? !finishingTranscript && 'stop' : resumable && recent ? 'resume' : false
-  const actionPresence = usePopoverPresence(headerAction, !reducedMotion, 150)
+  const stoppedHere = session?.stopped?.id === id
+  const finished = !!m && (m.state === 'stopped' || m.state === 'done' || stoppedHere) && !m.stopSavePending && m.trashedAt == null
+  const resumable = finished && m?.source !== 'audio-file'
+  const headerResume = resumable && !session?.recording && (recent || stoppedHere && m?.state === 'recording')
   const readFailed = meetingReadFailed || notesReadFailed
   if (!m || !notes) return readFailed ? <ReadError testId="note-read-error" retry={retryRead} /> : <LoadingContent pending skeleton={<Loading layout="note" />} className="loading-note-frame" />
   const recording = m.state === 'recording'
   /** in the Trash: it can be read and restored, not recorded into */
   const trashed = m.trashedAt != null
-  const minutes = m.endedAt ? Math.max(1, Math.round((m.durationMs ?? (m.endedAt - m.startedAt)) / 60_000)) : null
   const shown = hasEnhanced ? view : 'mine'
-  const stopAction = actionPresence.value === 'stop'
-  const resumeLabel = stopAction ? t('Stop summarizing') : t('Resume recording')
 
   const pick = (v: 'mine' | 'enhanced') => { picked.current = true; setView(v); mineSave.flush(); enhancedSave.flush() }
   const pickPrimary = (next: 'transcript' | 'notes', pointer = false) => {
@@ -359,16 +372,13 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     finally { setStarting(false) }
   }
   const resumeRecording = async (confirmed = false) => {
-    if (starting || summarizing) return
+    if (starting) return
     if ((notes.edited || editedHere) && !confirmed) { setResumeConfirm(true); return }
     setResumeConfirm(false); setStarting(true); setResumeFailed(false)
     try {
-      if (!await saveAll()) return
-      const result = await window.yogurt.meetings.resume(id)
-      if ('error' in result) setResumeFailed(true)
-      else { requestFinish(false); setEditedHere(false) }
-    } catch { setResumeFailed(true) }
-    finally { setStarting(false) }
+      if (!await saveAll()) { setStarting(false); return }
+      if (mounted.current) setResumeQueued(true)
+    } catch { setResumeFailed(true); setStarting(false) }
   }
   const saveStatus = mineSave.status === 'failed' || enhancedSave.status === 'failed' ? 'failed'
     : mineSave.status === 'saving' || enhancedSave.status === 'saving' ? 'saving' : 'saved'
@@ -403,13 +413,27 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
           <ModalClose data-dialog-cancel data-testid="resume-cancel" className="workspace-button">{t('Cancel')}</ModalClose>
         </div>
       </Modal>}
-      <div data-testid="note-topbar" className="note-topbar no-drag fixed end-4 top-[10px] z-[60]">
-          <NoteMenu key={id} recordingActions={recording && !finishing ? { paused: !!m.paused, busy: pausing, pause: () => { void togglePause() }, stop: stopRecording } : undefined} onResume={resumable && !recent ? () => void resumeRecording() : undefined} resumeDisabled={starting || summaryPending}
+      {pageActions && createPortal(<div data-testid="note-topbar" className="note-header-actions">
+        {(transcribing || finishingTranscript || finishing || stoppedHere && recording || summaryRunning) && !trashed && <TranscriptionControl
+          state={transcribing ? m.transcriptionState! : undefined} summarizing={!transcribing && !finishingTranscript && !finishing && !recording && summaryRunning}
+          onStop={() => void (transcribing ? window.yogurt.transcript.stop(id) : window.yogurt.notes.stop(id)).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") }))} />}
+        <ShareMenu id={id} shown={shown} status={notes.status} hasEnhanced={notes.enhanced != null} beforeUse={saveAll} />
+          <NoteMenu key={id} recordingActions={recording && !stoppedHere ? { paused: !!m.paused, busy: pausing, pause: () => { void togglePause() }, stop: stopRecording } : undefined} onResume={resumable && !headerResume ? () => void resumeRecording() : undefined} resumeDisabled={starting}
             transcription={{reason:transcriptReason,run:()=>void runTranscript(true)}} generation={generation} hasSummary={hasSummary} edited={notes.edited || editedHere} rewriteOpen={rewriteOpen} setRewriteOpen={setRewriteOpen}
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
-      </div>
-      <div className="note-layout relative flex min-w-0 flex-1 flex-col" data-tab-pointer={tabPointer}>
+      </div>, pageActions)}
+      {toolbar && !session?.recording && createPortal(<>
+        {headerResume && <div className="recording-split no-drag">
+          <button data-testid="note-resume" type="button" disabled={starting} aria-busy={starting || undefined} aria-label={t('Resume recording')}
+            title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
+            {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
+          </button>
+        </div>}
+        {m.state === 'prepared' && !trashed && <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
+          onCancel={() => { void window.yogurt.preCall.cancel(id).catch(() => setStartFailed(true)) }} />}
+      </>, toolbar)}
+      <div data-testid="note-state" data-state={m.state} data-paused={!!m.paused} className="note-layout relative flex min-w-0 flex-1 flex-col" data-tab-pointer={tabPointer}>
         <header className="note-header note-page-width">
           <Title id={id} title={m.title} editing={renaming} onEdit={setRenaming} />
           <div className="note-meta-row">
@@ -418,42 +442,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
               <People m={m} />
               <FolderChip meetingId={id} onNew={() => setNamingFolder(true)} suggestion={folderSuggestion} />
             </div>
-            <div data-testid={recording ? 'rec-bar' : 'note-bar'} className="note-header-actions">
-              <div className="note-recorder-controls">
-                {recording && !finishing && <>
-                  <LevelBars height={14} testId="note-wave" paused={!!m.paused} restOpacity={0.7} className={m.paused ? 'text-muted' : 'text-accent'} />
-                  <RecordingTime view={recorder} />
-                </>}
-                <div data-testid="note-state" data-state={m.state} data-paused={!!m.paused} className="note-recording-group" data-treatment={RECORDING_CONTROL_TREATMENT} data-recording={recording && !finishing} role="group" aria-label={recording ? m.paused ? t('Paused') : t('Recording') : t('Meeting controls')}>
-                  {recording && !finishing && <>
-                    <MicToggle id={id} state={recorder?.micState} paused={!!m.paused || recorder?.kind !== 'recording' || recorder.meetingId !== id} />
-                    <RecordingAction data-testid="note-pause" disabled={pausing} onClick={() => { void togglePause() }}
-                      label={m.paused ? t('Resume recording') : t('Pause recording')} className="note-record-action note-pause-action">
-                      <Swap show={m.paused ? 'play' : 'pause'} options={{ pause: <Pause className="flex-none" size={14} fill="currentColor" strokeWidth={0} />, play: <Play className="flex-none" size={14} fill="currentColor" strokeWidth={0} /> }} />
-                    </RecordingAction>
-                    <RecordingAction data-testid="note-stop" onClick={e => stopRecording(e.detail > 0)} label={t('Stop recording')} className="note-record-action note-finish-action">
-                      <span className="note-stop-label">{t('Stop')}</span>
-                    </RecordingAction>
-                  </>}
-                  {finishing && <span data-testid="note-finishing" role="status" className="note-finishing">{t('Stopping…')}</span>}
-                  {finished && <div className="note-resume-slot" data-resume={t('Resume recording')} data-stop={t('Stop summarizing')}>
-                    {actionPresence.value && <button data-testid="note-resume" {...actionPresence.props} disabled={starting && !stopAction}
-                      onClick={() => { if (stopAction) void window.yogurt.notes.stop(id).catch(console.error); else void resumeRecording() }}
-                      aria-label={resumeLabel} className="ghost-btn note-resume-action" title={stopAction ? resumeLabel : t('Resume recording in this note')}>
-                      {stopAction ? <StopIcon /> : <Mic className="flex-none" size={14} aria-hidden="true" />}
-                      {starting && !stopAction ? t('Preparing…') : resumeLabel}
-                    </button>}
-                  </div>}
-                  {m.state === 'prepared' && !trashed && <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
-                    onCancel={() => { void window.yogurt.preCall.cancel(id).catch(() => setStartFailed(true)) }} />}
-                </div>
-              </div>
-              {transcribing&&<TranscriptionControl state={m.transcriptionState!} onStop={()=>void window.yogurt.transcript.stop(id).catch(()=>toasts.add({title:t("Yogurt couldn't transcribe this file.")}))}/>}
-              {finished&&finishingTranscript&&!transcribing&&<TranscriptionControl/>}
-              <ShareMenu id={id} shown={shown} status={notes.status} hasEnhanced={notes.enhanced != null} beforeUse={saveAll} />
-            </div>
           </div>
-          {m.state === 'prepared' && !trashed && preCall && <PreCallStatus state={preCall} />}
+          {m.state === 'prepared' && !trashed && <><MicMenu recording={false} placement="below" />{preCall && <PreCallStatus state={preCall} />}</>}
             {trashed && (
               <div data-testid="note-trashed" role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[13px] leading-relaxed">
                 <Trash2 size={16} aria-hidden="true" className="shrink-0 text-muted" />
@@ -481,7 +471,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             </button>}
             </div>
             {hasEnhanced && summaryPending && <span id="note-summary-phase" hidden>{finishingTranscript ? t('Transcribing…') : notes.status === 'waiting' ? t('Preparing…') : t('Writing the summary')}</span>}
-            {primary === 'transcript' && <div ref={setTranscriptToolbar} className="note-primary-tools" />}
+            {primary === 'transcript' && <div className="note-primary-tools"><SpokenMenu /><div ref={setTranscriptToolbar} className="note-transcript-tools" /></div>}
             <span data-testid="note-tab-indicator" className="note-tab-indicator" aria-hidden="true" />
           </div>
         </header>
@@ -537,27 +527,16 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
               <button data-testid="note-save-retry" className="workspace-button" onClick={() => { void saveAll() }}>{t('Try again')}</button>
             </InlineError>
           )}
+          {saveStatus !== 'failed' && <p data-testid="note-save-status" data-state={saveStatus} role="status" className="sr-only">
+            {saveStatus === 'saving' ? t('Saving…') : osWords({ mac: t('Saved on this Mac'), other: t('Saved on this computer') })}
+          </p>}
           {startFailed && <p role="alert" className="pointer-events-auto mx-auto mt-3 w-fit text-[13px] text-danger">{t("Yogurt couldn't start the notes. Try again in a moment.")}</p>}
           {resumeFailed && <p data-testid="note-resume-failed" role="alert" className="pointer-events-auto mx-auto mt-3 w-fit max-w-[calc(100%-32px)] text-[13px] text-danger">{t("Couldn't resume recording. Your existing note and audio are kept. Try again.")}</p>}
           {pauseFailed && recording && <p role="alert" className="pointer-events-auto mx-auto mt-3 w-fit text-[13px] text-danger">{pauseFailed === 'pause' ? t("Couldn't pause the recording. Try again.") : t("Couldn't resume the recording. Try again.")}</p>}
           {recording && recorder?.meetingId === id && <MicFeedback state={recorder.micState} paused={!!m.paused} />}
           {!recording && recorder?.meetingId === id && recorder.micState === 'unconfirmed' && <MicFeedback state="unconfirmed" />}
           {recording && hint && <RecordingHint hint={hint} />}
-          <div className="note-footer-bar">
-          <div className="note-status pointer-events-auto flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-            {(recording || m.state === 'prepared') && <><MicMenu recording={recording} paused={recording && m.paused} /><SpokenMenu /><span aria-hidden="true">·</span></>}
-            {saveStatus !== 'failed' && <>
-              <p data-testid="note-save-status" data-state={saveStatus} role="status" className="flex items-center gap-1.5">
-                <Lock size={10} aria-hidden="true" />
-                <span>{saveStatus === 'saving' ? t('Saving…') : osWords({ mac: t('Saved on this Mac'), other: t('Saved on this computer') })}</span>
-              </p>
-              <span aria-hidden="true">·</span>
-            </>}
-            {minutes != null && <><span data-testid="note-duration">{t('{count} min', { count: minutes })}</span><span aria-hidden="true">·</span></>}
-            {t('Yogurt can make mistakes.')}
-          </div>
-          <Ask id={id} recording={recording} anchor={chatAnchor} onSource={onSource} />
-          </div>
+          <div className="note-floating-ask"><Ask id={id} recording={recording} anchor={chatAnchor} onSource={onSource} /></div>
         </footer>
       </div>
       {deleting && <DeleteNote id={id} title={m.title} onDone={() => setDeleting(false)} />}

@@ -90,7 +90,7 @@ test('Share beside the meeting controls offers explicit copy choices and Save Ma
   await keepClipboard(app)
   try {
     await finished(app, page)
-    await expect(page.locator('.note-header').getByTestId('share-button')).toHaveText('Share')
+    await expect(page.locator('#workspace-note-actions').getByTestId('share-button')).toHaveText('Share')
     await page.getByTestId('share-button').click()
     await expect(page.getByTestId('share-menu').getByRole('menuitem')).toHaveText(['Copy summary', 'Copy my notes', 'Copy transcript', 'Save Markdown…'])
     await page.keyboard.press('Escape')
@@ -243,6 +243,6 @@ test('a follow-up email can still be requested through the ordinary Ask composer
     await page.getByTestId('chat-input').press('Enter')
     await expect(page.getByTestId('chat-question')).toContainText('follow-up email')
     await expect(page.getByTestId('chat-answer')).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByTestId('note-bar')).toBeVisible()
+    await expect(page.getByTestId('note-topbar')).toBeVisible()
   } finally { await app.close() }
 })

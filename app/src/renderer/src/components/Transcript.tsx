@@ -225,8 +225,8 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
   useLayoutEffect(() => {
     const dock = playbackDock.current
     if (!dock) { setPlaybackInset(0); return }
-    // Reserve the actual controls height, including playback errors and larger text.
-    const measure = () => setPlaybackInset(dock.getBoundingClientRect().height + 28)
+    // Include the raised dock above floating Ask, playback errors and larger text.
+    const measure = () => setPlaybackInset(dock.getBoundingClientRect().height + parseFloat(getComputedStyle(dock).bottom) + 16)
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(dock)
