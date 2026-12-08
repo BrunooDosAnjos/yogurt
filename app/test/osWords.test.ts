@@ -30,6 +30,7 @@ describe('Mac text', () => {
     'Connect the calendars on this Mac to see your upcoming meetings.',
     'Everything stays on your Mac.',
     'Its notes, transcript and recording are removed from this Mac for good.',
+    'Kept on this Mac, even after the meeting is deleted.',
     'Match my Mac',
     'No calendars found on this Mac.',
     'Open Yogurt when your Mac starts',
@@ -38,6 +39,7 @@ describe('Mac text', () => {
     'Uses the microphone your Mac is set to',
     'Yogurt needs a Mac with at least 8 GB of memory.',
     "Your Mac's sound",
+    'this Mac',
     '{count} meetings, with their notes, transcripts and recordings, are removed from this Mac for good.',
   ]
   it('uses Mac wording only for Mac-specific features', () => {
