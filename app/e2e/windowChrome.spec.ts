@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { closeBackdrop } from './backdrop'
 
 test('native glass stays in the window chrome, with solid reading surfaces and a reduced-transparency fallback', async ({}, info) => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
@@ -77,14 +78,14 @@ test('native glass stays in the window chrome, with solid reading surfaces and a
             // which backdrop was behind the window. CDP media emulation does not change macOS accessibility settings.
             const { x, y, width, height } = ids.bounds
             execFileSync('/usr/sbin/screencapture', ['-x', '-R', `${x - 16},${y - 16},${width + 32},${height + 32}`, info.outputPath(`glass-native-${colorScheme}-${name}-screen.png`)])
-            await app.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.destroy(), backdrop)
+            await closeBackdrop(app, backdrop)
             backdrop = undefined
           }
         } catch (error) {
           // The CI host may not grant screen capture; retain that limitation beside renderer evidence.
           evidence.error = String(error)
         } finally {
-          if (backdrop !== undefined) await app.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.destroy(), backdrop)
+          if (backdrop !== undefined) await closeBackdrop(app, backdrop)
           await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes('index.html'))?.setAlwaysOnTop(false))
           writeFileSync(info.outputPath(`glass-native-${colorScheme}.txt`), JSON.stringify(evidence, null, 2))
         }
