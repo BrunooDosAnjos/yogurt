@@ -286,22 +286,24 @@ test('Home remembers a hidden Agenda after relaunch and keeps the recording menu
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(page.getByTestId('calendar-off')).toHaveCount(0)
 
-    // With the left sidebar open, a 720px window puts Agenda below the list.
+    // At the minimum width Agenda remains beside the list and returns its column when hidden.
     const win = await app.browserWindow(page)
     await win.evaluate(w => w.setContentSize(720, 650))
     const expand = page.getByTestId('sidebar-expand')
     await expect(expand).toBeVisible()
     await expand.click()
     const list = page.locator('.native-home .native-library')
-    const height = await list.evaluate(el => el.clientHeight)
+    const width = await list.evaluate(el => el.clientWidth)
     await toggle.click()
     const agenda = page.getByRole('complementary', { name: 'Agenda' })
     await expect(agenda).toBeVisible()
-    const above = (await list.boundingBox())!, below = (await agenda.boundingBox())!
-    expect(below.y).toBeCloseTo(above.y + above.height, 0)
-    expect(below.height).toBe(200)
+    const left = (await list.boundingBox())!, right = (await agenda.boundingBox())!
+    expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
+    expect(right.y).toBe(0)
+    expect(right.width).toBeCloseTo(269, 0)
+    expect(left.width).toBeLessThan(width)
     await toggle.click()
-    await expect.poll(() => list.evaluate(el => el.clientHeight)).toBe(height)
+    await expect.poll(() => list.evaluate(el => el.clientWidth)).toBe(width)
   } finally { await app.close() }
 })
 
@@ -360,8 +362,7 @@ test('meeting rows fill a laptop pane and stay centred in their own column throu
         // clientWidth rounds fractional grid widths to whole pixels at intermediate frames.
         expect(result.error, `${direction}, ${width}px window / ${sidebar}px sidebar`).toBeLessThan(1)
         const pane = width - sidebar
-        const agenda = pane <= 520 ? 0 : pane <= 700 ? 235 : 270
-        expect(result.listWidths).toEqual([pane - agenda, pane, pane - agenda])
+        expect(result.listWidths).toEqual([pane - 270, pane, pane - 270])
       }
     }
   } finally { await app.close() }
@@ -567,7 +568,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(library.getByText(/^No meetings on /)).toHaveCount(0)
       const agenda = page.getByRole('complementary', { name: 'Agenda' })
       await expect(agenda.getByRole('button', { name: 'Tuesday, November 12', exact: true })).toHaveAttribute('aria-pressed', 'true')
-      await page.getByTestId('home').screenshot({ path: testInfo.outputPath(`meeting-date-jump-${theme}.png`) })
+      await page.locator('.workspace-content').screenshot({ path: testInfo.outputPath(`meeting-date-jump-${theme}.png`) })
 
       await jump('November 10, 2024')
       await expect(heading).toBeFocused()

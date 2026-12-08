@@ -19,13 +19,20 @@ for (const colorScheme of ['light', 'dark'] as const) test(`transcript fades dir
     const tabs = (await page.locator('.note-primary-tabs').boundingBox())!
     expect(Math.abs((await list.boundingBox())!.y - tabs.y - tabs.height)).toBeLessThan(2)
     const title = await page.getByTestId('note-title').boundingBox()
-    await scroll.evaluate(el => { el.scrollTop = 120 })
-    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(120)
+    const distance = await scroll.evaluate(el => {
+      const header = el.querySelector('.note-header')!.getBoundingClientRect()
+      const tabs = el.querySelector('.note-primary-tabs')!.getBoundingClientRect()
+      const gap = parseFloat(getComputedStyle(el).getPropertyValue('--note-property-gap'))
+      return Math.ceil(tabs.top - header.bottom - gap) + 20
+    })
+    await scroll.evaluate((el, distance) => { el.scrollTop = distance }, distance)
+    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(distance)
     expect(await page.getByTestId('note-title').boundingBox()).toEqual(title)
     const pinned = (await page.locator('.note-primary-tabs').boundingBox())!
     expect(pinned.y).toBeLessThan(tabs.y)
     const header = (await page.locator('.note-header').boundingBox())!
-    expect(pinned.y).toBeCloseTo(header.y + header.height, 0)
+    const propertyGap = await scroll.evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue('--note-property-gap')))
+    expect(pinned.y).toBeCloseTo(header.y + header.height + propertyGap, 0)
     expect(await page.locator('.note-primary-tabs').evaluate(el => {
       const fade = getComputedStyle(el, '::after')
       return { height: fade.height, ground: fade.backgroundImage, events: fade.pointerEvents }

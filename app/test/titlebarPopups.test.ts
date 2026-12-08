@@ -117,17 +117,18 @@ it('keeps a portaled menu entry at its own corner instead of inheriting the anch
   expect(css).toContain('.popup-layer[data-side=top]>.menu-entry { --transform-origin:bottom right; }')
 })
 
-it('focuses a metadata card when the portal actually mounts and removes its outside listener on exit', () => {
-  const addEventListener = vi.fn(), removeEventListener = vi.fn(), focus = vi.fn(), close = vi.fn()
+it.each([true, false])('focuses an available input before other metadata controls when the portal mounts (input: %s)', hasInput => {
+  const addEventListener = vi.fn(), removeEventListener = vi.fn(), focus = vi.fn(), buttonFocus = vi.fn(), close = vi.fn()
   vi.stubGlobal('document', { addEventListener, removeEventListener })
   const card = { current: null as HTMLDivElement | null }
   const chip = { current: { contains: () => false } as unknown as HTMLButtonElement }
   const mount = useNotePopover(card, chip, close)
   expect(focus).not.toHaveBeenCalled()
-  const element = { querySelector: () => ({ focus }), contains: () => false } as unknown as HTMLDivElement
+  const element = { querySelector: (selector: string) => selector === 'input' ? hasInput ? { focus } : null : { focus: buttonFocus }, contains: () => false } as unknown as HTMLDivElement
   const cleanup = mount(element)
   expect(card.current).toBe(element)
-  expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+  expect(hasInput ? focus : buttonFocus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+  expect(hasInput ? buttonFocus : focus).not.toHaveBeenCalled()
   const away = addEventListener.mock.calls[0][1]
   away({ target: {} })
   expect(close).toHaveBeenCalledExactlyOnceWith(false)
