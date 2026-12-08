@@ -10,10 +10,7 @@
 .workspace-drag-region { position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none;border-bottom:1px solid var(--line); }
 .workspace-sidebar-toggle { position:absolute;left:88px;top:13px;-webkit-app-region:no-drag; }
 .workspace:dir(rtl) .workspace-window-bar { width:var(--window-bar-min); }
-/* the note's More button sits in the title bar beside the window's own buttons, so on the left in RTL, clear of them */
-.workspace:dir(rtl) .note-topbar { left:calc(var(--window-bar-min) + 8px);right:auto; }
 .workspace:dir(rtl).sidebar-collapsed .workspace-toolbar { left:0;right:0;padding-left:var(--window-bar-min);padding-right:24px; }
-.workspace:dir(rtl).sidebar-collapsed .workspace-toolbar[data-note=true] { padding-left:calc(var(--window-bar-min) + 61px); }
 .workspace [hidden] { display:none!important; }
 .workspace-sidebar { --sidebar-resize-line:color-mix(in srgb,var(--line) 84%,black);z-index:2;position:absolute;inset-block:52px 0;inset-inline-start:0;display:flex;flex-direction:column;background:transparent;border-inline-end:1px solid transparent; }
 .workspace-sidebar::after { content:"";position:absolute;inset-block:0;inset-inline-end:-1px;width:1px;background:var(--line);pointer-events:none; }
@@ -158,12 +155,8 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .workspace-content { position:relative;z-index:1;contain:layout;flex:1;min-width:0;height:100%;background:var(--reading-surface);container-type:inline-size; }
 .workspace-content>.bg-bg,.workspace-content .document-main { background:transparent; }
 .document-body { padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--line);background:transparent; }
-.workspace-toolbar[data-note=true] { padding-inline-end:185px; }
-/* Match the 30px controls centred above the title bar's bottom hairline. */
-.note-topbar { top:calc((52px - 1px - 30px) / 2); }
-.note-topbar > div > button { width:30px;height:30px; }
-.workspace-breadcrumb { display:flex;gap:9px;align-items:center;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap; }
+.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;gap:12px;padding:0 17px 0 24px;border-bottom:1px solid var(--line);background:transparent;container:recorder-bar / inline-size; }
+.workspace-breadcrumb { display:flex;flex:1;overflow:hidden;gap:9px;align-items:center;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap; }
 .workspace-breadcrumb>svg { flex:none; }
 .workspace-breadcrumb>[aria-current] { color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis; }
 .workspace-history { display:flex;gap:2px;flex:none; }
@@ -188,9 +181,6 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .recording-timing { flex:none; }
 .recording-menu-separator { height:1px;margin:4px 0;background:var(--line); }
 
-.workspace-toolbar[data-recording-return=true] { gap:16px;padding-inline-end:17px; }
-.workspace-toolbar[data-recording-return=true][data-note=true] { padding-inline-end:62px; }
-.workspace-toolbar[data-recording-return=true] .workspace-breadcrumb { flex:1;overflow:hidden; }
 .workspace-recording-link { position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:9px;min-width:86px;height:30px;padding:0 12px;border:1px solid color-mix(in srgb,var(--primary) 82%,black);border-radius:9px;background:linear-gradient(180deg,#FFFFFF14,transparent 65%,#0000000A),var(--primary);color:var(--primary-ink);box-shadow:inset 0 1px 0 #FFFFFF33,0 1px 3px #00000026;font-size:12px;font-weight:500;white-space:nowrap;transition:box-shadow var(--dur-micro) ease; }
 .recording-return-time { font-variant-numeric:tabular-nums;min-width:32px;text-align:center; }
 .workspace-recording-link:hover { filter:brightness(1.06);box-shadow:inset 0 1px 0 #FFFFFF40,0 2px 5px #00000033; }
@@ -200,7 +190,6 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 @media (prefers-reduced-motion:no-preference) {
   .swap.recording-return-icon>[data-on] { transition:opacity var(--dur-micro) var(--ease-out); }
 }
-.workspace:dir(rtl) .workspace-toolbar[data-recording-return=true][data-note=true] { padding-left:calc(var(--window-bar-min) + 61px); }
 .native-home { --agenda-size:270px;--agenda-track:var(--agenda-size);height:100%;padding-top:52px;display:grid;grid-template-columns:minmax(0,1fr) var(--agenda-track);min-height:0; }
 .native-home[data-agenda-open=false] { --agenda-track:0px; }
 .home-agenda-panel { min-width:0;min-height:0;overflow:clip; }
@@ -208,19 +197,34 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 @media (prefers-reduced-motion:no-preference) {
   .native-home[data-agenda-motion=true] { transition:grid-template-columns 200ms cubic-bezier(.22,1,.36,1),grid-template-rows 200ms cubic-bezier(.22,1,.36,1); }
 }
-.workspace-toolbar-actions { flex:none; }
+.workspace-toolbar-actions { display:flex;align-items:center;gap:8px;flex:none; }
 .workspace-toolbar-actions:has(.recording-split) { flex:0 1 auto;min-width:0;max-width:276px; }
-.workspace-toolbar:has(.recording-split) .workspace-breadcrumb { min-width:100px; }
 .workspace-toolbar-actions:empty { display:none; }
-.workspace-toolbar:has(.workspace-toolbar-actions:not(:empty)) { gap:16px;padding-inline-end:17px; }
-.workspace-toolbar:has(.workspace-toolbar-actions:not(:empty)) .workspace-breadcrumb { flex:1;overflow:hidden; }
 .workspace:dir(rtl) .workspace-toolbar:has(.workspace-toolbar-actions:not(:empty)) { padding-inline-end:calc(var(--window-bar-min) + 8px); }
-/* Reserve space for the status and More, truncating labels in a narrow window. */
-.workspace-toolbar:has(.notes-download-status) { gap:10px;padding-inline-end:17px; }
-.workspace-toolbar:has(.notes-download-status) .workspace-breadcrumb { flex:1;overflow:hidden; }
-.workspace-toolbar[data-note=true]:has(.notes-download-status) { padding-inline-end:62px; }
 .workspace:dir(rtl) .workspace-toolbar:has(.notes-download-status) { padding-inline-end:calc(var(--window-bar-min) + 8px); }
-.workspace:dir(rtl) .workspace-toolbar[data-note=true]:has(.notes-download-status) { padding-inline-end:calc(var(--window-bar-min) + 61px); }
+/* The calendar slot stays reserved on every page, so the recorder's right edge never moves. */
+#workspace-agenda-actions { display:flex;width:28px; }
+#workspace-note-actions .note-header-actions { flex-wrap:nowrap;gap:8px; }
+.workspace-recorder { min-width:0;padding:0;gap:0;cursor:default;transition:none; }
+.workspace-recorder:is(:hover,:active) { filter:none;box-shadow:inset 0 1px 0 #FFFFFF33,0 1px 3px #00000026; }
+.recorder-open { display:flex;align-items:center;align-self:stretch;gap:9px;padding-inline:12px 10px;border-start-start-radius:8px;border-end-start-radius:8px; }
+.recorder-open[aria-current] { cursor:default; }
+.workspace-recorder .note-recording-group[data-recording=true] { height:100%;min-height:0;border:0;border-radius:0;background:none; }
+.workspace-recorder .note-recording-group .note-record-action { border-inline-start:1px solid #FFFFFF26;color:var(--primary-ink); }
+.workspace-recorder .note-recording-group :is(.note-mic-action,.note-finish-action) { border-radius:0; }
+.workspace-recorder .note-record-action:is(:hover,:active):not(:disabled),.recorder-open:hover:not([aria-current]) { background:var(--primary-hover);color:var(--primary-ink); }
+.workspace-recorder .note-record-action:active:not(:disabled),.recorder-open:active:not([aria-current]) { background:color-mix(in srgb,var(--primary) 82%,black); }
+.workspace-recorder .note-record-action[aria-pressed=true] { background:#FFFFFF26;color:var(--primary-ink); }
+.recorder-mic-menu { position:relative;display:flex;height:100%; }
+/* Menu focus guards may be siblings: the last cell is selected by name, never by position. */
+.workspace-recorder .note-recording-group .recorder-choices { width:28px;padding:0;border-start-end-radius:8px;border-end-end-radius:8px; }
+.workspace-recorder :is(.recorder-open,.note-record-action):focus-visible { outline:2px solid var(--primary-ink);outline-offset:-2px; }
+.recorder-mic-notice { position:absolute;inset-block-start:calc(100% + 8px);inset-inline-end:0;width:260px;white-space:normal;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--float);box-shadow:var(--shadow); }
+@container recorder-bar (width < 534px) { .meeting-status .swap-text { position:absolute;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; } }
+@container recorder-bar (width < 402px) { .meeting-status { display:none; } }
+@container recorder-bar (width < 388px) { .workspace-recorder .recording-return-time { display:none; } }
+@container recorder-bar (width < 364px) { #workspace-note-actions [data-testid=share-button]>svg { display:none; } }
+@container recorder-bar (width < 274px) { #workspace-note-actions { display:none; } }
 .native-library { position:relative;padding:29px 26px 30px;min-width:0;overflow:auto; }
 /* Pinning the sidebar can cross the narrow-pane breakpoint without resizing the window. */
 .native-home>.native-library { padding-top:29px; }
@@ -369,7 +373,7 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 /* A docked control raises the stack by its actual footprint, including wrapped text and warnings. */
 .app-toast-viewport {
   position:fixed;inset-inline-end:20px;
-  bottom:max(20px,12px + max(anchor(--note-footer top,0px),anchor(--ask-composer top,0px),anchor(--transcript-player top,0px)));
+  bottom:max(20px,12px + max(anchor(--note-footer top,0px),anchor(--note-ask top,0px),anchor(--ask-composer top,0px),anchor(--transcript-player top,0px)));
   width:340px;max-width:calc(100% - 40px);z-index:90;outline:none;pointer-events:none;
 }
 .chat-panel:not([aria-modal=true]) .app-toast-viewport { z-index:0; }
@@ -693,7 +697,6 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 :root[data-chrome=overlay] .workspace { --window-bar-min:calc(56px + var(--controls-start));--chrome-glass:var(--chrome); }
 :root[data-chrome=overlay] .workspace-sidebar-toggle { left:calc(14px + var(--controls-start));top:12px; }
 :root[data-chrome=overlay] .workspace-toolbar { right:var(--controls-end); }
-:root[data-chrome=overlay] .workspace:dir(ltr) .note-topbar { right:calc(16px + var(--controls-end)); }
 /* In RTL the gap already clears part of the native inset, including during collapse. */
 :root[data-chrome=overlay] .workspace:dir(rtl) .workspace-toolbar { right:max(0px,calc(var(--controls-end) - (100vw - 100cqw))); }
 

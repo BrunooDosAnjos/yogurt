@@ -61,10 +61,10 @@ test('the menu copies the notes as text and HTML, the transcript, and Mac shortc
   await keepClipboard(app)
   try {
     await finished(app, page)
-    const trigger = page.locator('.note-header').getByRole('button', { name: 'Share', exact: true })
+    const trigger = page.locator('#workspace-note-actions').getByRole('button', { name: 'Share', exact: true })
     await expect(trigger).toHaveCSS('height', '30px')
     await expect(trigger.locator('svg')).toHaveCount(1)
-    await expect(trigger.locator('svg')).toHaveAttribute('data-icon', 'ShareTray')
+    await expect(trigger.locator('svg')).toHaveAttribute('data-icon', 'Lock')
     await trigger.locator('svg').click()
     const menu = page.getByRole('menu', { name: 'Share', exact: true })
     await expect(menu.getByRole('separator')).toHaveCount(1)
@@ -247,7 +247,7 @@ for (const theme of ['light', 'dark'] as const) test(`a failed export can be ret
     await page.getByTestId('note-summary-tab').click()
     await expect(player).toHaveCount(0)
     await expect.poll(() => toast.evaluate(el => {
-      const box = el.getBoundingClientRect(), footer = document.querySelector('.note-footer')!.getBoundingClientRect()
+      const box = el.getBoundingClientRect(), footer = document.querySelector('.note-floating-ask')!.getBoundingClientRect()
       return [Math.round(innerWidth - box.right), Math.round(footer.top - box.bottom)]
     })).toEqual([20, 12])
     const normal = (await toast.boundingBox())!

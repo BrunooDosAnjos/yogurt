@@ -13,13 +13,13 @@ async function openRowMenu(row: Locator) {
   await more.click()
 }
 
-test('the header recorder returns from every other page and follows pause, rename and finish', async () => {
+test('one fixed header recorder follows navigation, pause, rename and finish', async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
     ...process.env, YOGURT_BACKGROUND: '1', YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-recording-return-')),
   } })
   try {
     const page = await app.firstWindow()
-    const link = page.getByTestId('recording-return')
+    const link = page.getByTestId('recording-return'), recorder = page.getByTestId('rec-bar')
     await expect(page.getByTestId('home')).toBeVisible()
     await expect(link).toHaveCount(0)
     await app.evaluate(() => (globalThis as unknown as { __fake__: { manyMeetings(o: { n: number; clean: boolean }): void } }).__fake__.manyMeetings({ n: 1, clean: true }))
@@ -32,7 +32,8 @@ test('the header recorder returns from every other page and follows pause, renam
     await page.getByTestId('note-title-input').fill('Launch planning and customer feedback')
     await page.getByTestId('note-title-input').press('Enter')
     await expect(page.getByTestId('note-title')).toHaveText('Launch planning and customer feedback')
-    await expect(link).toHaveCount(0)
+    await expect(link).toHaveAttribute('aria-current', 'page')
+    const fixed = await recorder.boundingBox()
 
     const go = async (route: string) => {
       await page.evaluate((route) => window.yogurt.nav.go(route), route)
@@ -42,30 +43,33 @@ test('the header recorder returns from every other page and follows pause, renam
       await go(route)
       await expect(link).toBeVisible()
       await expect(link.locator('time')).toHaveText(/\d+:\d{2}/)
-      await expect(link).toHaveAccessibleName('Open Launch planning and customer feedback')
+      await expect(link).toHaveAccessibleName(/^Recording, \d+:\d{2}$/)
+      await expect(link).toHaveAttribute('title', 'Open Launch planning and customer feedback')
+      expect(await recorder.boundingBox()).toEqual(fixed)
       await expect(page.locator('.workspace-toolbar').getByTestId('recording-return')).toBeVisible()
       expect((await link.boundingBox())!.height).toBeLessThanOrEqual(32)
       expect((await link.boundingBox())!.y).toBeLessThan(40)
-      await expect(link.getByTestId('recording-return-wave')).toBeVisible()
-      if (route === '/chat') await expect.poll(async () => Number(await link.getByTestId('recording-return-wave').getAttribute('data-level'))).toBeGreaterThan(0.05)
-      expect(await link.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-app-region'))).toBe('no-drag')
+      await expect(link.getByTestId('note-wave')).toBeVisible()
+      if (route === '/chat') await expect.poll(async () => Number(await link.getByTestId('note-wave').getAttribute('data-level'))).toBeGreaterThan(0.05)
+      expect(await recorder.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-app-region'))).toBe('no-drag')
       if (route === '') await expect(page.getByTestId('new-note')).toHaveCount(0)
       if (route.startsWith('/note/')) {
         await page.getByTestId('chat-open').click()
         const chat = (await page.getByTestId('chat-panel').boundingBox())!, button = (await link.boundingBox())!
         expect(button.y + button.height).toBeLessThan(chat.y)
         const menu = (await page.getByTestId('note-topbar').boundingBox())!
-        expect(button.x + button.width).toBeLessThanOrEqual(menu.x)
+        expect(menu.x + menu.width).toBeLessThanOrEqual((await recorder.boundingBox())!.x)
         await page.getByTestId('chat-close').click()
       }
       await link.click()
       await expect(page.getByTestId('note-title')).toHaveText('Launch planning and customer feedback')
-      await expect(link).toHaveCount(0)
+      await expect(link).toHaveAttribute('aria-current', 'page')
+      expect(await recorder.boundingBox()).toEqual(fixed)
       await expect.poll(() => page.evaluate(() => window.yogurt.nav.current())).toBe(`/note/${id}`)
     }
 
     await go('/chat')
-    const pillStyle = () => link.evaluate(el => {
+    const pillStyle = () => recorder.evaluate(el => {
       const css = getComputedStyle(el), rect = el.getBoundingClientRect()
       return { fill: css.backgroundColor, ink: css.color, radius: css.borderRadius, font: css.font, width: rect.width, height: rect.height }
     })
@@ -78,8 +82,8 @@ test('the header recorder returns from every other page and follows pause, renam
     await page.getByTestId('note-pause').click()
     await expect(page.getByTestId('note-pause')).toHaveAccessibleName('Resume recording')
     await go('/chat')
-    await expect(link).toHaveAttribute('data-paused', 'true')
-    await expect(link).toHaveAttribute('aria-description', 'Paused')
+    await expect(recorder).toHaveAttribute('data-paused', 'true')
+    await expect(link).toHaveAccessibleName(/^Paused, \d+:\d{2}$/)
     const pauseIcon = link.getByTestId('recording-return-pause').locator('..')
     await expect(pauseIcon).toHaveCSS('opacity', '1')
     const frozen = await link.locator('time').textContent()
@@ -90,7 +94,7 @@ test('the header recorder returns from every other page and follows pause, renam
     await page.waitForTimeout(1100)
     await expect(link.locator('time')).toHaveText(frozen!)
     await page.reload()
-    await expect(link).toHaveAttribute('data-paused', 'true')
+    await expect(recorder).toHaveAttribute('data-paused', 'true')
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#'))!.setSize(720, 600))
     await expect(page.getByTestId('workspace')).toHaveClass(/sidebar-collapsed/)
     for (const direction of ['ltr', 'rtl']) {
@@ -107,11 +111,11 @@ test('the header recorder returns from every other page and follows pause, renam
     await page.getByTestId('note-pause').click()
     await expect(page.getByTestId('note-pause')).toHaveAccessibleName('Pause recording')
     await go('/settings')
-    await expect(link).not.toHaveAttribute('data-paused', 'true')
+    await expect(recorder).not.toHaveAttribute('data-paused', 'true')
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    const still = await meterHeights(link.getByTestId('recording-return-wave'))
+    const still = await meterHeights(link.getByTestId('note-wave'))
     await page.waitForTimeout(200)
-    expect(await meterHeights(link.getByTestId('recording-return-wave'))).toEqual(still)
+    expect(await meterHeights(link.getByTestId('note-wave'))).toEqual(still)
     expect(await link.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
     await page.evaluate((id) => window.yogurt.meetings.stop(id), id)
     await expect(link).toHaveCount(0)

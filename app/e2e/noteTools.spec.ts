@@ -14,7 +14,7 @@ test('meeting tools expose all copy choices, an anchored search, and a multiline
     await page.reload()
     await page.getByTestId('past-note').click()
     const share = page.getByTestId('share-button')
-    await expect(page.locator('.note-header').getByTestId('share-button')).toHaveText('Share')
+    await expect(page.locator('#workspace-note-actions').getByTestId('share-button')).toHaveText('Share')
     await share.click()
     await expect(page.getByTestId('share-menu').getByRole('menuitem')).toHaveText(['Copy summary', 'Copy my notes', 'Copy transcript', 'Save Markdown…'])
     await expect(page.getByTestId('share-copy-summary')).toBeFocused()

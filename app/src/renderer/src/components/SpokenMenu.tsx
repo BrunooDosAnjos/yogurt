@@ -17,7 +17,7 @@ export function useSpoken(): readonly [Spoken | undefined, (v: Spoken) => void] 
   return [spoken, (v) => { setSpoken(v); void window.yogurt.settings.setSpoken(v).catch(() => {}) }]
 }
 
-/** the spoken language under the note's bar, beside the mic */
+/** The spoken language beside the transcript tools. */
 export const SpokenMenu = () => <SpokenPicker state={useSpoken()} />
 
 /**
@@ -97,8 +97,8 @@ export function SpokenPicker({ state: [spoken, pick], settings = false }: { stat
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
   const about = t('Yogurt listens for the language being spoken. Pick it for meetings that are not in English.')
   const toggle = (e: React.MouseEvent) => { setListing(false); setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard') }
-  const place = settings ? 'top-full end-0 mt-1' : 'bottom-full start-0 mb-2'
-  const anchor = settings ? 'end' : 'bottom-start'
+  const place = 'top-full end-0 mt-1'
+  const anchor = 'end'
   return (
     <div ref={root} className={settings ? 'settings-select-wrap' : 'relative flex min-w-0 items-center'}>
       {settings

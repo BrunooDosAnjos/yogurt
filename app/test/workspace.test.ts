@@ -3,14 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { isAppRoute } from '../src/shared/routes'
 import { shiftDay, stepAgendaDay, weekDates, eventPhase } from '../src/renderer/src/agenda'
 
-it('keeps the logo in place without continuing the note footer divider across the sidebar', () => {
+it('keeps the logo in place and floats Ask without a footer divider', () => {
   const workspace = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
   const corner = workspace.match(/\.workspace-corner\s*\{([^}]+)\}/)![1]
   // A zero-width border also stays absent when forced colors replace transparent border colors.
   expect(corner).toMatch(/border-top:\s*0\s*;/)
   expect(corner).toMatch(/padding-top:\s*1px\s*;/)
   const styles = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
-  expect(styles.match(/\.note-footer-bar\s*\{([^}]+)\}/)![1]).toMatch(/border-top:\s*1px solid var\(--note-footer-line\)\s*;/)
+  expect(styles).not.toContain('.note-footer-bar')
+  expect(styles).toMatch(/\.note-floating-ask \{[^}]*position:absolute/)
 })
 
 describe('workspace routes', () => {

@@ -182,7 +182,7 @@ test('AI status stays on every workspace page and clears recording and More in n
       await go(page, route)
       await expect(trigger).toHaveCount(1)
       await expect(page.locator('.workspace-toolbar').getByTestId('notes-setup-open')).toBeVisible()
-      await expect(page.locator('.note-footer-bar').getByTestId('notes-setup-open')).toHaveCount(0)
+      await expect(page.locator('.note-footer').getByTestId('notes-setup-open')).toHaveCount(0)
       if (route === '/trash') await expect(page.locator('.workspace-toolbar').getByTestId('trash-empty')).toBeVisible()
     }
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => !w.webContents.getURL().includes('#'))!.setSize(720, 600))
@@ -207,7 +207,7 @@ test('AI status stays on every workspace page and clears recording and More in n
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
     const recording = await page.evaluate(() => window.yogurt.nav.current())
     await expect(trigger).toBeVisible()
-    await expect(page.locator('.note-footer-bar').getByTestId('notes-setup-open')).toHaveCount(0)
+    await expect(page.locator('.note-footer').getByTestId('notes-setup-open')).toHaveCount(0)
     for (const locale of ['en', 'de', 'ar']) {
       await page.evaluate(locale => window.yogurt.settings.setLanguage(locale), locale)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
