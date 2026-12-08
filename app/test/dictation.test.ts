@@ -262,6 +262,23 @@ describe('a dictation', () => {
   })
 
   // Yogurt's own start beep reached the mic and lifted the meter as if the person had spoken (Eric, 12-07)
+  it('shows it is loading while the speech model starts, then listening; it records all along', async () => {
+    const { d } = make()
+    let ready!: () => void
+    const s = createDictation({ ...d, warm: () => new Promise<void>(r => { ready = r }) })
+    s.press()
+    expect(views.at(-1)).toEqual({ state: 'loading' })
+    expect(d.listen).toHaveBeenCalled()
+    ready(); await vi.runAllTimersAsync()
+    expect(views.at(-1)).toEqual({ state: 'listening' })
+  })
+  it('goes straight to listening when the speech model is already loaded', () => {
+    const { d } = make()
+    const s = createDictation({ ...d, warm: () => undefined })
+    s.press()
+    expect(views.at(-1)).toEqual({ state: 'listening' })
+  })
+
   it('says when a dictation starts and ends, once each, so model work can wait meanwhile', async () => {
     const { d } = make()
     const active = vi.fn()

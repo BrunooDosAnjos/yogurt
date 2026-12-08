@@ -36,6 +36,8 @@ export function createDictation(d: {
   send(view: DictationView): void
   /** a dictation started (true) or ended (false): other model work waits meanwhile */
   active?(on: boolean): void
+  /** starts the speech model if it isn't loaded: settles once it is (undefined: loaded already) */
+  warm?(): Promise<void> | undefined
   save(text: string, ms: number): void
 }) {
   type Run = {
@@ -124,7 +126,10 @@ export function createDictation(d: {
       const r: Run = { chunks: [], length: 0, floor: [], speech: silentSpeech, abort: new AbortController(), escapeAt: 0, finishing: false }
       run = r
       d.active?.(true)
-      d.send({ state: 'listening' })
+      // the speech model loads while the person talks (it took 14 s cold, 12-08); the pill shows it's loading meanwhile
+      const warming = d.warm?.()
+      d.send({ state: warming ? 'loading' : 'listening' })
+      warming?.then(() => { if (run === r && !r.finishing) d.send({ state: 'listening' }) }, () => { /* the read says what went wrong */ })
       d.show()
       d.listen(r.abort.signal)
       return r.abort.signal
