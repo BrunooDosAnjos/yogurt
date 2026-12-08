@@ -12,7 +12,7 @@ import { motion, usePopoverPresence, useReducedMotion } from '../motion'
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useBoundaryTime } from '../dates'
 import { resumesNote } from '../../../shared/agendaNote'
-import { useScrollMemory } from '../useScrollMemory'
+import { forgetScroll, useScrollMemory } from '../useScrollMemory'
 import { RotateCcw, Trash2, Mic, Loader, X, FileText } from '../components/Icons'
 import { attendeeMembership } from '../../../shared/people'
 import type { MeetingView, NoteSaveResult, NoteSide, NoteView, SetupState } from '../../../shared/types'
@@ -142,7 +142,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const [primaryState, setPrimary] = useState<'transcript' | 'notes'>(() => readingViews.get(id)?.primary ?? 'notes')
   // If recording removes the selected Summary tab, show Transcript in that same render.
   const primary = instantSummary ? 'notes' : view === 'enhanced' && !hasEnhanced ? 'transcript' : primaryState
-  const readingScroll = useScrollMemory<HTMLElement>(`note/${id}/${view}`, !!m && !!notes && primary === 'notes')
+  const readingScroll = useScrollMemory<HTMLDivElement>(`note/${id}/${view}`, !!m && !!notes && primary === 'notes')
   useEffect(() => { if (m && notes) readingViews.set(id, { primary, view }) }, [id, m, notes, primary, view])
   const [transcriptVisited, setTranscriptVisited] = useState(primary === 'transcript')
   useEffect(() => { if (primary === 'transcript') setTranscriptVisited(true) }, [primary])
@@ -164,6 +164,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const [transcriptToolbar, setTranscriptToolbar] = useState<HTMLDivElement | null>(null)
   const readingArea = useRef<HTMLDivElement>(null)
   const [chatAnchor, setChatAnchor] = useState<HTMLDivElement | null>(null)
+  const [floating, setFloating] = useState<HTMLElement | null>(null)
   /** the notes as shown, for merging a new view from the app outside a state update */
   const current = useRef<NoteView | undefined>(undefined)
   const changeMine = useRef<(md: string) => void>(() => {})
@@ -260,6 +261,11 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     const tabs = primaryTabs.current
     if (!tabs) return
     const position = () => {
+      const heading = readingScroll.current?.querySelector<HTMLElement>('.note-header')
+      if (heading) {
+        readingScroll.current!.style.setProperty('--note-heading-height', `${heading.offsetHeight}px`)
+        readingScroll.current!.style.setProperty('--note-tabs-height', `${tabs.offsetHeight}px`)
+      }
       const active = (primary === 'transcript' ? transcriptButton : view === 'enhanced' && summaryButton.current ? summaryButton : notesButton).current
       if (!active) return
       const tab = active.getBoundingClientRect(), row = tabs.getBoundingClientRect()
@@ -270,6 +276,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     position()
     const resize = new ResizeObserver(position)
     resize.observe(tabs)
+    const heading = readingScroll.current?.querySelector('.note-header')
+    if (heading) resize.observe(heading)
     for (const button of [transcriptButton.current, notesButton.current, summaryButton.current]) if (button) resize.observe(button)
     return () => resize.disconnect()
   }, [primary, view, m?.state, notes?.status])
@@ -343,10 +351,16 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     requestFinish(false)
     const request = ++tabRequest.current
     panelTransition.current?.skipTransition()
+    const switching = next !== primary || !!side && side !== shown
+    const deep = switching && panels.current && primaryTabs.current && panels.current.getBoundingClientRect().top < primaryTabs.current.getBoundingClientRect().bottom - 1
+    if (deep) forgetScroll(next === 'transcript' ? `transcript/${id}` : `note/${id}/${side ?? shown}`)
     const update = () => {
       if (request !== tabRequest.current) return
       pickPrimary(next, pointer)
       if (side) pick(side)
+      if (deep) requestAnimationFrame(() => {
+        if (request === tabRequest.current) panels.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      })
     }
     const root = panels.current
     if ((next === primary && (!side || side === shown)) || !root?.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -443,8 +457,12 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
           onCancel={() => { void window.yogurt.preCall.cancel(id).catch(() => setStartFailed(true)) }} />}
       </>, toolbar)}
       <div data-testid="note-state" data-state={m.state} data-paused={!!m.paused} className="note-layout relative flex min-w-0 flex-1 flex-col" data-tab-pointer={tabPointer}>
+        <div ref={readingArea} className="note-reading-area">
+        <div ref={readingScroll} className="note-page-scroll" data-testid="note-page-scroll">
         <header className="note-header note-page-width">
           <Title id={id} title={m.title} editing={renaming} onEdit={setRenaming} />
+        </header>
+        <div className="note-details note-page-width">
           <div className="note-meta-row">
             <div className="note-metadata" data-testid="note-metadata">
               <NoteDate m={m} />
@@ -461,6 +479,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
               </div>
             )}
 
+        </div>
+        <div className="note-tabs-header note-page-width">
           <div ref={primaryTabs} className="note-primary-tabs" data-summary-arriving={finishRequested && hasEnhanced && !reducedMotion}>
             <div role="tablist" aria-label={t('Meeting view')} className="contents">
             <button ref={transcriptButton} id="note-transcript-tab" data-testid="note-transcript-toggle" role="tab" aria-selected={primary === 'transcript'} aria-controls="note-transcript-panel"
@@ -483,11 +503,10 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             {primary === 'transcript' && <div className="note-primary-tools"><SpokenMenu /><div ref={setTranscriptToolbar} className="note-transcript-tools" /></div>}
             <span data-testid="note-tab-indicator" className="note-tab-indicator" aria-hidden="true" />
           </div>
-        </header>
+        </div>
         {readFailed && <InlineError testId="note-read-error" retry={retryRead} />}
-        <div ref={readingArea} className="note-reading-area">
           <div ref={panels} className="note-panels">
-          <NoteReadingPane active={primary === 'notes'} summary={shown === 'enhanced'} generating={shown === 'enhanced' && ['waiting', 'rewriting', 'handoff', 'reset', 'streaming'].includes(summaryState)} resetting={shown === 'enhanced' && summaryState === 'reset'} writing={shown === 'enhanced' && summaryState === 'streaming'} scroll={readingScroll}>
+          <NoteReadingPane active={primary === 'notes'} summary={shown === 'enhanced'} generating={shown === 'enhanced' && ['waiting', 'rewriting', 'handoff', 'reset', 'streaming'].includes(summaryState)} resetting={shown === 'enhanced' && summaryState === 'reset'} writing={shown === 'enhanced' && summaryState === 'streaming'} scroll={readingScroll} floating={floating}>
                 {shown === 'mine' ? <Editor
                   focus={primary === 'notes' && at?.ms === null ? at : undefined} testId="note-mine" label={t('My notes')} className="min-h-[40vh]" markdown={notes.mine} placeholder={t('You can add notes here to guide the summary.')}
                   onChange={(md) => { typing.current = true; const next = { ...current.current!, mine: md }; current.current = next; setNotes(next); mineSave.change(md) }}
@@ -501,11 +520,12 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                 : !hasAudio && m.transcriptionState === 'error'
                   ? { kind: 'upload', run: () => void openAudioUpload() }
                   : undefined
-            } id={id} processing={transcribing} replacing={!!m.transcriptionAgain} recording={recording} active={primary === 'transcript'} inline toolbar={transcriptToolbar} focus={at?.ms != null ? { ...at, ms: at.ms } : undefined} />
+            } id={id} processing={transcribing} replacing={!!m.transcriptionAgain} recording={recording} active={primary === 'transcript'} inline scroll={readingScroll} floating={floating} toolbar={transcriptToolbar} focus={at?.ms != null ? { ...at, ms: at.ms } : undefined} />
           </section>}
           </div>
         </div>
-        <footer className="note-footer">
+        </div>
+        <footer ref={setFloating} className="note-footer">
             {m.stopSavePending && (
               <InlineError testId="note-stop-unsaved" className="mt-5">
                 <span>{t("Recording stopped. Yogurt couldn't save when it ended. Keep Yogurt open and try again.")}</span>
@@ -600,7 +620,7 @@ function Enhanced({ notes, presentation, disabled, onChange, onBlur, onRetry, fo
   const surface = useRef<HTMLDivElement>(null), height = useRef(0)
   const previous = useRef(presentation)
   useLayoutEffect(() => {
-    const pane = surface.current?.closest<HTMLElement>('.note-notes-pane')
+    const pane = surface.current?.closest<HTMLElement>('.note-page-scroll')
     if (status === 'failed' && previous.current === 'streaming' && pane) pane.scrollTop = 0
     previous.current = presentation
   }, [presentation, status])

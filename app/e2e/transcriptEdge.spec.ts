@@ -14,17 +14,29 @@ for (const colorScheme of ['light', 'dark'] as const) test(`transcript fades dir
     const id = await app.evaluate(() => (globalThis as any).__fake__.bigMeeting(100))
     await page.evaluate(id => window.yogurt.nav.go(`/note/${id}`), id)
     await page.getByTestId('note-transcript-toggle').click()
-    const list = page.getByTestId('transcript')
+    const list = page.getByTestId('transcript'), scroll = page.getByTestId('note-page-scroll')
     await expect(page.getByTestId('transcript-line')).toHaveCount(100)
     const tabs = (await page.locator('.note-primary-tabs').boundingBox())!
     expect(Math.abs((await list.boundingBox())!.y - tabs.y - tabs.height)).toBeLessThan(2)
-    await list.evaluate(el => { el.scrollTop = 120 })
-    await expect.poll(() => list.evaluate(el => getComputedStyle(el).getPropertyValue('--scroll-fade-top').trim())).toBe('1.0000')
-    expect(await list.evaluate(el => getComputedStyle(el).maskImage)).toContain('linear-gradient')
+    const title = await page.getByTestId('note-title').boundingBox()
+    await scroll.evaluate(el => { el.scrollTop = 120 })
+    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(120)
+    expect(await page.getByTestId('note-title').boundingBox()).toEqual(title)
+    const pinned = (await page.locator('.note-primary-tabs').boundingBox())!
+    expect(pinned.y).toBeLessThan(tabs.y)
+    const header = (await page.locator('.note-header').boundingBox())!
+    expect(pinned.y).toBeCloseTo(header.y + header.height, 0)
+    expect(await page.locator('.note-primary-tabs').evaluate(el => {
+      const fade = getComputedStyle(el, '::after')
+      return { height: fade.height, ground: fade.backgroundImage, events: fade.pointerEvents }
+    })).toEqual({ height: '20px', ground: expect.stringContaining('linear-gradient'), events: 'none' })
+    await expect(page.getByTestId('workspace-heading')).toHaveCount(0)
     expect(await page.getByTestId('transcript-turn').first().evaluate(el => ({ scale: getComputedStyle(el).scale, filter: getComputedStyle(el).filter }))).toEqual({ scale: 'none', filter: 'none' })
     await page.screenshot({ path: testInfo.outputPath(`transcript-edge-${colorScheme}.png`) })
-    await list.evaluate(el => { el.scrollTop = 0 })
-    await expect.poll(() => list.evaluate(el => getComputedStyle(el).getPropertyValue('--scroll-fade-top').trim())).toBe('0.0000')
+    await scroll.evaluate(el => { el.scrollTop = 0 })
+    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(0)
+    expect(await page.locator('.note-primary-tabs').boundingBox()).toEqual(tabs)
+    await expect(page.getByTestId('note-metadata')).toBeVisible()
     await expect(page.getByTestId('transcript-line').first()).toBeVisible()
   } finally { await app.close() }
 })

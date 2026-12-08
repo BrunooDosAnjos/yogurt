@@ -748,7 +748,7 @@ test('returning to a note keeps its reading tab and scroll position', async () =
     await page.getByTestId('past-note').click()
     await page.getByTestId('note-notes-tab').click()
     await page.getByTestId('note-mine').fill(Array.from({ length: 70 }, (_, i) => `Discussion point ${i + 1}.`).join('\n\n'))
-    const pane = page.locator('.note-notes-pane')
+    const pane = page.getByTestId('note-page-scroll')
     await pane.evaluate(el => el.scrollTop = 640)
     await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(640)
     await page.keyboard.press('Meta+,')
