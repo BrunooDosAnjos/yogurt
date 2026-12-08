@@ -1,6 +1,6 @@
 import { usePopoverPresence } from '../motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Languages } from './Icons'
+import { Check, ChevronDown, ChevronLeft, ChevronRight } from './Icons'
 import { WHISPER_LANGUAGES, pickableLanguages, spokenLanguageName, type Spoken } from '../../../shared/spoken'
 import { language, t } from '../../../shared/i18n'
 import { PopupLayer } from './PopupLayer'
@@ -105,8 +105,7 @@ export function SpokenPicker({ state: [spoken, pick], settings = false }: { stat
           <ChevronDown size={14} aria-hidden="true" />
         </>
         : <button ref={button} data-testid="spoken-chip" aria-haspopup="menu" aria-expanded={!!open} title={t('Spoken language')}
-          onClick={toggle} className="bar-btn flex items-center gap-1.5 rounded-md px-1.5 py-0.5 hover:text-ink aria-expanded:text-ink">
-          <Languages size={11} aria-hidden="true" className="shrink-0" />
+          onClick={toggle} className="bar-btn flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs leading-5 text-muted hover:text-ink aria-expanded:text-ink">
           <span data-testid="spoken-name" className="truncate">{name}</span>
           <ChevronDown size={11} aria-hidden="true" className="shrink-0" />
         </button>}

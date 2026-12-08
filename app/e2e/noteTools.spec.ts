@@ -53,6 +53,7 @@ test('meeting tools expose all copy choices, an anchored search, and a multiline
     const arrowX = (await next.boundingBox())!.x
     const lines = page.getByTestId('transcript-line')
     await expect(lines.first()).toBeVisible()
+    await expect.poll(async () => (await lines.first().boundingBox())!.y >= (await field.boundingBox())!.y + (await field.boundingBox())!.height).toBe(true)
     const lineCount = await lines.count()
     await search.fill('not present')
     await expect(page.locator('.transcript-find-results')).toHaveCSS('opacity', '1')
