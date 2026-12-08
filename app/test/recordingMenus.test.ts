@@ -33,12 +33,18 @@ it('disables pending pause and publishes pause before dismissing the menu', () =
   items[0].props.onClick(); items[1].props.onClick({ detail: 0 })
   expect(calls).toEqual(['pause', 'close', 'close', 'stop:false'])
 })
-it.each([false, true])('the return pill keeps its active styling and announces its state (paused=%s)', paused => {
+it.each([false, true].flatMap(paused => [false, true].map(here => ({ paused, here }))))('the shared recorder retains the bars for collapse and announces its state ($paused, here=$here)', ({ paused, here }) => {
   const view = { kind: 'recording', meetingId: 'meeting', title: 'Planning', elapsedMs: 37_000, at: Date.now(), paused } as WidgetView
-  const markup = html(h(RecordingReturn, { view, go: vi.fn(), stop: vi.fn() }))
+  const markup = html(h(RecordingReturn, { view, here, go: vi.fn(), stop: vi.fn() }))
   expect(markup).toContain('workspace-recorder no-drag')
+  expect(markup).toContain(`data-paused="${paused}"`)
   expect(markup).toContain(`aria-label="${paused ? 'Paused' : 'Recording'}, 0:37"`)
-  expect(markup).toContain('title="Open Planning"')
-  expect(markup).toContain(`<span data-on="${paused}"><svg`)
+  expect(markup.includes('title="Open Planning"')).toBe(!here)
+  expect(markup.includes('aria-current="page"')).toBe(here)
+  const opener = markup.match(/<button[^>]*data-testid="recording-return"[^>]*>(.*?)<\/button>/)![1]
+  expect(opener).toContain('class="recording-return-icon" aria-hidden="true"')
+  expect(opener).toContain('data-testid="note-wave"')
+  expect(opener).not.toContain('data-icon="Pause"')
+  expect(markup).toContain(`aria-label="${paused ? 'Resume' : 'Pause'} recording"`)
   for (const id of ['note-mic', 'note-pause', 'note-stop', 'rec-mic-chip']) expect(markup).toContain(`data-testid="${id}"`)
 })
