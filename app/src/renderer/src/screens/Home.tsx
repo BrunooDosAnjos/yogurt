@@ -5,8 +5,9 @@ import { StartRecording } from '../components/StartRecording'
 import { Mic, Search, SidebarToggle, Check, Circle, FileText, Users } from '../components/Icons'
 import { createPortal } from 'react-dom'
 import { readAgendaOpen, saveAgendaOpen } from '../agenda'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
-import type { MeetingCard } from '../../../shared/types'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { RecorderContext } from '../recorder'
+import type { MeetingCard, MeetingView } from '../../../shared/types'
 import { useScrollMemory } from '../useScrollMemory'
 import { loadUpTo } from '../paging'
 import { burst } from '../burst'
@@ -28,11 +29,24 @@ import { peopleSummary, useMyName } from '../components/People'
 const PAGE = 40
 const loadedCounts = new Map<string, number>()
 
-/** The workspace, backed by the existing meeting and calendar bridge. */
-export function Home({ open, openSearch, openFolder, agendaJump, searching }: { open: (id: string) => void; openSearch: () => void; openFolder?: (id: string) => void; agendaJump?: { at: number }; searching?: boolean }) {
-  const past = usePastNotes()
+/** The meeting list or a note beside the shared Agenda. */
+export function Home({ open, openSearch, openFolder, agendaJump, searching, content }: { open: (id: string) => void; openSearch: () => void; openFolder?: (id: string) => void; agendaJump?: { at: number }; searching?: boolean; content?: ReactNode }) {
+  const past = usePastNotes(undefined, !content)
   const day = useDay()
-  const recording = past.cards?.find((c) => c.state === 'recording')
+  const recorder = useContext(RecorderContext)
+  const view = recorder?.recording && recorder.view?.kind === 'recording' ? recorder.view : undefined
+  const recordingId = content ? view?.meetingId : undefined
+  const [activeNote, setActiveNote] = useState<MeetingView>()
+  useEffect(() => {
+    if (!recordingId) { setActiveNote(undefined); return }
+    let active = true
+    const load = () => { void window.yogurt.meetings.get(recordingId).then(note => { if (active) setActiveNote(note) }).catch(() => { if (active) setActiveNote(undefined) }) }
+    load()
+    const changes = burst(load, 150, 600), off = window.yogurt.meetings.onChange(changes.changed)
+    return () => { active = false; off(); changes.stop() }
+  }, [recordingId])
+  const activeRecording = activeNote && activeNote.id === recordingId ? { ...activeNote, paused: view?.paused } : undefined
+  const recording = content ? activeRecording : past.cards?.find(c => c.state === 'recording')
   const [calendarRevision, setCalendarRevision] = useState(0)
   const start = async (eventId: string | null) => {
     toasts.close('home-message')
@@ -67,14 +81,14 @@ export function Home({ open, openSearch, openFolder, agendaJump, searching }: { 
     saveAgendaOpen(!agendaOpen)
   }
   const label = agendaOpen ? t('Hide Agenda') : t('Show Agenda')
-  return <div data-testid="home" className={calendar ? 'native-home' : 'native-home no-agenda'} data-agenda-open={calendar && agendaOpen} data-agenda-motion={agendaMotion}>
+  return <div data-testid={content ? undefined : "home"} className={calendar ? 'native-home' : 'native-home no-agenda'} data-agenda-open={calendar && agendaOpen} data-agenda-motion={agendaMotion}>
     {calendar && toolbar && createPortal(<button ref={toggle} id="home-agenda-toggle" className="ghost-btn workspace-icon agenda-toggle no-drag"
       aria-label={label} aria-expanded={agendaOpen} aria-controls="home-agenda" aria-keyshortcuts={onMac() ? 'Control+Meta+A' : 'Control+Shift+A'}
       title={`${label} (${keys('⌃⌘A')})`} data-agenda-motion={agendaMotion} onClick={e => toggleAgenda(e.detail > 0)}>
       <SidebarToggle className="flex-none -scale-x-100 rtl:scale-x-100" size={16} aria-hidden="true" />
     </button>, toolbar)}
-    <StartRecording testId="new-note" emptyActions={emptyActions} onGone={() => setCalendarRevision(revision => revision + 1)} />
-    <div className="native-library" ref={past.setRoot} tabIndex={-1}>
+    {!content && <StartRecording testId="new-note" emptyActions={emptyActions} onGone={() => setCalendarRevision(revision => revision + 1)} />}
+    {content ? <div className="home-note">{content}</div> : <div className="native-library" ref={past.setRoot} tabIndex={-1}>
       <div className="library-page-heading justify-between">
         <h1>{t('Your meetings')}</h1>
         <button className="ghost-btn home-search" onClick={openSearch} aria-haspopup="dialog" title={`${t('Search meetings')} (${keys('⌘K')})`}>
@@ -91,7 +105,7 @@ export function Home({ open, openSearch, openFolder, agendaJump, searching }: { 
             <div ref={setEmptyActions} />
           </LibraryEmpty>}
       </LoadingContent>
-    </div>
+    </div>}
     {calendar && <div ref={panel} id="home-agenda" className="home-agenda-panel" inert={!agendaOpen}>
       {(agendaOpen || agendaMotion) && <Agenda revision={calendarRevision} recording={recording} onStart={start} onOpen={open} jumpTo={agendaJump} />}
     </div>}
@@ -117,7 +131,7 @@ export function LibraryEmpty({ testId, icon, title, description, retry, children
  * reloads what is already shown (one query, however far down the person scrolled). folder: only its meetings (a
  * folder's page), which also follow every change to folders.
  */
-export function usePastNotes(folder?: string) {
+export function usePastNotes(folder?: string, enabled = true) {
   const [cards, setCards] = useState<MeetingCard[]>()
   const [more, setMore] = useState(false)
   const [failed, setFailed] = useState<'list' | 'page'>()
@@ -144,6 +158,7 @@ export function usePastNotes(folder?: string) {
     }).catch(() => { if (mine === seq.current) { loading.current = false; setFailed('list') } })
   }, [folder, animateRows])
   useEffect(() => {
+    if (!enabled) return
     reload()
     // notes being written change meetings often: one reload for a burst, and the list still follows a long one
     const changes = burst(reload, 150, 600)
@@ -152,7 +167,7 @@ export function usePastNotes(folder?: string) {
     const offPause = onMeetingPause((id, paused) => setCards(current => current?.map(card =>
       card.id === id && card.state === 'recording' ? { ...card, paused: paused || undefined } : card)))
     return () => { off(); offFolders(); offPause(); changes.stop(); seq.current++ }
-  }, [reload, folder])
+  }, [reload, folder, enabled])
 
   const next = useCallback(() => {
     if (loading.current || !cards?.length) return

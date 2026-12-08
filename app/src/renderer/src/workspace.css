@@ -1,13 +1,11 @@
 /* Only chrome reveals the Mac's blurred backdrop; text and reading surfaces stay opaque. */
-.workspace { position:relative;isolation:isolate;display:flex;height:100%;overflow:hidden;--window-bar-min:124px;--sidebar-inset:10px;--nav-inset:11px;--workspace-footer-height:52px;--chrome-glass:color-mix(in srgb,var(--chrome) 85%,transparent);--sidebar-field:#FAFAFB;--sidebar-field-edge:#E8E8EB;--sidebar-selected:color-mix(in srgb,var(--accent) 7%,var(--chrome));--reading-surface:linear-gradient(to bottom,transparent 52px,var(--bg) 52px);background:var(--chrome-glass); }
+.workspace { position:relative;isolation:isolate;display:flex;height:100%;overflow:hidden;--window-bar-min:124px;--sidebar-inset:10px;--nav-inset:11px;--workspace-footer-height:52px;--chrome-glass:color-mix(in srgb,var(--chrome) 85%,transparent);--sidebar-field:#FAFAFB;--sidebar-field-edge:#E8E8EB;--sidebar-selected:color-mix(in srgb,var(--accent) 7%,var(--chrome));--reading-surface:var(--bg);background:var(--chrome-glass); }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) { .workspace { --chrome-glass:var(--chrome); } }
 /* 85% glass keeps a trace of the desktop without a light page behind the window washing the sidebar out; search is a filled field with a quiet edge. */
 @media (prefers-color-scheme:dark) { .workspace { --sidebar-field:#2F2F31;--sidebar-field-edge:#363638;--sidebar-selected:color-mix(in srgb,var(--accent) 13%,var(--chrome)); } }
-/* The Mac title bar is one opaque surface in the sidebar's colour, edge to edge, ruled off from the page; native glass remains below it. */
-:root:not([data-chrome=overlay]) .workspace { background:linear-gradient(var(--chrome) 0 52px,transparent 52px),var(--chrome-glass); }
 /* One stationary drag region; later no-drag controls cut holes in it for native clicks. */
 .workspace-window-bar { width:inherit;min-width:var(--window-bar-min);position:absolute;left:0;top:0;height:52px;z-index:55;background:transparent; }
-.workspace-drag-region { position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none;border-bottom:1px solid var(--line); }
+.workspace-drag-region { position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none; }
 /* Native Mac buttons start at 20px and are 14px tall; other chrome uses the 52px bar's centre. */
 :root { --titlebar-center:27px; }
 :root[data-chrome=overlay],:root[data-fullscreen] { --titlebar-center:26px; }
@@ -15,13 +13,14 @@
 .workspace:dir(rtl) .workspace-window-bar { width:var(--window-bar-min); }
 .workspace:dir(rtl).sidebar-collapsed .workspace-toolbar { left:0;right:0;padding-left:var(--window-bar-min);padding-right:24px; }
 .workspace [hidden] { display:none!important; }
-.workspace-sidebar { --sidebar-resize-line:color-mix(in srgb,var(--line) 84%,black);z-index:2;position:absolute;inset-block:52px 0;inset-inline-start:0;display:flex;flex-direction:column;background:transparent;border-inline-end:1px solid transparent; }
+.workspace-sidebar { --sidebar-resize-line:color-mix(in srgb,var(--line) 84%,black);z-index:2;position:absolute;inset-block:0;inset-inline-start:0;display:flex;flex-direction:column;background:transparent;border-inline-end:1px solid transparent; }
 .workspace-sidebar::after { content:"";position:absolute;inset-block:0;inset-inline-end:-1px;width:1px;background:var(--line);pointer-events:none; }
 /* The width lives on the gap so the reading pane reflows without inheriting it. */
 .workspace-sidebar,.workspace-sidebar-gap { width:var(--sidebar-width,208px); }
 .sidebar-collapsed .workspace-sidebar-gap { width:0px; }
 .workspace-sidebar-gap { flex:none; }
 .workspace-sidebar-inner { display:flex;flex-direction:column;height:100%;min-height:0; }
+.workspace-sidebar-inner { padding-top:52px; }
 .workspace-sidebar .workspace-search>svg { flex:none; }
 .workspace-sidebar[inert] { transform:translateX(-100%);pointer-events:none; }
 .workspace-sidebar[inert]::after { visibility:hidden; }
@@ -158,7 +157,7 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .workspace-content { position:relative;z-index:1;contain:layout;flex:1;min-width:0;height:100%;background:var(--reading-surface);container-type:inline-size; }
 .workspace-content>.bg-bg,.workspace-content .document-main { background:transparent; }
 .document-body { padding-inline:clamp(20px,calc(10cqw - 42px),48px); }
-.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;gap:12px;padding:calc(2 * var(--titlebar-center) - 51px) 17px 0 24px;border-bottom:1px solid var(--line);background:transparent;container:recorder-bar / inline-size; }
+.workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;gap:12px;padding:calc(2 * var(--titlebar-center) - 52px) 56px 0 24px;border:0;background:transparent;container:recorder-bar / inline-size; }
 .workspace-breadcrumb { display:flex;flex:1;overflow:hidden;gap:9px;align-items:center;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap; }
 .workspace-breadcrumb>svg { flex:none; }
 .workspace-breadcrumb>[aria-current] { color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis; }
@@ -194,20 +193,41 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .recording-return-icon { display:inline-flex;flex:none;justify-content:end;inline-size:15px;height:16px;overflow:clip;overflow-clip-margin:2px;
   transition:inline-size var(--dur-surface) var(--ease-out),margin-inline-start var(--dur-surface) var(--ease-out),opacity var(--dur-surface) var(--ease-out); }
 .workspace-recorder[data-paused=true] .recording-return-icon { inline-size:0;margin-inline-start:-9px;opacity:0; }
-.native-home { --agenda-size:270px;--agenda-track:var(--agenda-size);height:100%;padding-top:52px;display:grid;grid-template-columns:minmax(0,1fr) var(--agenda-track);min-height:0; }
-.native-home[data-agenda-open=false] { --agenda-track:0px; }
-.home-agenda-panel { min-width:0;min-height:0;overflow:clip; }
-.home-agenda-panel>.native-agenda { width:var(--agenda-size);height:100%; }
+/* The page and Agenda own their top edge; only the controls occupy the first row. */
+.workspace-content:has(>.native-home) { --agenda-size:270px;--agenda-track:0px;display:grid;grid-template-columns:minmax(0,1fr) var(--agenda-track);grid-template-rows:52px minmax(0,1fr);container-name:agenda-workspace; }
+.workspace-content:has(>.native-home[data-agenda-open=true]) { --agenda-track:var(--agenda-size); }
+.workspace-content:has(>.native-home)>.workspace-toolbar { position:relative;grid-area:1 / 1; }
+.workspace-content:has(>.native-home[data-agenda-open=true])>.workspace-toolbar { padding-inline-end:16px; }
+.native-home { display:contents; }
+.native-home>.native-library,.home-note { grid-area:2 / 1;min-height:0;min-width:0; }
+.home-note { position:relative;container-type:inline-size; }
+.native-home[data-agenda-open=true] .note-floating-ask { inset-inline-start:50%;inset-inline-end:auto;translate:-50% 0; }
+.native-home[data-agenda-open=true] .note-footer>[data-testid=transcript-latest] { bottom:64px; }
+.home-agenda-panel { grid-column:2;grid-row:1 / -1;min-width:0;min-height:0;overflow:clip;background:var(--bg);border-inline-start:1px solid var(--line); }
+.native-home[data-agenda-open=false]>.home-agenda-panel { visibility:hidden;pointer-events:none; }
+.home-agenda-panel>.native-agenda { width:100%;height:100%;padding-block:0 20px;border:0;background:var(--bg); }
+.home-agenda-panel .agenda-header { height:52px;margin-inline:calc(-1 * var(--agenda-inset));padding-inline:var(--agenda-inset) 54px; }
+.home-agenda-panel .agenda-header>h2 { color:var(--muted);font-weight:500; }
 @media (prefers-reduced-motion:no-preference) {
-  .native-home[data-agenda-motion=true] { transition:grid-template-columns 200ms cubic-bezier(.22,1,.36,1),grid-template-rows 200ms cubic-bezier(.22,1,.36,1); }
+  .workspace-content:has(>.native-home[data-agenda-motion=true]) { transition:grid-template-columns 200ms var(--ease-out); }
+}
+@container agenda-workspace (width < 830px) {
+  .native-home>.native-library,.home-note { grid-column:1 / -1; }
+  .home-agenda-panel { position:absolute;inset-block:0;inset-inline-end:0;width:var(--agenda-size);z-index:55;box-shadow:var(--shadow); }
+  .native-home[data-agenda-open=true] :is(.note-page-width,.note-footer) { width:calc(100% - var(--agenda-size));margin-inline:0 auto; }
+}
+/* At high zoom, Agenda must leave the full recorder row reachable. */
+@media (max-width:600px) {
+  .workspace-content:has(>.native-home[data-agenda-open=true])>.workspace-toolbar { grid-column:1 / -1;padding-inline-end:56px; }
+  .home-agenda-panel { inset-block-start:52px; }
 }
 .workspace-toolbar-actions { display:flex;align-items:center;gap:8px;flex:none; }
 .workspace-toolbar-actions:has(.recording-split) { flex:0 1 auto;min-width:0;max-width:276px; }
 .workspace-toolbar-actions:empty { display:none; }
 .workspace:dir(rtl) .workspace-toolbar:has(.workspace-toolbar-actions:not(:empty)) { padding-inline-end:calc(var(--window-bar-min) + 8px); }
 .workspace:dir(rtl) .workspace-toolbar:has(.notes-download-status) { padding-inline-end:calc(var(--window-bar-min) + 8px); }
-/* The calendar slot stays reserved on every page, so the recorder's right edge never moves. */
-#workspace-agenda-actions { display:flex;width:28px; }
+/* Keep the calendar toggle at the window edge when its panel opens. */
+#workspace-agenda-actions { display:flex;width:28px;position:absolute;top:calc(var(--titlebar-center) - 14px);inset-inline-end:17px;z-index:60;height:28px; }
 /* Stop and Start keep the right edge fixed and one solid ground while the glyphs hand over. */
 #workspace-actions { position:relative;isolation:isolate; }
 #workspace-actions>.recorder-leaving { position:absolute;inset-block-start:0;inset-inline-end:0;z-index:-1;max-width:none;pointer-events:none; }
@@ -495,10 +515,8 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 @media(prefers-reduced-motion:reduce) { .citation-card,.citation-liquid,.citation-edge,.citation-passage { transition:none; }.citation-card[data-closing=true] :is(.citation-liquid,.citation-edge) { transform:none; }.citation-card * { animation:none!important; }.citation-liquid { filter:none!important; } }
 ::highlight(citation-target) { background:color-mix(in srgb,var(--accent-soft) 70%,transparent); }
 [data-focused] { background:color-mix(in srgb,var(--accent-soft) 70%,transparent); }
-@container (max-width:700px) { .native-home { --agenda-size:235px; }.native-library { padding:24px 18px; }.native-agenda { padding-block:25px;--agenda-inset:15px; }.meeting-description strong { font-size:13px; }.meeting-meta { font-size:10px; } }
-@container (max-width:520px) { .native-home { --agenda-size:200px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--agenda-track); }.home-agenda-panel>.native-agenda { width:100%;height:var(--agenda-size); }.native-agenda { border-inline-start:0;border-top:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain; }.agenda-scroll { flex:none;min-height:0;overflow:visible; }.native-meeting-link { gap:8px; }.workspace-breadcrumb { gap:5px; }.workspace-parent,.workspace-parent-separator { display:none; } }
-/* A platform without Agenda only needs the meeting list. */
-.native-home.no-agenda { grid-template-columns:minmax(0,1fr);grid-template-rows:none; }
+@container (max-width:700px) { .native-library { padding:24px 18px; }.native-agenda { padding-block:25px;--agenda-inset:15px; }.meeting-description strong { font-size:13px; }.meeting-meta { font-size:10px; } }
+@container (max-width:520px) { .native-meeting-link { gap:8px; }.workspace-breadcrumb { gap:5px; }.workspace-parent,.workspace-parent-separator { display:none; } }
 .workspace-assistant-dock { position:absolute;inset-inline:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:flex-end;padding:0 18px;border-top:1px solid var(--line);background:var(--bg); }
 .workspace-assistant-launch { display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 9px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:11px;font-weight:450;color:var(--muted);transition:background-color var(--dur-micro) ease,color var(--dur-micro) ease; }
 .workspace-assistant-launch:hover { color:var(--ink);background:var(--control); }

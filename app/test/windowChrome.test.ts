@@ -8,7 +8,7 @@ it('centers the recorder and meeting actions with native chrome without padding 
   const workspace = readFileSync(new URL('../src/renderer/src/components/Workspace.tsx', import.meta.url), 'utf8')
   expect(css).toContain(':root { --titlebar-center:27px; }')
   expect(css).toContain(':root[data-chrome=overlay],:root[data-fullscreen] { --titlebar-center:26px; }')
-  expect(css).toMatch(/\.workspace-toolbar \{[^}]*height:52px;[^}]*align-items:center;[^}]*padding:calc\(2 \* var\(--titlebar-center\) - 51px\) 17px 0 24px;[^}]*border-bottom:1px/)
+  expect(css).toMatch(/\.workspace-toolbar \{[^}]*height:52px;[^}]*align-items:center;[^}]*padding:calc\(2 \* var\(--titlebar-center\) - 52px\) 56px 0 24px;[^}]*border:0/)
   expect(css).toContain('top:calc(var(--titlebar-center) - 14px)')
   expect(css).toContain('.workspace-toolbar-actions { display:flex;align-items:center;')
   expect(workspace).toMatch(/<header className="workspace-toolbar"[^]*id="workspace-note-actions"[^]*id="workspace-actions"[^]*<RecordingReturn[^]*<\/header>/)
@@ -43,4 +43,12 @@ it('reflects native fullscreen state on the document without exposing window con
     vi.unstubAllGlobals()
     vi.doUnmock('electron')
   }
+})
+
+it('the sidebar and page reach the top edge without a full-width chrome rule', () => {
+  const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
+  expect(css).toMatch(/\.workspace-sidebar \{[^}]*inset-block:0;/)
+  expect(css).toContain('--reading-surface:var(--bg)')
+  expect(css.match(/\.workspace-drag-region \{[^}]*\}/)?.[0]).not.toContain('border')
+  expect(css).not.toContain('linear-gradient(var(--chrome) 0 52px')
 })

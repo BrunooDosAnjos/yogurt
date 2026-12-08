@@ -149,8 +149,8 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
       <div ref={actions} id="workspace-actions" className="workspace-toolbar-actions">
         {recording && <RecordingReturn view={recording} go={go} here={route === `/note/${recording.meetingId}`} stop={recorder.stop} />}
       </div>
-      <div id="workspace-agenda-actions" className="workspace-toolbar-actions" />
       </header>
+      <div id="workspace-agenda-actions" className="workspace-toolbar-actions" />
       <WorkspaceFolders value={folders}>{children}</WorkspaceFolders>
       {!note && route !== '' && route !== '/meetings' && section !== '/chat' && !route.startsWith('/folder/') && <StartRecording />}
       <AudioUploadHost />
