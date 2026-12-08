@@ -45,7 +45,8 @@ it('builds a pattern only for people whose name or email can be in what was type
   const people = Array.from({ length: 2000 }, (_, i) => ({ name: `Person${i} Surname${i}`, email: `person${i}@example${i}.test` }))
   const started = performance.now()
   for (const q of ['s', 'se', 'set', 'sett', 'setti', 'settin', 'setting']) expect(matchSearchPeople(q, people).matches).toEqual([])
-  expect(performance.now() - started).toBeLessThan(150)
+  // building every pattern again takes about 6 s here (76 ms now); a busy CI runner took 203 ms, so the line sits far from both
+  expect(performance.now() - started).toBeLessThan(2000)
   expect(matchSearchPeople('notes PERSON12 surname12', people).matches.map(m => m.person.email)).toEqual(['person12@example12.test'])
   // a query that is not all ASCII builds every pattern, as before: Unicode case folding still matches (ſ is s)
   expect(matchSearchPeople('with ſurname7 person7@EXAMPLE7.test', people.slice(0, 20)).matches.map(m => m.person.email)).toEqual(['person7@example7.test'])
