@@ -183,6 +183,29 @@ export type YogurtApi = {
   }
   /** every meeting in one file and back (Settings): import adds the ones that are not here, never changes one that is */
   /** AI apps on this Mac reading meetings through MCP (Settings) */
+  /** Settings → Dictation and its pill (shared/dictation.ts) */
+  dictation: {
+    settings(): Promise<import('./dictation').DictationSettings>
+    pick(start: boolean): void
+    fnSystemAction(): Promise<boolean | null>
+    onFnPicked(cb: (valid: boolean) => void): () => void
+    set(patch: { on?: boolean; shortcut?: string; playSounds?: boolean }): Promise<import('./dictation').DictationSettings>
+    history(): Promise<import('./dictation').Dictation[]>
+    copy(id: string): Promise<boolean>
+    remove(id: string): Promise<import('./dictation').Dictation[]>
+    clear(): Promise<import('./dictation').Dictation[]>
+    /** Mac: asks for Accessibility so Yogurt can press paste; true once it may */
+    allowPaste(): Promise<boolean>
+    pasteExplanation(show: boolean): Promise<import('./dictation').DictationSettings>
+    onSettings(fn: () => void): () => void
+    audio(samples: Float32Array, startedAt: number): void
+    micError(blocked: boolean): void
+    size(problem: import('./dictation').DictationProblem, width: number, height: number): void
+    onView(fn: (v: import('./dictation').DictationView) => void): () => void
+    onLevel(cb: (packet: MeterPacket) => void): () => void
+    onListen(fn: (on: boolean) => void): () => void
+    onHistory(fn: () => void): () => void
+  }
   mcp: {
     status(): Promise<McpStatus>
     set(on: boolean): Promise<McpStatus>
@@ -371,6 +394,7 @@ export type YogurtApi = {
     setKeepRecordings(on: boolean): Promise<void>
     /** saves the whole list; gives back what was kept */
     setJargon(terms: string[]): Promise<string[]>
+    onJargon(cb: (terms: string[]) => void): () => void
     /** the interface language ('' follows the Mac); gives back the one now in use */
     setLanguage(id: string): Promise<string>
     setSummaryLanguage(id: string): Promise<void>
