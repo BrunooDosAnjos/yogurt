@@ -9,7 +9,7 @@ import { DEFAULT_SHORTCUT } from '../src/shared/dictation'
 
 const ipc = vi.hoisted(() => ({
   handlers: new Map<string, (...args: any[]) => any>(), keys: new Map<string, () => void>(),
-  send: vi.fn(), paste: vi.fn(), copy: vi.fn(), watchFn: vi.fn<(event: (edge: FnEvent) => void) => () => void>(),
+  send: vi.fn(), float: vi.fn(), paste: vi.fn(), copy: vi.fn(), watchFn: vi.fn<(event: (edge: FnEvent) => void) => () => void>(),
   power: (() => {
     const fns = new Map<string, Set<() => void>>()
     const of = (e: string) => fns.get(e) ?? fns.set(e, new Set()).get(e)!
@@ -33,7 +33,7 @@ vi.mock('electron', () => ({
 vi.mock('../src/main/dictation/speech', async original => ({ ...await original<object>(), hasDictationSpeech: async () => true }))
 vi.mock('../src/main/dictation/sound', () => ({ playDictationSound: ipc.sound }))
 vi.mock('../src/main/dictation/fn', () => ({ watchFn: ipc.watchFn, fnSystemAction: async () => true }))
-vi.mock('../src/main/float', () => ({ floatingType: vi.fn(), floatOverFullScreen: vi.fn() }))
+vi.mock('../src/main/float', () => ({ floatingType: vi.fn(), floatOverFullScreen: ipc.float }))
 vi.mock('../src/main/dictation/clipboard', () => ({ createDictationClipboard: () => ({ paste: ipc.paste, copy: ipc.copy }) }))
 vi.mock('../src/main/dictation/paste', () => ({ untilReleased: async () => {} }))
 vi.mock('../src/main/paths', async (original) => ({ ...await original<object>(), isFake: () => false }))
@@ -142,6 +142,8 @@ function soundFixture() {
 
 it('lets clicks pass through the overlay except when it offers a recovery action', async () => {
   const { service, press, call } = soundFixture()
+  // floats like the recording pill: over full-screen apps, out of Mission Control
+  expect(ipc.float).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ setIgnoreMouseEvents: ipc.ignoreMouse }))
   expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(true)
   press(); await vi.advanceTimersByTimeAsync(0)
   expect(ipc.ignoreMouse).toHaveBeenLastCalledWith(true)
