@@ -1,6 +1,6 @@
 import { usePopoverPresence } from '../motion'
 import { retryToast, toasts } from './TrashToast'
-import { Copy, Check, CircleAlert, FileDown, ShareTray } from './Icons'
+import { Copy, Check, CircleAlert, FileDown, Lock } from './Icons'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { t } from '../../../shared/i18n'
 import { command, onMac } from '../keys'
@@ -110,7 +110,7 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
         onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen('keyboard') } }}
         onClick={(e) => setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard')} className="ghost-btn">
         {/* the status under the button confirms a copy; the button itself stays put */}
-        <ShareTray size={14} aria-hidden="true" />{t('Share')}
+        <Lock size={14} aria-hidden="true" />{t('Share')}
       </button>
       {presence.value && (
         <div data-testid="share-menu" {...presence.props} role="menu" aria-label={t('Share')} onKeyDown={onMenuKey}

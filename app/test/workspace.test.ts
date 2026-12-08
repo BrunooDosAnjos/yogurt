@@ -3,14 +3,26 @@ import { describe, expect, it } from 'vitest'
 import { isAppRoute } from '../src/shared/routes'
 import { shiftDay, stepAgendaDay, weekDates, eventPhase } from '../src/renderer/src/agenda'
 
-it('keeps the logo in place without continuing the note footer divider across the sidebar', () => {
+it('keeps the logo in place and floats Ask without a footer divider', () => {
   const workspace = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
   const corner = workspace.match(/\.workspace-corner\s*\{([^}]+)\}/)![1]
   // A zero-width border also stays absent when forced colors replace transparent border colors.
   expect(corner).toMatch(/border-top:\s*0\s*;/)
   expect(corner).toMatch(/padding-top:\s*1px\s*;/)
   const styles = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
-  expect(styles.match(/\.note-footer-bar\s*\{([^}]+)\}/)![1]).toMatch(/border-top:\s*1px solid var\(--note-footer-line\)\s*;/)
+  expect(styles).not.toContain('.note-footer-bar')
+  expect(styles).toMatch(/\.note-floating-ask \{[^}]*position:absolute/)
+})
+
+it('lets Empty Trash shrink with its toolbar slot while retaining a 44px target', () => {
+  const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
+  const slot = css.match(/#workspace-note-actions:has\(>\[data-testid=trash-empty\]\)\s*\{([^}]+)\}/)![1]
+  const button = css.match(/#workspace-note-actions>\[data-testid=trash-empty\]\s*\{([^}]+)\}/)![1]
+  // A shrinking slot cannot constrain a button that still inherits the shared flex:none rule.
+  for (const rule of [slot, button]) {
+    expect(rule).toMatch(/flex:\s*0 1 auto\s*;/)
+    expect(rule).toMatch(/min-width:\s*44px\s*;/)
+  }
 })
 
 describe('workspace routes', () => {
