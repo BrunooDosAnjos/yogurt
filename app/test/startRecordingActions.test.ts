@@ -12,6 +12,7 @@ import type { AgendaEvent, WidgetView } from '../src/shared/types'
 const hooks = vi.hoisted(() => ({ values: [] as unknown[], refs: [] as { current: unknown }[], state: 0, ref: 0,
   effects: [] as (() => (() => void) | void)[], layout: [] as (() => (() => void) | void)[] }))
 vi.mock('react', async original => ({ ...await original<typeof import('react')>(),
+  useContext: () => session,
   useState: (initial: unknown) => {
     const index = hooks.state++
     if (!(index in hooks.values)) hooks.values[index] = typeof initial === 'function' ? initial() : initial
@@ -33,7 +34,8 @@ const uploaded = vi.fn()
 const gone = vi.fn()
 let calendarChanged: () => void
 let meetingsChanged: () => void
-let widgetChanged: (view: WidgetView | null) => void
+const session = { view: null as WidgetView | null, recording: false }
+const widgetChanged = (view: WidgetView | null) => { session.view = view; session.recording = view?.kind === 'recording' }
 let cleanups: (() => void)[]
 const flush = async () => { await Promise.resolve(); await Promise.resolve() }
 const render = (emptyActions?: HTMLElement, folderId?: string) => {
@@ -56,12 +58,12 @@ async function calendar(events: AgendaEvent[]) {
 }
 beforeEach(async () => {
   vi.useFakeTimers(); vi.setSystemTime(now); vi.clearAllMocks()
-  hooks.values = []; hooks.refs = []; cleanups = []
+  hooks.values = []; hooks.refs = []; cleanups = []; widgetChanged(null)
   start.mockResolvedValue({ id: 'note' }); day.mockResolvedValue({ status: 'granted', events: [] })
   vi.stubGlobal('document', { getElementById: () => ({ nodeType: 1 }) })
   vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn(), yogurt: {
     capabilities: { calendar: true },
-    widget: { state: async () => null, onState: (cb: typeof widgetChanged) => { widgetChanged = cb; return vi.fn() } },
+    widget: { state: async () => null, onState: () => vi.fn() },
     calendar: { day, onChange: (cb: () => void) => { calendarChanged = cb; return vi.fn() } },
     meetings: { start, onChange: (cb: () => void) => { meetingsChanged = cb; return vi.fn() } },
   } })

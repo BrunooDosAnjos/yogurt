@@ -19,7 +19,7 @@ const FELL_BACK_MS = 8000
  * The mic under the note's bar, as a menu: Auto (the mic the Mac is set to) or any mic on this Mac, the one in use checked.
  * Choosing switches the recording without stopping it, and is remembered for the next one.
  */
-export function MicMenu({ recording, paused, placement = 'above' }: { recording: boolean; paused?: boolean; placement?: 'above' | 'below' }) {
+export function MicMenu({ recording, paused, placement = 'above', compact = false }: { recording: boolean; paused?: boolean; placement?: 'above' | 'below'; compact?: boolean }) {
   const [view, setView] = useState<MicsView>()
   const [open, setOpen] = useState<false | 'pointer' | 'keyboard'>(false)
   const presence = usePopoverPresence(open)
@@ -81,16 +81,16 @@ export function MicMenu({ recording, paused, placement = 'above' }: { recording:
   const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none'
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
   return (
-    <div ref={root} className="relative flex min-w-0 items-center gap-1.5">
-      <button ref={button} data-testid="rec-mic-chip" aria-haspopup="menu" aria-expanded={!!open} title={t('Microphone')}
+    <div ref={root} className={compact ? 'recorder-mic-menu' : 'relative flex min-w-0 items-center gap-1.5'}>
+      <button ref={button} data-testid="rec-mic-chip" aria-haspopup="menu" aria-expanded={!!open} title={t('Microphone')} aria-label={t('Microphone')}
         onClick={(e) => setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard')}
-        className="bar-btn flex max-w-[220px] items-center gap-1.5 rounded-md px-1.5 py-0.5 hover:text-ink aria-expanded:text-ink">
-        <Swap show={paused ? 'paused' : 'mic'} options={{ mic: <Mic size={11} />, paused: <Pause className="flex-none" size={11} fill="currentColor" strokeWidth={0} /> }} />
-        <span data-testid="rec-mic" className="truncate">{paused ? t('Recording paused') : name}</span>
-        <ChevronDown size={11} aria-hidden="true" className="shrink-0" />
+        className={compact ? 'note-record-action recorder-choices' : 'bar-btn flex max-w-[220px] items-center gap-1.5 rounded-md px-1.5 py-0.5 hover:text-ink aria-expanded:text-ink'}>
+        {!compact && <Swap show={paused ? 'paused' : 'mic'} options={{ mic: <Mic size={11} />, paused: <Pause className="flex-none" size={11} fill="currentColor" strokeWidth={0} /> }} />}
+        <span data-testid="rec-mic" className={compact ? 'sr-only' : 'truncate'}>{paused ? t('Recording paused') : name}</span>
+        <ChevronDown size={compact ? 13 : 11} aria-hidden="true" className="shrink-0" />
       </button>
       {lost !== null && (
-        <span data-testid="rec-mic-note" role="status" className="text-ink">
+        <span data-testid="rec-mic-note" role="status" className={compact ? 'recorder-mic-notice text-ink' : 'text-ink'}>
           {t('The selected microphone is unavailable, so recording is using your system microphone.')}
         </span>
       )}

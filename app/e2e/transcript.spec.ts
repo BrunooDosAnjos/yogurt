@@ -320,8 +320,9 @@ test('the transcript scrolls behind its pill and the final line can clear the co
     expect(controls.width).toBeLessThanOrEqual(412)
     await expect(player).toHaveCSS('border-radius', '22px')
     expect(bottom.y + bottom.height).toBeGreaterThan(controls.y + controls.height)
-    const footer = (await page.locator('.note-footer').boundingBox())!
-    expect(footer.y - controls.y - controls.height).toBeLessThanOrEqual(12)
+    const ask = (await page.locator('.note-floating-ask').boundingBox())!
+    expect(ask.y - controls.y - controls.height).toBeGreaterThanOrEqual(0)
+    expect(ask.y - controls.y - controls.height).toBeLessThanOrEqual(12)
     await list.evaluate(el => { el.scrollTop = el.scrollHeight })
     const last = (await page.getByTestId('transcript-turn').last().boundingBox())!
     expect(last.y + last.height).toBeLessThan(controls.y)

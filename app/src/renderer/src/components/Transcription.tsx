@@ -4,17 +4,19 @@ import { t } from '../../../shared/i18n'
 import { transcriptionLabel, type TranscriptionState } from '../../../shared/transcription'
 import { SwapText } from './Swap'
 import { StopIcon } from './StopIcon'
+import { useSwapGuard } from '../useSwapGuard'
 
 /** Without onStop it only says so: the transcript being finished after Stop has nothing to stop (notes step 'transcribing') */
-export function TranscriptionControl({state,onStop}:{state?:TranscriptionState;onStop?:()=>void}) {
+export function TranscriptionControl({state,onStop,summarizing=false}:{state?:TranscriptionState;onStop?:()=>void;summarizing?:boolean}) {
+  const guard = useSwapGuard(summarizing ? 'summarizing' : 'transcribing')
   if(!onStop)return <span role="status" data-testid="transcription-status" className="ghost-btn note-resume-action pointer-events-none">
     <Loader className="flex-none" size={14} />
     <SwapText text={t('Transcribing…')}/>
   </span>
-  const title=state==='preparing'?t('Cancel'):t('Stop transcription')
-  return <button className="ghost-btn note-resume-action" data-processing="true" aria-busy="true" data-testid="transcription-stop" aria-label={title} title={title} onClick={onStop}>
+  const title=summarizing?t('Stop summarizing'):state==='preparing'?t('Cancel'):t('Stop transcription')
+  return <button {...guard} className="ghost-btn note-resume-action meeting-status" data-processing="true" aria-busy="true" data-testid={summarizing?'summary-stop':'transcription-stop'} aria-label={title} title={title} onClick={onStop}>
     <StopIcon />
-    <SwapText text={state==='preparing'?t('Preparing audio…'):t('Transcribing…')}/>
+    <SwapText text={summarizing?t('Summarizing…'):t('Transcribing…')}/>
   </button>
 }
 

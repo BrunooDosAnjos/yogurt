@@ -14,7 +14,7 @@ import { MeetingSearch } from '../src/renderer/src/screens/MeetingSearch'
 import { Ask } from '../src/renderer/src/components/Chat'
 import { AskContext, scopeLabel } from '../src/renderer/src/components/AskContext'
 import { AskConversation } from '../src/renderer/src/components/AskConversation'
-import type { ConversationView, Folder, MeetingSearch as SearchRequest, MeetingSearchPage, SearchResult } from '../src/shared/types'
+import type { ConversationView, Folder, MeetingSearch as SearchRequest, MeetingSearchPage, SearchResult, WidgetView } from '../src/shared/types'
 import { Workspace } from '../src/renderer/src/components/Workspace'
 import { FoldersNav } from '../src/renderer/src/components/FoldersNav'
 import { SettingsToggle } from '../src/renderer/src/components/SettingsToggle'
@@ -46,6 +46,43 @@ function renderer(component: () => ReactNode) {
     return component()
   }
 }
+
+it.each(['/chat', '/chat/saved'])('leaves Record on %s to the Chat page', route => {
+  vi.stubGlobal('window', { yogurt: {} })
+  const tree = renderer(() => Workspace({ route, go() {}, search() {}, shortcuts() {}, dismissDialogs() {}, collapsed: false, sidebarMotion: false, toggleSidebar() {}, children: null }))()
+  expect(() => find(tree, 'StartRecording')).toThrow('Missing StartRecording')
+})
+
+it.each(['nav-home', 'nav-chat'])('allows Record immediately after Stop then %s, while guarding the replacement on the same page', nav => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(1_000)
+  let route = '/note/first', changed!: (view: WidgetView | null) => void
+  const stop = vi.fn()
+  vi.stubGlobal('window', { yogurt: {
+    meetings: { stop },
+    widget: { state: () => new Promise(() => {}), onState: (cb: typeof changed) => { changed = cb; return () => {} } },
+  } })
+  const draw = renderer(() => Workspace({ route, go: next => { route = next }, search() {}, shortcuts() {}, dismissDialogs() {}, collapsed: false, sidebarMotion: false, toggleSidebar() {}, children: null }))
+  draw()
+  const cleanup = vi.mocked(useEffect).mock.calls[0][0]()
+  try {
+    changed({ kind: 'recording', meetingId: 'first', title: 'Planning', elapsedMs: 0, at: 0, note: null, crashed: false })
+    let tree = draw()
+    const click = { target: {}, preventDefault: vi.fn(), stopPropagation: vi.fn() }
+    find(tree, 'workspace-actions').props.ref.current = { contains: (target: unknown) => target === click.target }
+    find(tree, 'RecordingReturn').props.stop('first', true)
+    tree = draw()
+    clock.mockReturnValue(1_090)
+    find(tree, 'workspace').props.onClickCapture(click)
+    expect(click.preventDefault).toHaveBeenCalledOnce()
+    find(tree, nav).props.onClick()
+    tree = draw()
+    click.preventDefault.mockClear(); click.stopPropagation.mockClear()
+    find(tree, 'workspace').props.onClickCapture(click)
+    expect(click.preventDefault).not.toHaveBeenCalled()
+    expect(click.stopPropagation).not.toHaveBeenCalled()
+    expect(stop).toHaveBeenCalledExactlyOnceWith('first')
+  } finally { cleanup?.(); clock.mockRestore() }
+})
 
 it.each([false, true])('returns through a replaced dialog to the original opener (visible %s)', async keyboard => {
   class Target {

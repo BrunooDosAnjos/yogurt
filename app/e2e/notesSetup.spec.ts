@@ -99,7 +99,7 @@ test('both AI stages live beside recording, open below, retry failures and disap
       const status = (await trigger.boundingBox())!
       expect(status.height).toBe(30)
       expect(status.y + status.height / 2).toBe(start.y + start.height / 2)
-      expect(start.x - status.x - status.width).toBeCloseTo(16, 0)
+      expect(start.x - status.x - status.width).toBeCloseTo(12, 0)
       expect(await trigger.evaluate(el => getComputedStyle(el).getPropertyValue('-webkit-app-region'))).toBe('no-drag')
       await expect(page.locator('.workspace-breadcrumb')).toHaveCSS('-webkit-app-region', 'drag')
       for (const control of ['nav-back', 'nav-forward', 'new-note']) {
@@ -182,7 +182,7 @@ test('AI status stays on every workspace page and clears recording and More in n
       await go(page, route)
       await expect(trigger).toHaveCount(1)
       await expect(page.locator('.workspace-toolbar').getByTestId('notes-setup-open')).toBeVisible()
-      await expect(page.locator('.note-footer-bar').getByTestId('notes-setup-open')).toHaveCount(0)
+      await expect(page.locator('.note-footer').getByTestId('notes-setup-open')).toHaveCount(0)
       if (route === '/trash') await expect(page.locator('.workspace-toolbar').getByTestId('trash-empty')).toBeVisible()
     }
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => !w.webContents.getURL().includes('#'))!.setSize(720, 600))
@@ -207,7 +207,7 @@ test('AI status stays on every workspace page and clears recording and More in n
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
     const recording = await page.evaluate(() => window.yogurt.nav.current())
     await expect(trigger).toBeVisible()
-    await expect(page.locator('.note-footer-bar').getByTestId('notes-setup-open')).toHaveCount(0)
+    await expect(page.locator('.note-footer').getByTestId('notes-setup-open')).toHaveCount(0)
     for (const locale of ['en', 'de', 'ar']) {
       await page.evaluate(locale => window.yogurt.settings.setLanguage(locale), locale)
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
