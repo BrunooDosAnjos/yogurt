@@ -20,10 +20,9 @@ export function RecordingReturn({ view, go, here, stop }: { view: WidgetView; go
     <button className="recorder-open" data-testid="recording-return" aria-current={here ? 'page' : undefined}
       aria-label={`${view.paused ? t('Paused') : t('Recording')}, ${time}`}
       title={here ? undefined : t('Open {title}', { title: view.title })} onClick={() => { if (!here) go(`/note/${view.meetingId}`) }}>
-    <Swap className="recording-return-icon" show={view.paused ? 'paused' : 'recording'} options={{
-      recording: <LevelBars testId="note-wave" height={16} paused={view.paused} />,
-      paused: <Pause data-testid="recording-return-pause" size={15} fill="currentColor" strokeWidth={0} />,
-    }} />
+    <span className="recording-return-icon" aria-hidden="true">
+      <LevelBars testId="note-wave" height={16} paused={view.paused} />
+    </span>
     <time data-testid="note-elapsed" className="recording-return-time" aria-hidden="true">{time}</time>
     </button>
     <div className="note-recording-group" data-recording="true" role="group" aria-label={t('Meeting controls')}>

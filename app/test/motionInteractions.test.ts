@@ -34,6 +34,10 @@ afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); vi.useRealTimers() 
 function renderer(component: () => ReactNode) {
   const states: unknown[] = [], refs: { current: unknown }[] = []
   return () => {
+    // Handler fixtures skip animation unless a test supplies its own media query.
+    if (!globalThis.window?.matchMedia) vi.stubGlobal('window', Object.assign(globalThis.window ?? {}, {
+      matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
+    }))
     let state = 0, ref = 0
     vi.mocked(useState).mockImplementation((initial?: unknown): [unknown, (next: unknown) => void] => {
       const i = state++
