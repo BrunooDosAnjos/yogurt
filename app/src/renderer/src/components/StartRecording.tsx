@@ -1,5 +1,5 @@
 import { openAudioUpload } from './AudioUpload'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Menu } from '@base-ui/react/menu'
 import { ChevronDown, Upload, Mic } from './Icons'
@@ -10,13 +10,13 @@ import type { AgendaEvent } from '../../../shared/types'
 import { eventPhase, recordingChoices } from '../agenda'
 import { useDay } from '../dates'
 import { personName } from './People'
-
-let lastRecording: boolean | undefined
+import { RecorderContext } from '../recorder'
 
 /** Start or resume from a library destination; main resolves the event's note. */
 export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording' }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string }) {
   const [actions, setActions] = useState<HTMLElement | null>(null)
-  const [recording, setRecording] = useState(lastRecording)
+  const recorder = useContext(RecorderContext)
+  const recording = recorder?.view === undefined ? undefined : recorder.recording
   const [starting, setStarting] = useState(false)
   const [events, setEvents] = useState<AgendaEvent[]>([])
   const [now, setNow] = useState(Date.now)
@@ -51,10 +51,6 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   }, [events, now])
   useLayoutEffect(() => {
     setActions(document.getElementById('workspace-actions'))
-    let active = true, updated = false
-    const off = window.yogurt.widget.onState((view) => { updated = true; setRecording(lastRecording = view?.kind === 'recording') })
-    void window.yogurt.widget.state().then((view) => { if (active && !updated) setRecording(lastRecording = view?.kind === 'recording') })
-    return () => { active = false; off() }
   }, [])
   const start = async (eventId: string | null) => {
     if (starting || recording !== false) return

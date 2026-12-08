@@ -33,11 +33,10 @@ test('Stop summarizing preserves a saved rewrite and the header label stays stil
     await expect(page.getByTestId('note-folders')).toBeVisible()
     const positions = await headerPositions()
     await page.evaluate(id => window.yogurt.notes.writeAgain(id), id)
-    const button = page.getByTestId('note-resume')
-    await expect(button).toHaveText('Stop summarizing')
+    const button = page.getByTestId('summary-stop')
+    await expect(button).toHaveText('Summarizing…')
     expect(await headerPositions()).toEqual(positions)
-    await expect(button).toHaveCSS('transition-property', 'opacity')
-    await expect(button).toHaveCSS('transition-duration', '0.15s')
+    await expect(button).toHaveAttribute('data-processing', 'true')
     const spinner = button.locator('.summary-stop-icon > svg[data-icon="Loader"]')
     const square = button.locator('.summary-stop-square')
     await page.mouse.move(0, 0)
@@ -49,7 +48,7 @@ test('Stop summarizing preserves a saved rewrite and the header label stays stil
     const width = (await button.boundingBox())!.width
     await button.hover()
     await expect(button).toHaveAccessibleName('Stop summarizing')
-    await expect(button).toHaveText('Stop summarizing')
+    await expect(button).toHaveText('Summarizing…')
     await expect(spinner).toHaveCSS('opacity', '0')
     await expect(square).toHaveCSS('opacity', '1')
     expect((await labelPosition(button)).x).toBeCloseTo(label.x, 0)
@@ -155,7 +154,7 @@ test('a finished note resumes after reopening, preserves original data, confirms
   } finally { await app.close() }
 })
 
-test('Stop offers Stop summarizing and Generate summary before recording resumes', async () => {
+test('the meeting status stops a summary and Resume cancels writing without losing the note', async () => {
   const profile = mkdtempSync(join(tmpdir(), 'yogurt-resume-writing-'))
   const { app, page } = await launch(profile, { YOGURT_FAKE_LLM_MS: '120' })
   try {
@@ -167,12 +166,12 @@ test('Stop offers Stop summarizing and Generate summary before recording resumes
     await page.getByTestId('note-stop').click()
     await expect.poll(async () => (await page.evaluate((id) => window.yogurt.notes.get(id), id)).status).toBe('writing')
     await expect(page.getByTestId('note-resume')).toBeEnabled()
-    await expect(page.getByTestId('note-resume')).toHaveAccessibleName('Stop summarizing')
-    await expect(page.getByTestId('note-resume')).toHaveText('Stop summarizing')
+    await expect(page.getByTestId('note-resume')).toHaveAccessibleName('Resume recording')
+    await expect(page.getByTestId('summary-stop')).toHaveText('Summarizing…')
     await page.getByTestId('nav-chat').click()
     await page.evaluate((id) => window.yogurt.nav.go(`/note/${id}`), id)
     await expect(page.getByTestId('note-resume')).toBeEnabled()
-    const stop = page.getByTestId('note-resume')
+    const stop = page.getByTestId('summary-stop')
     const spinner = stop.locator('.summary-stop-icon > svg[data-icon="Loader"]')
     const square = stop.locator('.summary-stop-square')
     await page.mouse.move(0, 0)
@@ -182,7 +181,7 @@ test('Stop offers Stop summarizing and Generate summary before recording resumes
     await expect(square).toHaveCSS('opacity', '0')
     const label = await labelPosition(stop)
     await stop.hover()
-    await expect(stop).toHaveText('Stop summarizing')
+    await expect(stop).toHaveText('Summarizing…')
     await expect(spinner).toHaveCSS('opacity', '0')
     await expect(square).toHaveCSS('opacity', '1')
     expect((await labelPosition(stop)).x).toBeCloseTo(label.x, 0)
@@ -201,8 +200,8 @@ test('Stop offers Stop summarizing and Generate summary before recording resumes
     await expect(page.getByText('Summary stopped.', { exact: true })).toBeVisible()
     expect((await page.evaluate(id => window.yogurt.notes.get(id), id)).enhanced).toBeNull()
     await page.locator('.summary-generate').click()
-    await expect(page.getByTestId('note-resume')).toHaveAccessibleName('Stop summarizing')
-    await expect(page.getByTestId('note-resume')).toHaveText('Resume recording', { timeout: 30_000 })
+    await expect(page.getByTestId('note-resume')).toHaveAccessibleName('Resume recording')
+    await expect(page.getByTestId('summary-stop')).toHaveAccessibleName('Stop summarizing')
     await page.getByTestId('note-resume').click()
     await expect(page.getByTestId('note-state')).toHaveAttribute('data-state', 'recording')
     await expect(page.getByTestId('note-transcript-toggle')).toHaveAttribute('aria-selected', 'true')
@@ -218,7 +217,7 @@ test('Stop offers Stop summarizing and Generate summary before recording resumes
 })
 
 
-test('queued summaries offer Stop and completed, unsuccessful or empty summaries offer Resume', async () => {
+test('Resume stays separate from queued or writing summary status', async () => {
   const { app, page } = await launch(mkdtempSync(join(tmpdir(), 'yogurt-summary-states-')))
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -231,7 +230,8 @@ test('queued summaries offer Stop and completed, unsuccessful or empty summaries
       }, { ...notes, status })
       const busy = status === 'waiting' || status === 'writing'
       await expect(page.getByTestId('note-resume')).toBeEnabled()
-      await expect(page.getByTestId('note-resume')).toHaveAccessibleName(busy ? 'Stop summarizing' : 'Resume recording')
+      await expect(page.getByTestId('note-resume')).toHaveAccessibleName('Resume recording')
+      await expect(page.getByTestId('summary-stop')).toHaveCount(busy ? 1 : 0)
       await expect(page.getByRole('tab', { name: 'Summary', exact: true })).toHaveAccessibleDescription(status === 'waiting' ? 'Preparing…' : status === 'writing' ? 'Writing the summary' : '')
       await expect(page.getByTestId('note-resume')).not.toHaveAttribute('aria-busy', 'true')
       await expect(page.getByTestId('note-resume')).toHaveCSS('transition-duration', '0s')
