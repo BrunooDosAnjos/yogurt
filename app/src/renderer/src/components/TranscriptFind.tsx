@@ -113,6 +113,8 @@ export function TranscriptFind({ lines, list, active, pageScroll = false, playba
         if (event.code === 'KeyF') show()
         else if (searching) move(event.shiftKey ? -1 : 1)
       } else if (event.key === 'Escape' && open && (controlRef.current?.contains(event.target as Node) || list.current?.contains(event.target as Node))) {
+        // The page scroller also contains metadata menus, which own their Escape.
+        if ((event.target as Element | null)?.closest?.('[role="menu"], [role="dialog"]')) return
         event.preventDefault(); event.stopPropagation(); close()
       }
     }
