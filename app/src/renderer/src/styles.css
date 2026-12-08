@@ -719,10 +719,10 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-recording-group[data-recording=true] .note-record-action { flex:none;height:100%;min-width:0;padding-inline:12px;border:0;border-inline-start:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted); }
 .note-recording-group[data-recording=true] :is(.note-mic-action,.note-pause-action) { width:30px;padding:0; }
 .note-recording-group[data-recording=true] .note-mic-action { border-inline-start:0;border-start-start-radius:5px;border-end-start-radius:5px; }
-.note-recording-group[data-recording=true] .note-mic-action[aria-pressed=true] { color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent); }
+.note-recording-group[data-recording=true] .note-mic-action[aria-pressed=true]:not(:where(.workspace-recorder *)) { color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent); }
 .note-recording-group[data-recording=true] .note-finish-action { border-start-end-radius:6px;border-end-end-radius:6px; }
 .note-recording-group[data-recording=true] .note-record-action:hover:not(:disabled,[aria-pressed=true]):not(:where(#workspace-actions[data-recorder-swap] *)) { background:var(--control-hover);color:var(--ink); }
-.note-recording-group[data-recording=true] .note-record-action:active:not(:disabled):not(:where(#workspace-actions[data-recorder-swap] *)) { background:var(--control-pressed); }
+.note-recording-group[data-recording=true] .note-record-action:active:not(:disabled):not(:where(#workspace-actions[data-recorder-swap] *)):not(:where(.workspace-recorder .note-mic-action[aria-pressed=true])) { background:var(--control-pressed); }
 .note-recording-group[data-recording=true] .note-finish-action { width:30px;padding:0; }
 .note-finish-action::before { content:"";width:8px;height:8px;border-radius:2px;background:currentColor; }
 .note-stop-label { display:none; }
