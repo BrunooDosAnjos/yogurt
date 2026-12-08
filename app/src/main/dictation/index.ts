@@ -164,12 +164,13 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       cancelFnPress()
     } else if (edge === 'down' && !fnDown) {
       if (picker) fnDown = 'pick'
-      else if (session.active()) fnDown = 'stop'
+      else if (session.listening()) fnDown = 'stop'
       else if (session.press()) fnDown = 'start'
     } else if (edge === 'up') {
       if (fnDown === 'pick' && picker?.isFocused()) picker.webContents.send('dictation:fn-picked', true)
       if (fnDown === 'start') session.release()
-      if (fnDown === 'stop' && session.active()) session.press()
+      // Fn is already up: the press that finishes counts once, and the next Fn down starts another
+      if (fnDown === 'stop' && session.listening()) { session.press(); session.release() }
       fnDown = undefined
     }
   }
