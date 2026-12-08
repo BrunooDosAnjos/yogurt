@@ -1166,7 +1166,7 @@ app.whenReady().then(() => {
     locale: () => localeTag(app.getSystemLocale()),
     // test mode's stand-in model makes no tool calls: it answers the one-shot way
     agentEnabled: () => !isFake() && agentEnabled(true, bundledCatalog.models.find(m => m.builds.some(b => basename(setup.notesPath() ?? '') === b.url.split('/').pop()))?.id),
-    store, library, indexer, embedder, queue, model,
+    store, library, indexer, embedder, queue, model, onProcessor: () => 'onProcessor' in engine && engine.onProcessor(),
     send: (v) => {
       win?.webContents.send('conversations:changed', v)
       if (v.chips.length === 1 && v.chips[0].kind === 'meeting') win?.webContents.send('chat:changed', { ...v, meetingId: v.chips[0].id })
