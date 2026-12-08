@@ -775,7 +775,7 @@ scene('15', 'failed note export', async s => {
     ipcMain.removeHandler('share:save')
     ipcMain.handle('share:save', () => 'failed')
   })
-  await s.page.getByTestId('share-button').click()
+  await s.page.getByTestId(after ? 'share-export-menu' : 'share-button').click()
   await s.page.getByTestId('share-export').click()
   await expect(s.page.getByTestId('share-menu')).toBeHidden()
   if (after) {

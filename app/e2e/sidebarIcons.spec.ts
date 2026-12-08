@@ -50,7 +50,7 @@ for (const theme of ['light', 'dark'] as const) test(`sidebar icon scope and mot
       await expect.poll(() => names(svg)).toEqual([])
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' })
     }
-    for (const id of ['nav-home', 'nav-chat']) await hover(id)
+    for (const id of ['nav-home', 'nav-chat', 'nav-shared-links', 'sidebar-trash']) await hover(id)
     const corner = page.getByTestId('corner-menu-button')
     const mark = corner.locator('svg path')
     const muted = theme === 'dark' ? 'rgb(167, 164, 173)' : 'rgb(96, 96, 102)'
@@ -105,7 +105,8 @@ for (const theme of ['light', 'dark'] as const) test(`sidebar icon scope and mot
     await page.keyboard.press('Control+Meta+s')
     await hover('chat-open')
     await hover('share-button')
-    await page.getByTestId('share-button').click()
+    await hover('share-export-menu')
+    await page.getByTestId('share-export-menu').click()
     for (const id of ['share-copy-notes', 'share-copy-summary', 'share-copy-transcript']) await hover(id)
     await page.keyboard.press('Escape')
     await page.getByTestId('chat-open').click()
