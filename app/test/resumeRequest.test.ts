@@ -174,6 +174,32 @@ it.each(['waiting', 'writing'] as const)('resumes once during a %s summary and m
   expect(find(tree, 'note-transcript-toggle')?.props['aria-selected']).toBe(true)
 })
 
+it.each([false, true])('resumes the tab selected before navigation, with the Summary snapshot committed: %s', async committed => {
+  session.stopped = { id: meeting.id, pointer: true }
+  await render(); await render()
+  ;(find(tree, 'note-notes-tab')!.props.onClick as (e: { detail: number }) => void)({ detail: 0 })
+  await render()
+  let snapshot!: () => void
+  window.matchMedia = () => ({ matches: false }) as MediaQueryList
+  const panels = find(tree, 'note-panels')!.props.ref as { current: unknown }
+  panels.current = { startViewTransition: (update: () => void) => {
+    snapshot = update
+    return { ready: Promise.resolve(), skipTransition: vi.fn() }
+  } }
+  ;(find(tree, 'note-summary-tab')!.props.onClick as (e: { detail: number }) => void)({ detail: 1 })
+  await render()
+  expect(find(tree, 'note-summary-tab')?.props['aria-selected']).toBe(false)
+  if (committed) { snapshot(); await render() }
+  expect(find(tree, 'note-summary-tab')?.props['aria-selected']).toBe(committed)
+  unmount()
+  snapshot() // A snapshot interrupted by navigation must not overwrite the remembered tab.
+  requested = () => { consumed(); requested = undefined }
+  await render(); await render(); await render(); await render()
+  expect(resume).toHaveBeenCalledExactlyOnceWith(meeting.id)
+  expect(find(tree, 'note-transcript-toggle')?.props['aria-selected']).toBe(committed)
+  expect(find(tree, 'note-notes-tab')?.props['aria-selected']).toBe(!committed)
+})
+
 it('drops a queued transcription resume when navigation unmounts the note', async () => {
   meeting.transcriptionState = 'transcribing'
   await render(); await render()
