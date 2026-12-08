@@ -42,10 +42,6 @@
   "Next day": "Next day",
   "Resume notes · {title}": "Resume notes · {title}",
   "Take notes · {title}": "Take notes · {title}",
-  "Take notes · {count} now": {
-    "one": "Take notes · {count} now",
-    "other": "Take notes · {count} now"
-  },
   "Now": "Now",
   "in {count} min": {
     "one": "in {count} min",

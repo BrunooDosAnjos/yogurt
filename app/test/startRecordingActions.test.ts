@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { isValidElement, type ReactElement, type ReactNode } from 'react'
+import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Menu } from '@base-ui/react/menu'
 import { StartRecording } from '../src/renderer/src/components/StartRecording'
+import { MicrophoneSubmenu } from '../src/renderer/src/components/MicMenu'
 import { recordingChoices } from '../src/renderer/src/agenda'
 import { toasts } from '../src/renderer/src/components/TrashToast'
-import type { AgendaEvent, WidgetView } from '../src/shared/types'
+import type { AgendaEvent, MicsView, WidgetView } from '../src/shared/types'
 
 // Exercise the component's handlers and subscriptions without a browser or Electron.
 const hooks = vi.hoisted(() => ({ values: [] as unknown[], refs: [] as { current: unknown }[], state: 0, ref: 0,
@@ -38,9 +39,9 @@ const session = { view: null as WidgetView | null, recording: false }
 const widgetChanged = (view: WidgetView | null) => { session.view = view; session.recording = view?.kind === 'recording' }
 let cleanups: (() => void)[]
 const flush = async () => { await Promise.resolve(); await Promise.resolve() }
-const render = (emptyActions?: HTMLElement, folderId?: string) => {
+const render = (emptyActions?: HTMLElement, folderId?: string, resume?: { busy: boolean; run(): void }) => {
   hooks.state = 0; hooks.ref = 0; hooks.effects = []; hooks.layout = []
-  return StartRecording({ folderId, onUploaded: uploaded, onGone: gone, emptyActions }) as ReactElement<Record<string, unknown>> | null
+  return StartRecording({ folderId, onUploaded: uploaded, onGone: gone, emptyActions, resumeBusy: resume?.busy, resume: resume && createElement('button', { 'data-testid': 'note-resume', disabled: resume.busy, onClick: resume.run }, 'Resume recording') }) as ReactElement<Record<string, unknown>> | null
 }
 const run = (effect: () => (() => void) | void) => { const cleanup = effect(); if (cleanup) cleanups.push(cleanup) }
 type Element = ReactElement<Record<string, unknown>>
@@ -70,6 +71,43 @@ beforeEach(async () => {
   render(); run(hooks.layout[0]); await flush()
 })
 afterEach(() => { cleanups.reverse().forEach(cleanup => cleanup()); vi.useRealTimers(); vi.unstubAllGlobals() })
+
+it('keeps the microphone choice controlled, reports a rejected change and stops refreshing when the menu closes', async () => {
+  const view: MicsView = { choice: 'studio', using: 'Studio', defaultName: 'Built-in', devices: [{ id: 'studio', name: 'Studio', isDefault: false }] }
+  const mics = vi.fn().mockResolvedValue(view), setMic = vi.fn().mockResolvedValue(true), off = vi.fn()
+  Object.assign(window.yogurt, { audio: { mics, setMic, onMics: () => off } })
+  hooks.values = []
+  const draw = () => { hooks.state = 0; hooks.effects = []; return MicrophoneSubmenu() }
+  draw()
+  const cleanup = hooks.effects[0]()!
+  await flush()
+  const group = () => elements(draw()).find(el => el.type === Menu.RadioGroup)!
+  const choose = (id: string) => (group().props.onValueChange as (id: string) => void)(id)
+  expect(group().props.value).toBe('studio')
+  mics.mockResolvedValue({ ...view, choice: null, using: 'Built-in' })
+  choose('')
+  await flush()
+  expect(setMic).toHaveBeenLastCalledWith(null)
+  expect(group().props.value).toBe('')
+  setMic.mockResolvedValue(false)
+  choose('studio')
+  await flush()
+  expect(group().props.value).toBe('')
+  expect(toasts.add).toHaveBeenCalledWith({ title: "Yogurt couldn't make that change. Try again." })
+  cleanup()
+  expect(off).toHaveBeenCalledOnce()
+  mics.mockClear()
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(mics).not.toHaveBeenCalled()
+})
+
+it('uses the existing pressed treatment for the chevron when Base UI opens on mouse-down', () => {
+  const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
+  expect(css).toContain('.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:hover:not(:disabled) { background-color:var(--primary-hover); }')
+  expect(css).toContain('.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { background-image:none;box-shadow:inset 0 1px 2px #00000033; }')
+  expect(css).toContain('.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { transform:scale(.97); }')
+  expect(css).toContain('@media (prefers-reduced-motion:reduce) { .workspace-button.primary { transition:none; } .recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { transform:none; } }')
+})
 
 it('keeps upload and the unattached action available outside the live/15-minute window', async () => {
   for (const events of [[], [event('past', now - 60_000, now)], [event('later', now + 15 * 60_000 + 1)]]) {
@@ -125,12 +163,14 @@ it('attaches the one live meeting and preserves its full title while CSS truncat
   expect(css).toMatch(/\.recording-label \{[^}]*max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap/)
   expect(css).toMatch(/\.recording-split \{[^}]*max-width:min\(100%,276px\)/)
 })
-it('uses the menu trigger for two live meetings, with live choices first, New recording, and Upload', async () => {
+it('keeps Record as an action with multiple live meetings and puts every choice on the chevron', async () => {
   const tree = await calendar([event('soon', now + 8 * 60_000), event('second', now - 30_000), event('first')])
-  expect(label(tree)).toContain('Take notes · 2 now')
-  // The same Base UI trigger used by the arrow owns click, Enter, arrows and Escape.
-  expect(find(tree, 'start-recording').type).toBe(Menu.Trigger)
-  expect(find(tree, 'start-recording').props.onClick).toBeUndefined()
+  expect(label(tree)).toContain('Record')
+  expect(find(tree, 'start-recording').type).toBe('button')
+  await click(find(tree, 'start-recording'))
+  expect(start).toHaveBeenCalledExactlyOnceWith(null, undefined)
+  expect(find(tree, 'recording-choices').type).toBe(Menu.Trigger)
+  start.mockClear()
   ;(tree!.props.onOpenChange as (open: boolean) => void)(true)
   expect(render()!.props.open).toBe(true)
   expect(start).not.toHaveBeenCalled()
@@ -267,4 +307,20 @@ it('opens the upload flow with the current destination callback without starting
   expect(pick).toHaveBeenCalledOnce()
   expect(dispatchEvent).toHaveBeenCalledOnce()
   expect(dispatchEvent.mock.calls[0][0]).toMatchObject({ type: 'audio-upload-open', detail: { file, onCreated: uploaded } })
+})
+
+it('resumes the same note from the label while the chevron keeps New recording, Upload and microphone choices', async () => {
+  const run = vi.fn()
+  const tree = render(undefined, undefined, { busy: false, run })
+  expect(find(tree, 'note-resume').type).toBe('button')
+  await click(find(tree, 'note-resume'))
+  expect(run).toHaveBeenCalledOnce()
+  expect(start).not.toHaveBeenCalled()
+  expect(find(tree, 'recording-choices').props['aria-label']).toBe('More for “Resume recording”')
+  expect(find(tree, 'recording-unattached')).toBeDefined()
+  expect(find(tree, 'recording-upload')).toBeDefined()
+  expect(elements(tree).some(e => typeof e.type === 'function' && e.type.name === 'MicrophoneSubmenu')).toBe(true)
+  const busy = render(undefined, undefined, { busy: true, run })
+  expect(find(busy, 'note-resume').props.disabled).toBe(true)
+  expect(find(busy, 'recording-choices').props.disabled).toBe(true)
 })
