@@ -414,4 +414,7 @@ const api: YogurtApi = {
     },
   },
 }
+ipcRenderer.on('window:fullscreen', (_event, fullscreen: boolean) => {
+  document.documentElement.toggleAttribute('data-fullscreen', fullscreen === true)
+})
 contextBridge.exposeInMainWorld('yogurt', api)
