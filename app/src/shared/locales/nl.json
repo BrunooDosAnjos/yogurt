@@ -1043,5 +1043,6 @@
   "Previous page": "Vorige pagina",
   "Next page": "Volgende pagina",
   "Clear {filter}": "{filter} wissen",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "Rechter {key}"
 }

@@ -1046,5 +1046,6 @@
   "Previous page": "Προηγούμενη σελίδα",
   "Next page": "Επόμενη σελίδα",
   "Clear {filter}": "Εκκαθάριση {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "Δεξί {key}"
 }

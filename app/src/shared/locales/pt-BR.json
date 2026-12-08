@@ -1061,5 +1061,6 @@
   "Previous page": "Página anterior",
   "Next page": "Próxima página",
   "Clear {filter}": "Limpar {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "{key} direito"
 }

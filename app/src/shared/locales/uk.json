@@ -1081,5 +1081,6 @@
   "Previous page": "Попередня сторінка",
   "Next page": "Наступна сторінка",
   "Clear {filter}": "Очистити {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "Правий {key}"
 }

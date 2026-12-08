@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { acceleratorOf, shortcutLabel, type Dictation, type DictationSettings as Settings } from '../../../shared/dictation'
+import { acceleratorOf, shortcutLabel, soloShortcutFrom, type Dictation, type DictationSettings as Settings } from '../../../shared/dictation'
 import { t } from '../../../shared/i18n'
 import { Check, Copy, Trash2, X } from './Icons'
 import { Jargon } from './Jargon'
@@ -81,7 +81,9 @@ export function DictationSettings() {
   }
   function keyUp(e: React.KeyboardEvent) {
     if (!picking.current) return
+    const solo = !invalid && soloShortcutFrom(e, mac())
     if (mac() && e.key === 'Fn' && !invalid && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) choose('Fn')
+    else if (solo) choose(solo)
     else if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) setInvalid(true)
   }
 

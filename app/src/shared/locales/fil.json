@@ -1034,5 +1034,6 @@
   "Previous page": "Nakaraang pahina",
   "Next page": "Susunod na pahina",
   "Clear {filter}": "I-clear ang {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "Kanang {key}"
 }

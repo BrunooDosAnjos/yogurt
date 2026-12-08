@@ -1019,5 +1019,6 @@
   "Previous page": "Önceki sayfa",
   "Next page": "Sonraki sayfa",
   "Clear {filter}": "{filter} temizle",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "Sağ {key}"
 }

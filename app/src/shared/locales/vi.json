@@ -986,5 +986,6 @@
   "Previous page": "Trang trước",
   "Next page": "Trang sau",
   "Clear {filter}": "Xóa {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "{key} phải"
 }

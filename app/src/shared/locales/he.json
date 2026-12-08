@@ -1055,5 +1055,6 @@
   "Previous page": "העמוד הקודם",
   "Next page": "העמוד הבא",
   "Clear {filter}": "ניקוי {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Right {key}": "{key} ימני"
 }

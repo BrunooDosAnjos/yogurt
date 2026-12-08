@@ -1,6 +1,6 @@
 import { BrowserWindow, globalShortcut, ipcMain, powerMonitor, screen, systemPreferences } from 'electron'
 import { join } from 'node:path'
-import { DEFAULT_SHORTCUT, dictationAvailable, heldKeys, type DictationSettings, type DictationView } from '../../shared/dictation'
+import { DEFAULT_SHORTCUT, dictationAvailable, heldKeys, soloKeyOf, type DictationSettings, type DictationView } from '../../shared/dictation'
 import { floatingType, floatOverFullScreen } from '../float'
 import { loadSettings, updateSettings } from '../settings'
 import { isFake } from '../paths'
@@ -28,7 +28,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   let workArea: Electron.Rectangle | undefined
   let registered: string | null = null
   let picker: BrowserWindow | undefined
-  let stopFn: (() => void) | undefined
+  let stopFn: (() => void) | undefined, watching: string | undefined
   let fnStatus: DictationSettings['fnStatus']
   let fnDown: 'pick' | 'start' | 'stop' | undefined
   let taken = false
@@ -176,13 +176,15 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     const c = conf()
     if (registered && (picker || !c.on || registered !== c.shortcut)) { globalShortcut.unregister(registered); registered = null }
     taken = false
-    const useFn = process.platform === 'darwin' && (!!picker || (c.on && c.shortcut === 'Fn'))
-    if (stopFn && (!useFn || (retryFn && (fnStatus === 'permission' || fnStatus === 'unavailable')))) {
+    // Fn while the field picks (the page can't see it); Fn or a right-side modifier as the shortcut itself
+    const watchKey = process.platform !== 'darwin' ? undefined : picker ? 'fn' : c.on ? soloKeyOf(c.shortcut) : undefined
+    const useFn = !!watchKey
+    if (stopFn && (!useFn || watchKey !== watching || (retryFn && (fnStatus === 'permission' || fnStatus === 'unavailable')))) {
       stopFn(); stopFn = undefined; cancelFnPress()
       if (!useFn) fnStatus = undefined
     }
-    if (useFn && !stopFn && !isFake()) stopFn = watchFn(fnEvent)
-    if (c.on && c.shortcut && !picker && !registered && c.shortcut !== 'Fn') {
+    if (useFn && !stopFn && !isFake()) { stopFn = watchFn(fnEvent, watchKey); watching = watchKey }
+    if (c.on && c.shortcut && !picker && !registered && !soloKeyOf(c.shortcut)) {
       const keys = heldKeys(c.shortcut, process.platform === 'darwin')
       const pressed = () => {
         const signal = session.press()
