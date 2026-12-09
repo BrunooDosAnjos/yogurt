@@ -1,15 +1,12 @@
 import { usePopoverPresence } from '../motion'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, ChevronRight, Info, Mic, Pause } from './Icons'
+import { Check, ChevronDown, ChevronRight, Mic, Pause } from './Icons'
 import type { MicsView } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
-import { osWords } from '../keys'
 import { Swap } from './Swap'
 import { Menu } from '@base-ui/react/menu'
 import { toasts } from './TrashToast'
 import { PopupLayer } from './PopupLayer'
-
-const autoInfo = () => osWords({ mac: t('Uses the microphone your Mac is set to'), other: t('Uses the microphone your computer is set to') })
 
 /** while the menu is open, mics plugged in or out show up this soon */
 const OPEN_REFRESH_MS = 1500
@@ -105,9 +102,6 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1.5">
                 {t('Auto')}
-                <span data-testid="mic-auto-info" title={autoInfo()} aria-label={autoInfo()} className="text-muted">
-                  <Info size={12} aria-hidden="true" />
-                </span>
               </span>
               {view.defaultName && <span data-testid="mic-auto-name" className="truncate text-xs text-muted">{view.defaultName}</span>}
             </span>

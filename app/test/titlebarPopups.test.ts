@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import { isValidElement, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { useNotePopover } from '../src/renderer/src/useNotePopover'
@@ -36,6 +37,17 @@ function path(node: ReactNode, id: string): ReactElement<Record<string, any>>[] 
 }
 const mics = { choice: 'studio', using: 'Studio', defaultName: 'Built-in', devices: [{ id: 'studio', name: 'Studio' }] }
 const note = { recording: false, onRename() {}, onDelete() {}, generation: { label: 'Regenerate summary', reason: undefined }, hasSummary: true, edited: false, rewriteOpen: false, setRewriteOpen() {}, onWriteAgain() {} }
+
+it('Auto keeps its resolved microphone and selection without an info icon or native tooltip', () => {
+  const tree = draw(() => MicMenu({ recording: true, compact: true, placement: 'below' }), [{ ...mics, choice: null }, 'keyboard', null])
+  const auto = path(tree, 'mic-auto')!.at(-1)!
+  expect(auto.props['aria-checked']).toBe(true)
+  expect(path(auto, 'mic-auto-name')!.at(-1)!.props.children).toBe('Built-in')
+  const markup = renderToStaticMarkup(auto)
+  expect(markup).toContain('Auto')
+  expect(markup).toContain('data-icon="Check"')
+  expect(markup).not.toMatch(/mic-auto-info|data-icon="Info"|\btitle=/)
+})
 
 it('places the layer in a body portal with the app popup z-index and a fixed, collision-aware anchor', () => {
   const anchor = { current: null }
