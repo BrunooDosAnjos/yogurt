@@ -70,6 +70,8 @@ private final class FixtureBoard: DictationPasteboard {
             precondition(secure == .protected && !secure.allowsSound)
         }
         precondition(DictationTarget.classify(secureInput: false, trusted: false) { preconditionFailure() } == .copyOnly)
+        precondition(DictationTarget.classify(secureInput: false, trusted: true) { nil } == .editable)
+        precondition(DictationTarget.classify(secureInput: false, trusted: true) { .copyOnly } == .copyOnly)
         for role in [kAXTextFieldRole, kAXTextAreaRole] {
             let secure = DictationTarget.classify(secureInput: false, trusted: true) {
                 .control(role: role, subrole: kAXSecureTextFieldSubrole) { preconditionFailure() }
@@ -79,6 +81,13 @@ private final class FixtureBoard: DictationPasteboard {
             precondition(DictationTarget.control(role: role, subrole: nil) { false } == .copyOnly)
         }
         precondition(DictationTarget.editable.allowsSound && DictationTarget.copyOnly.allowsSound)
+        for role in [kAXGroupRole, kAXTextFieldRole, kAXTextAreaRole, "AXUnknown"] {
+            precondition(DictationTarget.control(role: role, subrole: nil) { nil } == nil)
+        }
+        for role in [kAXButtonRole, kAXCheckBoxRole, kAXStaticTextRole] {
+            precondition(DictationTarget.control(role: role, subrole: nil) { nil } == .copyOnly)
+        }
+        precondition(DictationTarget.control(role: kAXSecureTextFieldSubrole, subrole: nil) { preconditionFailure() } == .protected)
 
         let board = FixtureBoard()
         deliveries(board)
@@ -102,7 +111,6 @@ private final class FixtureBoard: DictationPasteboard {
             target: { preconditionFailure("Copy must not inspect the focused window") },
             approve: { !$0 }, paste: { preconditionFailure() })
         precondition(manual == .copied && copyBoard.history == [longText])
-        precondition(DictationTarget.classify(secureInput: false, trusted: true) { nil } == .copyOnly)
 
         for initial in [DictationTarget.protected, .editable, .copyOnly] {
             let original = board.changeCount, history = board.history
