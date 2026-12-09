@@ -1029,5 +1029,8 @@
   "Allow Accessibility to paste into other apps.": "दूसरे ऐप्स में पेस्ट करने के लिए ऐक्सेसिबिलिटी की अनुमति दें।",
   "Restore clipboard": "क्लिपबोर्ड बहाल करें",
   "After pasting, put back what was on the clipboard.": "पेस्ट करने के बाद क्लिपबोर्ड पर पहले जो था, उसे वापस रखें।",
-  "Summary starts after the transcript": "ट्रांसक्रिप्ट पूरा होने के बाद सारांश बनना शुरू होगा"
+  "Summary starts after the transcript": "ट्रांसक्रिप्ट पूरा होने के बाद सारांश बनना शुरू होगा",
+  "Start or stop recording": "रिकॉर्डिंग शुरू करें या रोकें",
+  "A keyboard shortcut that works in any app.": "एक कीबोर्ड शॉर्टकट, जो हर ऐप में काम करता है।",
+  "Dictation uses this shortcut. Pick a different one.": "यह शॉर्टकट डिक्टेशन इस्तेमाल करता है। कोई दूसरा चुनें।"
 }

@@ -1062,5 +1062,8 @@
   "Allow Accessibility to paste into other apps.": "Autorisez l’accessibilité pour coller dans d’autres apps.",
   "Restore clipboard": "Restaurer le presse-papiers",
   "After pasting, put back what was on the clipboard.": "Après le collage, remet le contenu précédent du presse-papiers.",
-  "Summary starts after the transcript": "Le résumé commence une fois la transcription terminée"
+  "Summary starts after the transcript": "Le résumé commence une fois la transcription terminée",
+  "Start or stop recording": "Lancer ou arrêter l’enregistrement",
+  "A keyboard shortcut that works in any app.": "Un raccourci clavier qui fonctionne dans toutes les apps.",
+  "Dictation uses this shortcut. Pick a different one.": "La dictée utilise ce raccourci. Choisissez-en un autre."
 }

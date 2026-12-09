@@ -1065,5 +1065,8 @@
   "Allow Accessibility to paste into other apps.": "Consenti l’accessibilità per incollare in altre app.",
   "Restore clipboard": "Ripristina gli appunti",
   "After pasting, put back what was on the clipboard.": "Dopo aver incollato, ripristina il contenuto precedente degli appunti.",
-  "Summary starts after the transcript": "Il riepilogo inizia al termine della trascrizione"
+  "Summary starts after the transcript": "Il riepilogo inizia al termine della trascrizione",
+  "Start or stop recording": "Avvia o interrompi la registrazione",
+  "A keyboard shortcut that works in any app.": "Un’abbreviazione da tastiera che funziona in qualsiasi app.",
+  "Dictation uses this shortcut. Pick a different one.": "La dettatura usa questa abbreviazione. Scegline un’altra."
 }

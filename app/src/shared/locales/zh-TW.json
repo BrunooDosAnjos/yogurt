@@ -987,5 +987,8 @@
   "Allow Accessibility to paste into other apps.": "允許輔助使用權限，以便貼上到其他 App。",
   "Restore clipboard": "還原剪貼簿",
   "After pasting, put back what was on the clipboard.": "貼上後，還原剪貼簿原本的內容。",
-  "Summary starts after the transcript": "逐字稿完成後開始產生摘要"
+  "Summary starts after the transcript": "逐字稿完成後開始產生摘要",
+  "Start or stop recording": "開始或停止錄音",
+  "A keyboard shortcut that works in any app.": "在任何 App 裡都能用的鍵盤快速鍵。",
+  "Dictation uses this shortcut. Pick a different one.": "聽寫正在使用這個快速鍵。請換一個。"
 }

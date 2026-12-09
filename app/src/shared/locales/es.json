@@ -1059,5 +1059,8 @@
   "Allow Accessibility to paste into other apps.": "Permite Accesibilidad para pegar en otras apps.",
   "Restore clipboard": "Restaurar portapapeles",
   "After pasting, put back what was on the clipboard.": "Después de pegar, restaura el contenido anterior del portapapeles.",
-  "Summary starts after the transcript": "El resumen comienza cuando termina la transcripción"
+  "Summary starts after the transcript": "El resumen comienza cuando termina la transcripción",
+  "Start or stop recording": "Empezar o detener la grabación",
+  "A keyboard shortcut that works in any app.": "Un atajo de teclado que funciona en cualquier app.",
+  "Dictation uses this shortcut. Pick a different one.": "El dictado usa este atajo. Elige otro."
 }

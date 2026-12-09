@@ -61,6 +61,30 @@ export function acceleratorOf(e: { key: string; code: string; metaKey: boolean; 
   return [...mods, key].join('+')
 }
 
+/** Settings → Recording & notes: the shortcut that starts or stops a recording from any app (main/recordingShortcut.ts) */
+export type RecordingShortcutSettings = {
+  /** Mac and Windows, like dictation */
+  available: boolean
+  /** an Electron accelerator; empty: off (the default) */
+  shortcut: string
+  taken: false | 'dictation' | 'other-app'
+}
+
+const MAC_SYSTEM = ['CommandOrControl+Shift+3', 'CommandOrControl+Shift+4', 'CommandOrControl+Shift+5', 'CommandOrControl+Shift+Q', 'CommandOrControl+Control+Q', 'CommandOrControl+Control+Space', 'CommandOrControl+Control+F']
+/**
+ * Keys the system or every app already uses, which a recording shortcut must not take from them: one modifier or none (⌘C, Alt+Tab, ⇧A's
+ * capital, ⌥E's accent), keys that type a character (⌥⇧ on a Mac, Ctrl+Alt as AltGr on Windows), Escape (dictation's cancel), and the
+ * system's own (screenshots, lock, log out, the Windows key). A function key alone is fine.
+ */
+export function systemShortcut(accel: string, mac: boolean): boolean {
+  const keys = accel.split('+'), key = keys.at(-1)!, mods = keys.slice(0, -1)
+  if (keys.includes('Escape')) return true
+  if (/^F\d+$/.test(key)) return !mac && accel === 'Alt+F4'
+  if (mods.length < 2) return true
+  if (mac) return !mods.includes('CommandOrControl') && !mods.includes('Control') || MAC_SYSTEM.includes(accel)
+  return mods.includes('Super') || mods.length === 2 && mods.includes('CommandOrControl') && mods.includes('Alt')
+}
+
 /** An accelerator as the keys a person sees: ⌘⇧Space on a Mac, Ctrl+Shift+Space elsewhere */
 /** Keys that are a shortcut alone on a Mac, watched by the helper (yogurt-mac fn-watch KEY) rather than registered */
 const SOLO_KEYS: Record<string, string> = { Fn: 'fn', RightShift: 'right-shift', RightOption: 'right-option', RightCommand: 'right-command', RightControl: 'right-control' }

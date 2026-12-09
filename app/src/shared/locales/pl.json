@@ -1090,5 +1090,8 @@
   "Allow Accessibility to paste into other apps.": "Zezwól na dostęp do ułatwień dostępu, aby wklejać w innych aplikacjach.",
   "Restore clipboard": "Przywracaj schowek",
   "After pasting, put back what was on the clipboard.": "Po wklejeniu przywraca poprzednią zawartość schowka.",
-  "Summary starts after the transcript": "Podsumowanie rozpocznie się po zakończeniu transkrypcji"
+  "Summary starts after the transcript": "Podsumowanie rozpocznie się po zakończeniu transkrypcji",
+  "Start or stop recording": "Zacznij lub zatrzymaj nagrywanie",
+  "A keyboard shortcut that works in any app.": "Skrót klawiszowy, który działa w każdej aplikacji.",
+  "Dictation uses this shortcut. Pick a different one.": "Tego skrótu używa dyktowanie. Wybierz inny."
 }

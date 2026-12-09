@@ -1063,5 +1063,8 @@
   "Allow Accessibility to paste into other apps.": "Permite Accesibilitatea pentru a lipi în alte aplicații.",
   "Restore clipboard": "Restabilește clipboardul",
   "After pasting, put back what was on the clipboard.": "După lipire, restabilește conținutul anterior al clipboardului.",
-  "Summary starts after the transcript": "Rezumatul începe după finalizarea transcrierii"
+  "Summary starts after the transcript": "Rezumatul începe după finalizarea transcrierii",
+  "Start or stop recording": "Pornește sau oprește înregistrarea",
+  "A keyboard shortcut that works in any app.": "O scurtătură de tastatură care funcționează în orice aplicație.",
+  "Dictation uses this shortcut. Pick a different one.": "Dictarea folosește această scurtătură. Alege alta."
 }

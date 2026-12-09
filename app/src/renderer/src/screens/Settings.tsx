@@ -1,10 +1,11 @@
-import { DictationSettings } from '../components/DictationSettings'
+import { DictationSettings, useShortcutField } from '../components/DictationSettings'
 import { MeetingReminderSetting } from '../components/MeetingReminderSetting'
 import { ModelsSettings } from '../components/ModelsSettings'
 import type { SettingsSection } from '../../../shared/routes'
 import { TRASH_DAYS } from '../../../shared/trash'
 import { sectionFor, sections } from '../settingsSections'
 import { BETA_FEATURES } from '../../../shared/beta'
+import { systemShortcut, type RecordingShortcutSettings } from '../../../shared/dictation'
 import { ImportSettings } from '../components/GranolaImport'
 import { AboutYogurt } from '../components/AboutYogurt'
 import { retryToast, toasts } from '../components/TrashToast'
@@ -320,6 +321,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
                 <span className="settings-toggle-knob" />
               </SettingsToggle>
             </div>
+            <RecordingShortcut />
             <div className="settings-row">
               <div className="settings-row-copy">
                 <label htmlFor="settings-name" className="settings-label">{t('Your name')}</label>
@@ -425,6 +427,18 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
       </div>
     </main>
   )
+}
+
+/** a shortcut that starts a recording from any app, or stops the one going; off until set, and only where dictation is (Mac and Windows) */
+function RecordingShortcut() {
+  const [s, setS] = useState<RecordingShortcutSettings>()
+  useEffect(() => { void window.yogurt.recordingShortcut.settings().then(setS) }, [])
+  const row = useShortcutField({ id: 'recording', label: t('Start or stop recording'), hint: t('A keyboard shortcut that works in any app.'), keywords: t('Keyboard shortcuts'),
+    taken: s?.taken === 'dictation' ? t('Dictation uses this shortcut. Pick a different one.') : s?.taken ? t('Another app uses this shortcut. Pick a different one.') : undefined,
+    shortcut: s?.shortcut ?? '', disabled: !s, presets: [], refuse: accel => systemShortcut(accel, window.yogurt.platform === 'darwin'),
+    set: shortcut => { void window.yogurt.recordingShortcut.set(shortcut).then(setS) },
+    pick: start => window.yogurt.recordingShortcut.pick(start) })
+  return s?.available ? row : null
 }
 
 function NotesModel({ reveal = false }: { reveal?: boolean }) {

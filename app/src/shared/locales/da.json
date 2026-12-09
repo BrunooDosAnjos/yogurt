@@ -1044,5 +1044,8 @@
   "Allow Accessibility to paste into other apps.": "Tillad Tilgængelighed for at indsætte i andre apps.",
   "Restore clipboard": "Gendan udklipsholder",
   "After pasting, put back what was on the clipboard.": "Gendan udklipsholderens tidligere indhold efter indsættelse.",
-  "Summary starts after the transcript": "Opsummeringen starter, når transskriptionen er færdig"
+  "Summary starts after the transcript": "Opsummeringen starter, når transskriptionen er færdig",
+  "Start or stop recording": "Start eller stop optagelse",
+  "A keyboard shortcut that works in any app.": "En tastaturgenvej, der virker i alle apps.",
+  "Dictation uses this shortcut. Pick a different one.": "Diktering bruger denne genvej. Vælg en anden."
 }

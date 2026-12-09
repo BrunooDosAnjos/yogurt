@@ -987,5 +987,8 @@
   "Allow Accessibility to paste into other apps.": "他のアプリに貼り付けるには、アクセシビリティを許可してください。",
   "Restore clipboard": "クリップボードを復元",
   "After pasting, put back what was on the clipboard.": "貼り付け後、クリップボードを元の内容に戻します。",
-  "Summary starts after the transcript": "文字起こしが終わると要約が始まります"
+  "Summary starts after the transcript": "文字起こしが終わると要約が始まります",
+  "Start or stop recording": "録音を開始/停止",
+  "A keyboard shortcut that works in any app.": "どのアプリでも使えるキーボードショートカットです。",
+  "Dictation uses this shortcut. Pick a different one.": "このショートカットは音声入力で使われています。別のものを選んでください。"
 }

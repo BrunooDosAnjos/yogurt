@@ -1044,5 +1044,8 @@
   "Allow Accessibility to paste into other apps.": "Sta Toegankelijkheid toe om in andere apps te plakken.",
   "Restore clipboard": "Klembord herstellen",
   "After pasting, put back what was on the clipboard.": "Zet na het plakken de vorige inhoud terug op het klembord.",
-  "Summary starts after the transcript": "De samenvatting begint na de transcriptie"
+  "Summary starts after the transcript": "De samenvatting begint na de transcriptie",
+  "Start or stop recording": "Opname starten of stoppen",
+  "A keyboard shortcut that works in any app.": "Een toetscombinatie die in elke app werkt.",
+  "Dictation uses this shortcut. Pick a different one.": "Dicteren gebruikt deze toetscombinatie. Kies een andere."
 }

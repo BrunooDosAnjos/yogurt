@@ -1044,5 +1044,8 @@
   "Allow Accessibility to paste into other apps.": "Tillat Tilgjengelighet for å lime inn i andre apper.",
   "Restore clipboard": "Gjenopprett utklippstavlen",
   "After pasting, put back what was on the clipboard.": "Sett tilbake det forrige innholdet på utklippstavlen etter innliming.",
-  "Summary starts after the transcript": "Oppsummeringen starter når transkripsjonen er ferdig"
+  "Summary starts after the transcript": "Oppsummeringen starter når transkripsjonen er ferdig",
+  "Start or stop recording": "Start eller stopp opptak",
+  "A keyboard shortcut that works in any app.": "En tastatursnarvei som virker i alle apper.",
+  "Dictation uses this shortcut. Pick a different one.": "Diktering bruker denne snarveien. Velg en annen."
 }

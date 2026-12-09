@@ -987,5 +987,8 @@
   "Allow Accessibility to paste into other apps.": "Izinkan Aksesibilitas untuk menempel ke aplikasi lain.",
   "Restore clipboard": "Pulihkan papan klip",
   "After pasting, put back what was on the clipboard.": "Setelah menempel, kembalikan isi papan klip sebelumnya.",
-  "Summary starts after the transcript": "Ringkasan mulai dibuat setelah transkrip selesai"
+  "Summary starts after the transcript": "Ringkasan mulai dibuat setelah transkrip selesai",
+  "Start or stop recording": "Mulai atau hentikan rekaman",
+  "A keyboard shortcut that works in any app.": "Pintasan papan ketik yang berfungsi di app apa pun.",
+  "Dictation uses this shortcut. Pick a different one.": "Dikte memakai pintasan ini. Pilih yang lain."
 }

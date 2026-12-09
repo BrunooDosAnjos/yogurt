@@ -1035,5 +1035,8 @@
   "Allow Accessibility to paste into other apps.": "Payagan ang Accessibility para makapag-paste sa ibang app.",
   "Restore clipboard": "Ibalik ang clipboard",
   "After pasting, put back what was on the clipboard.": "Pagkatapos mag-paste, ibalik ang dating laman ng clipboard.",
-  "Summary starts after the transcript": "Magsisimula ang buod pagkatapos ng transkripsiyon"
+  "Summary starts after the transcript": "Magsisimula ang buod pagkatapos ng transkripsiyon",
+  "Start or stop recording": "Simulan o ihinto ang recording",
+  "A keyboard shortcut that works in any app.": "Isang keyboard shortcut na gumagana sa kahit anong app.",
+  "Dictation uses this shortcut. Pick a different one.": "Ginagamit ng Dictation ang shortcut na ito. Pumili ng iba."
 }

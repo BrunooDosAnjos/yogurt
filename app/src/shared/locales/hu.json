@@ -1020,5 +1020,8 @@
   "Allow Accessibility to paste into other apps.": "Engedélyezze a Kisegítő lehetőségeket a más appokba való beillesztéshez.",
   "Restore clipboard": "Vágólap visszaállítása",
   "After pasting, put back what was on the clipboard.": "Beillesztés után visszaállítja a vágólap korábbi tartalmát.",
-  "Summary starts after the transcript": "Az összefoglaló az átirat elkészülte után indul"
+  "Summary starts after the transcript": "Az összefoglaló az átirat elkészülte után indul",
+  "Start or stop recording": "Felvétel indítása vagy leállítása",
+  "A keyboard shortcut that works in any app.": "Billentyűparancs, amely bármelyik appban működik.",
+  "Dictation uses this shortcut. Pick a different one.": "Ezt a billentyűparancsot a diktálás használja. Válassz másikat."
 }

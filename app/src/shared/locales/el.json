@@ -1047,5 +1047,8 @@
   "Allow Accessibility to paste into other apps.": "Επιτρέψτε την Προσβασιμότητα για επικόλληση σε άλλες εφαρμογές.",
   "Restore clipboard": "Επαναφορά προχείρου",
   "After pasting, put back what was on the clipboard.": "Μετά την επικόλληση, επαναφέρει το προηγούμενο περιεχόμενο του προχείρου.",
-  "Summary starts after the transcript": "Η σύνοψη ξεκινά μετά την απομαγνητοφώνηση"
+  "Summary starts after the transcript": "Η σύνοψη ξεκινά μετά την απομαγνητοφώνηση",
+  "Start or stop recording": "Έναρξη ή διακοπή ηχογράφησης",
+  "A keyboard shortcut that works in any app.": "Μια συντόμευση πληκτρολογίου που λειτουργεί σε κάθε εφαρμογή.",
+  "Dictation uses this shortcut. Pick a different one.": "Αυτή τη συντόμευση τη χρησιμοποιεί η Υπαγόρευση. Επιλέξτε μια διαφορετική."
 }

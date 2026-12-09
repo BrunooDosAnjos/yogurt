@@ -1020,5 +1020,8 @@
   "Allow Accessibility to paste into other apps.": "Diğer uygulamalara yapıştırmak için Erişilebilirlik izni verin.",
   "Restore clipboard": "Panoyu geri yükle",
   "After pasting, put back what was on the clipboard.": "Yapıştırdıktan sonra panonun önceki içeriğini geri yükler.",
-  "Summary starts after the transcript": "Özet, döküm tamamlandıktan sonra başlar"
+  "Summary starts after the transcript": "Özet, döküm tamamlandıktan sonra başlar",
+  "Start or stop recording": "Kaydı başlat veya durdur",
+  "A keyboard shortcut that works in any app.": "Her uygulamada çalışan bir klavye kestirmesi.",
+  "Dictation uses this shortcut. Pick a different one.": "Bu kestirmeyi dikte kullanıyor. Farklı bir tane seçin."
 }

@@ -1099,5 +1099,8 @@
   "Allow Accessibility to paste into other apps.": "اسمح بإمكانية الوصول للصق في التطبيقات الأخرى.",
   "Restore clipboard": "استعادة الحافظة",
   "After pasting, put back what was on the clipboard.": "بعد اللصق، أعد محتوى الحافظة السابق.",
-  "Summary starts after the transcript": "يبدأ التلخيص بعد اكتمال التفريغ النصي"
+  "Summary starts after the transcript": "يبدأ التلخيص بعد اكتمال التفريغ النصي",
+  "Start or stop recording": "بدء التسجيل أو إيقافه",
+  "A keyboard shortcut that works in any app.": "اختصار لوحة مفاتيح يعمل في أي تطبيق.",
+  "Dictation uses this shortcut. Pick a different one.": "الإملاء الصوتي يستخدم هذا الاختصار. اختر اختصارًا مختلفًا."
 }

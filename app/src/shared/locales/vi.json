@@ -987,5 +987,8 @@
   "Allow Accessibility to paste into other apps.": "Cho phép Trợ năng để dán vào ứng dụng khác.",
   "Restore clipboard": "Khôi phục bảng nhớ tạm",
   "After pasting, put back what was on the clipboard.": "Sau khi dán, khôi phục nội dung trước đó của bảng nhớ tạm.",
-  "Summary starts after the transcript": "Bản tóm tắt bắt đầu sau khi hoàn tất bản chép lời"
+  "Summary starts after the transcript": "Bản tóm tắt bắt đầu sau khi hoàn tất bản chép lời",
+  "Start or stop recording": "Bắt đầu hoặc dừng ghi",
+  "A keyboard shortcut that works in any app.": "Phím tắt hoạt động trong mọi ứng dụng.",
+  "Dictation uses this shortcut. Pick a different one.": "Đọc chính tả đang dùng phím tắt này. Hãy chọn phím tắt khác."
 }

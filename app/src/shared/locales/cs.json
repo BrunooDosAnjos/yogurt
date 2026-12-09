@@ -1085,5 +1085,8 @@
   "Allow Accessibility to paste into other apps.": "Povolte Zpřístupnění pro vkládání do jiných aplikací.",
   "Restore clipboard": "Obnovit schránku",
   "After pasting, put back what was on the clipboard.": "Po vložení vrátí do schránky její původní obsah.",
-  "Summary starts after the transcript": "Shrnutí začne po dokončení přepisu"
+  "Summary starts after the transcript": "Shrnutí začne po dokončení přepisu",
+  "Start or stop recording": "Spustit nebo zastavit nahrávání",
+  "A keyboard shortcut that works in any app.": "Klávesová zkratka, která funguje v jakékoli aplikaci.",
+  "Dictation uses this shortcut. Pick a different one.": "Tuto zkratku používá diktování. Vyberte jinou."
 }

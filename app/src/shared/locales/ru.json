@@ -1082,5 +1082,8 @@
   "Allow Accessibility to paste into other apps.": "Разрешите универсальный доступ для вставки в другие приложения.",
   "Restore clipboard": "Восстанавливать буфер обмена",
   "After pasting, put back what was on the clipboard.": "После вставки возвращает прежнее содержимое буфера обмена.",
-  "Summary starts after the transcript": "Создание сводки начнётся после расшифровки"
+  "Summary starts after the transcript": "Создание сводки начнётся после расшифровки",
+  "Start or stop recording": "Начать или остановить запись",
+  "A keyboard shortcut that works in any app.": "Сочетание клавиш, которое работает в любом приложении.",
+  "Dictation uses this shortcut. Pick a different one.": "Это сочетание клавиш занято диктовкой. Выберите другое."
 }

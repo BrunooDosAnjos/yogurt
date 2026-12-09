@@ -1044,5 +1044,8 @@
   "Allow Accessibility to paste into other apps.": "Erlaube Bedienungshilfen, um in andere Apps einzufügen.",
   "Restore clipboard": "Zwischenablage wiederherstellen",
   "After pasting, put back what was on the clipboard.": "Stellt nach dem Einfügen den vorherigen Inhalt der Zwischenablage wieder her.",
-  "Summary starts after the transcript": "Die Zusammenfassung beginnt nach der Transkription"
+  "Summary starts after the transcript": "Die Zusammenfassung beginnt nach der Transkription",
+  "Start or stop recording": "Aufnahme starten oder stoppen",
+  "A keyboard shortcut that works in any app.": "Ein Tastaturkurzbefehl, der in jeder App funktioniert.",
+  "Dictation uses this shortcut. Pick a different one.": "Diktieren nutzt diesen Kurzbefehl. Wähle einen anderen."
 }

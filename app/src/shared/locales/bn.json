@@ -1020,5 +1020,8 @@
   "Allow Accessibility to paste into other apps.": "অন্য অ্যাপে পেস্ট করতে অ্যাক্সেসিবিলিটির অনুমতি দিন।",
   "Restore clipboard": "ক্লিপবোর্ড পুনরুদ্ধার করুন",
   "After pasting, put back what was on the clipboard.": "পেস্ট করার পর ক্লিপবোর্ডে আগে যা ছিল তা ফিরিয়ে দিন।",
-  "Summary starts after the transcript": "ট্রান্সক্রিপ্ট সম্পূর্ণ হলে সারাংশ তৈরি শুরু হবে"
+  "Summary starts after the transcript": "ট্রান্সক্রিপ্ট সম্পূর্ণ হলে সারাংশ তৈরি শুরু হবে",
+  "Start or stop recording": "রেকর্ডিং শুরু বা বন্ধ করুন",
+  "A keyboard shortcut that works in any app.": "একটি কীবোর্ড শর্টকাট, যা যেকোনো অ্যাপে কাজ করে।",
+  "Dictation uses this shortcut. Pick a different one.": "ডিকটেশন এই শর্টকাট ব্যবহার করছে। অন্য একটি বেছে নিন।"
 }

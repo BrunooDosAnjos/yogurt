@@ -23,7 +23,9 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   /** a dictation started or ended */
   active?(on: boolean): void
   /** starts the speech model on a press (settles once it's loaded; undefined: it is) */
-  warm?(): Promise<void> | undefined }) {
+  warm?(): Promise<void> | undefined
+  /** its shortcut is about to be claimed or let go: another Yogurt shortcut on the same keys gives way first */
+  claiming?(): void }) {
   const available = dictationAvailable(process.platform)
   const history = createHistory(join(d.profile, 'dictations.json'))
   let win: BrowserWindow | undefined
@@ -181,6 +183,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
 
   /** Suspend the current binding while the field learns its replacement. */
   const apply = (retryFn = false) => {
+    d.claiming?.()
     const c = conf()
     if (registered && (picker || !c.on || registered !== c.shortcut)) { globalShortcut.unregister(registered); registered = null }
     taken = false
@@ -303,5 +306,8 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   powerMonitor.on('suspend', asleep)
   powerMonitor.on('lock-screen', asleep)
   apply()
-  return { apply, stop() { powerMonitor.off('suspend', asleep); powerMonitor.off('lock-screen', asleep); cue?.abort(); leavePicker(); stopFn?.(); session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
+  return { apply,
+    /** the shortcut while dictation is on, and whether Settings is learning a new one */
+    shortcut: () => { const c = conf(); return c.on && c.shortcut ? c.shortcut : undefined }, learning: () => !!picker,
+    stop() { powerMonitor.off('suspend', asleep); powerMonitor.off('lock-screen', asleep); cue?.abort(); leavePicker(); stopFn?.(); session.cancel(); if (registered) globalShortcut.unregister(registered); win?.destroy() } }
 }

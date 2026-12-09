@@ -987,5 +987,8 @@
   "Allow Accessibility to paste into other apps.": "อนุญาตการช่วยการเข้าถึงเพื่อวางในแอปอื่น",
   "Restore clipboard": "คืนค่าคลิปบอร์ด",
   "After pasting, put back what was on the clipboard.": "หลังจากวาง ให้คืนค่าเนื้อหาเดิมของคลิปบอร์ด",
-  "Summary starts after the transcript": "การสรุปจะเริ่มหลังจากถอดเสียงเสร็จ"
+  "Summary starts after the transcript": "การสรุปจะเริ่มหลังจากถอดเสียงเสร็จ",
+  "Start or stop recording": "เริ่มหรือหยุดบันทึก",
+  "A keyboard shortcut that works in any app.": "ปุ่มลัดแป้นพิมพ์ที่ใช้ได้ในทุกแอป",
+  "Dictation uses this shortcut. Pick a different one.": "การป้อนตามคำบอกใช้ปุ่มลัดนี้อยู่ เลือกปุ่มลัดอื่น"
 }

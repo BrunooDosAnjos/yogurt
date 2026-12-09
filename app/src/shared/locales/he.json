@@ -1056,5 +1056,8 @@
   "Allow Accessibility to paste into other apps.": "יש לאפשר נגישות כדי להדביק באפליקציות אחרות.",
   "Restore clipboard": "שחזור לוח ההעתקה",
   "After pasting, put back what was on the clipboard.": "לאחר ההדבקה, החזרת התוכן הקודם של לוח ההעתקה.",
-  "Summary starts after the transcript": "הסיכום מתחיל לאחר השלמת התמלול"
+  "Summary starts after the transcript": "הסיכום מתחיל לאחר השלמת התמלול",
+  "Start or stop recording": "התחלה או עצירה של הקלטה",
+  "A keyboard shortcut that works in any app.": "קיצור מקלדת שעובד בכל אפליקציה.",
+  "Dictation uses this shortcut. Pick a different one.": "ההכתבה משתמשת בקיצור הזה. בחרו קיצור אחר."
 }

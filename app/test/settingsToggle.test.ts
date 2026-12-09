@@ -4,7 +4,7 @@ import { Settings } from '../src/renderer/src/screens/Settings'
 import { SettingsToggle } from '../src/renderer/src/components/SettingsToggle'
 import { DictationSettings } from '../src/renderer/src/components/DictationSettings'
 import { Jargon } from '../src/renderer/src/components/Jargon'
-import { DEFAULT_SHORTCUT, DICTATION_SHORTCUTS, type Dictation } from '../src/shared/dictation'
+import { DEFAULT_SHORTCUT, DICTATION_SHORTCUTS, type Dictation, type RecordingShortcutSettings } from '../src/shared/dictation'
 
 // Exercise the real component handlers with persistent hook state, without a browser.
 const hooks = vi.hoisted(() => ({ cells: [] as unknown[], index: 0 }))
@@ -331,4 +331,49 @@ it('requests Accessibility only through the existing explicit Allow action, then
   expect(settings).toHaveBeenCalledOnce()
   expect(find('dictation-allow-paste')).toBeUndefined()
   expect(find('dictation-restore-clipboard')?.props.disabled).toBe(false)
+})
+
+function recordingShortcutHost(platform: string, saved: RecordingShortcutSettings) {
+  const set = vi.fn(async (shortcut: string) => (saved = { ...saved, shortcut }))
+  vi.stubGlobal('window', { yogurt: { os: platform, platform, capabilities: {}, recordingShortcut: { set, pick: vi.fn() } } })
+  const settings = host(() => Settings({ focus: 'recording' }), [{}, 'notDetermined', {}])
+  const row = elements(settings()).find(e => typeof e.type === 'function' && e.type.name === 'RecordingShortcut')!
+  const render = host(() => (row.type as Function)(row.props), [saved])
+  const nodes = () => elements(render())
+  const find = (id: string) => nodes().find(e => e.props['data-testid'] === id)
+  const focus = vi.fn()
+  const press = (code: string, mods: Partial<Record<'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey', boolean>>) => find('recording-shortcut')!.props.onKeyDownCapture({
+    key: code.slice(-1).toLowerCase(), code, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods,
+    getModifierState: () => false, preventDefault: vi.fn(), stopPropagation: vi.fn() })
+  return { nodes, find, set, focus, press }
+}
+
+it('puts an empty recording shortcut in Recording & notes and learns keys with the dictation picker, refusing system ones', async () => {
+  const ui = recordingShortcutHost('darwin', { available: true, shortcut: '', taken: false })
+  const field = () => ui.find('recording-shortcut')!
+  expect(field().props.children[0]).toBe('No shortcut set.')
+  expect(field().props['aria-haspopup']).toBeUndefined()
+  field().props.ref.current = { focus: ui.focus }
+  // nothing to suggest: a click goes straight to learning the keys
+  field().props.onClick({ currentTarget: { focus: ui.focus }, detail: 1 })
+  expect(field().props['aria-pressed']).toBe(true)
+  expect(ui.find('recording-shortcut-menu')).toBeUndefined()
+  ui.press('KeyC', { metaKey: true })
+  expect(ui.set).not.toHaveBeenCalled()
+  expect(ui.nodes().some(e => e.props.children === 'That key can’t be used. Try another shortcut.')).toBe(true)
+  ui.press('KeyR', { metaKey: true, shiftKey: true })
+  await Promise.resolve()
+  expect(ui.set).toHaveBeenCalledExactlyOnceWith('CommandOrControl+Shift+R')
+  expect(field().props['aria-label']).toBe('Change shortcut ⌘⇧R')
+  ui.nodes().find(e => e.props['aria-label'] === 'Clear shortcut')!.props.onClick()
+  expect(ui.set).toHaveBeenLastCalledWith('')
+})
+
+it('says when dictation or another app holds the recording shortcut, and leaves it out on Linux', () => {
+  const hint = (taken: RecordingShortcutSettings['taken']) =>
+    recordingShortcutHost('win32', { available: true, shortcut: 'CommandOrControl+Shift+Space', taken }).find('recording-shortcut-hint')!.props.children
+  expect(hint('dictation')).toBe('Dictation uses this shortcut. Pick a different one.')
+  expect(hint('other-app')).toBe('Another app uses this shortcut. Pick a different one.')
+  expect(hint(false)).toBe('A keyboard shortcut that works in any app.')
+  expect(recordingShortcutHost('linux', { available: false, shortcut: '', taken: false }).nodes()).toEqual([])
 })

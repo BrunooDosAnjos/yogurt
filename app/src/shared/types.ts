@@ -206,6 +206,14 @@ export type YogurtApi = {
     onListen(fn: (on: boolean) => void): () => void
     onHistory(fn: () => void): () => void
   }
+  /** Settings → Recording & notes: the shortcut that starts or stops a recording from any app (main/recordingShortcut.ts) */
+  recordingShortcut: {
+    settings(): Promise<import('./dictation').RecordingShortcutSettings>
+    /** an Electron accelerator, or empty to turn it off */
+    set(shortcut: string): Promise<import('./dictation').RecordingShortcutSettings>
+    /** the binding waits while the field learns a new one */
+    pick(start: boolean): void
+  }
   mcp: {
     status(): Promise<McpStatus>
     set(on: boolean): Promise<McpStatus>

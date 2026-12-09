@@ -1082,5 +1082,8 @@
   "Allow Accessibility to paste into other apps.": "Надайте дозвіл на доступність для вставлення в інші програми.",
   "Restore clipboard": "Відновлювати буфер обміну",
   "After pasting, put back what was on the clipboard.": "Після вставлення повертає попередній вміст буфера обміну.",
-  "Summary starts after the transcript": "Підсумок почне створюватися після розшифрування"
+  "Summary starts after the transcript": "Підсумок почне створюватися після розшифрування",
+  "Start or stop recording": "Почати або зупинити запис",
+  "A keyboard shortcut that works in any app.": "Клавіатурне скорочення, що працює в будь-якій програмі.",
+  "Dictation uses this shortcut. Pick a different one.": "Це скорочення використовує диктування. Виберіть інше."
 }

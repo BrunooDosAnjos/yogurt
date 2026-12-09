@@ -987,5 +987,8 @@
   "Allow Accessibility to paste into other apps.": "다른 앱에 붙여넣으려면 손쉬운 사용 권한을 허용하세요.",
   "Restore clipboard": "클립보드 복원",
   "After pasting, put back what was on the clipboard.": "붙여넣은 후 클립보드의 이전 내용을 복원합니다.",
-  "Summary starts after the transcript": "전사가 완료되면 요약을 시작합니다"
+  "Summary starts after the transcript": "전사가 완료되면 요약을 시작합니다",
+  "Start or stop recording": "녹음 시작 또는 중지",
+  "A keyboard shortcut that works in any app.": "어떤 앱에서든 작동하는 키보드 단축키입니다.",
+  "Dictation uses this shortcut. Pick a different one.": "받아쓰기가 이 단축키를 사용하고 있어요. 다른 단축키를 선택하세요."
 }

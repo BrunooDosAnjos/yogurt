@@ -127,6 +127,27 @@ it('learns one physical Fn tap, toggles on two taps, supports holds, and persist
   reopened.stop()
 })
 
+it('lets the recording shortcut give way before claiming its keys, and says when Settings is learning new ones', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dictation-claim-'))
+  const claimed: boolean[] = []
+  const service = hookDictation({ profile: dir, settingsFile: join(dir, 'settings.json'), words: () => [], read: async () => 'fixture',
+    canPaste: async () => true, allowPaste: async () => {}, claiming: () => { claimed.push(ipc.keys.has(DEFAULT_SHORTCUT)) } })
+  const owner = Object.assign(new EventEmitter(), { webContents: { send: vi.fn() }, isFocused: () => true })
+  ipc.owner.mockReturnValue(owner)
+  const call = (k: string, ...args: unknown[]) => ipc.handlers.get('dictation:' + k)!({ sender: owner.webContents }, ...args)
+  expect(service.shortcut()).toBeUndefined()
+  await call('set', { on: true })
+  // each claim is announced before the keys are registered
+  expect(claimed).toEqual([false, false])
+  expect(service.shortcut()).toBe(DEFAULT_SHORTCUT)
+  call('pick', true)
+  expect(service.learning()).toBe(true)
+  call('pick', false)
+  expect(service.learning()).toBe(false)
+  expect(claimed).toHaveLength(4)
+  service.stop()
+})
+
 function soundFixture() {
   const dir = mkdtempSync(join(tmpdir(), 'dictation-sounds-'))
   const settingsFile = join(dir, 'settings.json')

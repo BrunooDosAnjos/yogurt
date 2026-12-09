@@ -1044,5 +1044,8 @@
   "Allow Accessibility to paste into other apps.": "Tillåt Hjälpmedel för att klistra in i andra appar.",
   "Restore clipboard": "Återställ urklipp",
   "After pasting, put back what was on the clipboard.": "Återställ det tidigare innehållet i urklipp efter inklistring.",
-  "Summary starts after the transcript": "Sammanfattningen börjar när transkriberingen är klar"
+  "Summary starts after the transcript": "Sammanfattningen börjar när transkriberingen är klar",
+  "Start or stop recording": "Starta eller stoppa inspelning",
+  "A keyboard shortcut that works in any app.": "Ett kortkommando som fungerar i alla appar.",
+  "Dictation uses this shortcut. Pick a different one.": "Diktering använder det här kortkommandot. Välj ett annat."
 }

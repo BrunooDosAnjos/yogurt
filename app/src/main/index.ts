@@ -82,6 +82,7 @@ import { macFullName } from './user'
 import { setJargon, setOwnerName } from './vocab'
 import { cleanJargon } from '../shared/jargon'
 import { hookDictation } from './dictation'
+import { hookRecordingShortcut } from './recordingShortcut'
 import { createKeepAwake } from './keepAwake'
 import { setGenericTitles } from './titles'
 import { installAppMenu } from './appMenu'
@@ -839,8 +840,9 @@ app.whenReady().then(() => {
   // Settings → Dictation: the same speech models type into any app (Mac and Windows)
   // a dictation pauses model work (a summary, Ask) so it reads at once; on a small Mac the notes model is let go for it
   let dictating = false, onDictation: (() => void) | undefined
+  let recordingShortcut: ReturnType<typeof hookRecordingShortcut> | undefined
   const dictation = hookDictation({ settingsFile, profile: userDataDir(),
-    active: (on) => { dictating = on; onDictation?.() },
+    active: (on) => { dictating = on; onDictation?.() }, claiming: () => recordingShortcut?.apply(),
     canPaste: async () => (await permissions.status()).accessibility === 'granted',
     allowPaste: () => permissions.openSettings('accessibility'),
     words: () => cleanJargon(loadSettings(settingsFile).jargon),
@@ -1285,6 +1287,10 @@ app.whenReady().then(() => {
     setTranscriptionTiming: v => preferences.setTranscriptionTiming(v),
     setSummaryTiming: v => preferences.setSummaryTiming(v),
   }
+  // Settings → Recording & notes: a shortcut in any app starts a recording the way AI apps and Raycast do (start_recording), and stops it
+  recordingShortcut = hookRecordingShortcut({ settingsFile, recording: meetingActions.recording, start: () => meetingActions.startRecording({}),
+    stop: (id) => stopMeeting(id, 'shortcut'), dictation: () => ({ shortcut: dictation.shortcut(), learning: dictation.learning() }) })
+  app.on('will-quit', () => recordingShortcut?.stop())
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
   const granolaRows = () => store.db.prepare("SELECT source_id, attendees FROM meetings WHERE source = 'import' AND source_id GLOB 'granola:*'").all() as { source_id: string; attendees: string }[]
   hookGranola({
