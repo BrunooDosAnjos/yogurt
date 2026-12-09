@@ -101,12 +101,16 @@ it('keeps the microphone choice controlled, reports a rejected change and stops 
   expect(mics).not.toHaveBeenCalled()
 })
 
-it('uses the existing pressed treatment for the chevron when Base UI opens on mouse-down', () => {
+it('keeps both split halves joined while pressing either half or leaving the menu open', () => {
   const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
-  expect(css).toContain('.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:hover:not(:disabled) { background-color:var(--primary-hover); }')
-  expect(css).toContain('.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { background-image:none;box-shadow:inset 0 1px 2px #00000033; }')
-  expect(css).toContain('.recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { transform:scale(.97); }')
-  expect(css).toContain('@media (prefers-reduced-motion:reduce) { .workspace-button.primary { transition:none; } .recording-chevron[data-pressed]:not(:disabled),.workspace-button.primary:active:not(:disabled) { transform:none; } }')
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)]
+  const open = rules.filter(([, selector]) => selector.includes('.recording-chevron[data-pressed]'))
+  expect(open).toHaveLength(1)
+  expect(open[0][2].trim()).toBe('background-color:var(--primary-hover);')
+  const press = rules.filter(([, selector, body]) => selector.includes('.workspace-button.primary:active') && /transform:scale|background-image:none/.test(body))
+  expect(press).toHaveLength(2)
+  for (const [, selector] of press) expect(selector).toContain(':not(:where(.recording-split *))')
+  expect(css).toContain('@media (prefers-reduced-motion:reduce) { .workspace-button.primary { transition:none; } .workspace-button.primary:active:not(:disabled):not(:where(.recording-split *)) { transform:none; } }')
 })
 
 it('keeps upload and the unattached action available outside the live/15-minute window', async () => {
