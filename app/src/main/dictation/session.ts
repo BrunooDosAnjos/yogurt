@@ -3,7 +3,7 @@ import { pcmLevel, micFloor, silentSpeech, speechSample, type MeterPacket, type 
 import type { DictationDelivery } from './clipboard'
 import { spellWords } from './words'
 import { duckPurr, findPurr, outsidePurr } from './purr'
-import { removeStartCue } from './startCue'
+import { removeStartCue, startCueMs } from './startCue'
 
 export type { DictationView }
 
@@ -11,8 +11,6 @@ export type { DictationView }
 const ESCAPE_TWICE_MS = 800
 /** the longest a take runs: 10 minutes at 16 kHz */
 const MAX_SAMPLES = 10 * 60 * 16_000
-/** how long the start sound plays, with its echo off the room: the meter ignores the mic meanwhile */
-const START_CUE_MS = 700
 /** under this, the shortcut was pressed twice by mistake: nothing to read */
 const TOO_SHORT = 16000 * 0.3
 /** held at least this long, the shortcut is push to talk: letting go types it. Shorter is a tap: press again to finish */
@@ -164,11 +162,11 @@ export function createDictation(d: {
       const r: Run = { chunks: [], length: 0, floor: [], speech: silentSpeech, abort: new AbortController(), escapeAt: 0, finishing: false }
       run = r
       d.active?.(true)
+      d.show()
       // the speech model loads while the person talks (it took 14 s cold, 12-08); the pill shows it's loading meanwhile
       const warming = d.warm?.()
       d.send({ state: warming ? 'loading' : 'listening' })
       warming?.then(() => { if (run === r && !r.finishing) d.send({ state: 'listening' }) }, () => { /* the read says what went wrong */ })
-      d.show()
       d.listen(r.abort.signal)
       return r.abort.signal
     },
@@ -190,10 +188,10 @@ export function createDictation(d: {
       // a tap that's never finished ends by itself, as a hold does: the mic doesn't stay open for good
       if (run.length > MAX_SAMPLES) { void finish(run); return }
       // Yogurt's own start sound reaches the mic: the meter shouldn't jump for it as if the person spoke. The read
-      // removes it from the audio; the meter just stays flat while it plays.
+      // removes it from the audio; the meter just stays flat for as long as it plays.
       const cue = run.startCueRequestedAt
       const end = startedAt + samples.length / 16
-      const levels = { me: cue !== undefined && end > cue && startedAt < cue + START_CUE_MS ? 0 : pcmLevel(samples), them: 0 }
+      const levels = { me: cue !== undefined && end > cue && startedAt < cue + startCueMs() ? 0 : pcmLevel(samples), them: 0 }
       run.speech = speechSample(run.speech, levels, performance.timeOrigin + performance.now(), micFloor(run.floor, levels))
       d.level({ ...levels, speech: run.speech })
     },
