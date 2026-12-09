@@ -6,7 +6,7 @@ import { matchSearchPeople, uniqueSearchPeople } from '../shared/searchPeople'
 import { oneEdit, parseSearchQuery, searchWords, type SearchOptions } from '../shared/searchQuery'
 import { echoConfidence } from './asr/echo'
 import { backfillPeople, rememberPeople, resolvePeople, searchPeopleIndex } from './people'
-import { attendeeMembership, companyDomain, isRoom, matchingOwnEmail, normalizedEmail, personEmail, sameAttendeeMembership } from '../shared/people'
+import { attendeeMembership, companyDomain, isRoom, matchingOwnEmail, mergeNamedPeople, normalizedEmail, personEmail, sameAttendeeMembership } from '../shared/people'
 import type { MeetingSearch, SearchResult } from '../shared/types'
 import type { FolderSuggestionRecord } from '../shared/folderSuggestion'
 import { unusedPreparedNote } from '../shared/agendaNote'
@@ -368,6 +368,30 @@ export class Store {
         AND NOT EXISTS (SELECT 1 FROM segments s WHERE s.meeting_id = meetings.id)`)
       this.db.exec('PRAGMA user_version = 2')
     }
+    // A note saved with one person twice (a call's name beside the invite's bare address) is one row again; cheap, so every open.
+    try {
+      this.writeAtomically(() => {
+        for (const r of this.db.prepare("SELECT * FROM meetings WHERE attendees LIKE '%@%'").all() as Row[]) {
+          if (!(JSON.parse(String(r.attendees)) as Person[]).some(p => !p.email?.trim())) continue
+          const m = this.readMeeting(r), merged = this.mergeNames(m.id, m.attendees, m.ownEmail ?? null)
+          if (merged !== m.attendees) { rememberPeople(this.db, merged); this.replaceAttendees(m.id, attendeeMembership(m.attendees), merged) }
+        }
+      })
+    } catch (e) { console.warn('could not merge people listed twice', e) }
+  }
+  /** Name-only people folded into the invitee each one is (mergeNamedPeople), by the names shown; never the owner's address or a name the person set. */
+  private mergeNames(id: string, people: Person[], ownEmail?: string | null): Person[] {
+    if (!people.some(p => !p.email?.trim()) || !people.some(p => p.email?.trim())) return people
+    const own = personEmail((ownEmail === undefined ? this.meeting(id)?.ownEmail : ownEmail) ?? '')
+    const merged = mergeNamedPeople(resolvePeople(this.db, people), p => personEmail(p.email!) === own || this.hasPersonDisplayName(p.email!))
+    return merged.length < people.length ? merged : people
+  }
+  /** A new list for the same people: the notes' baseline and a dismissed notice follow it. */
+  private replaceAttendees(id: string, previous: string, people: Person[]) {
+    const next = attendeeMembership(people)
+    this.db.prepare('UPDATE meetings SET attendees = ?, dismissed_attendees = CASE WHEN dismissed_attendees = ? THEN ? END WHERE id = ?')
+      .run(JSON.stringify(people), previous, next, id)
+    if (sameAttendeeMembership(this.writtenWith(id), previous)) this.setWrittenWith(id, next)
   }
   private readMeeting(r: Row): Meeting {
     const { ownEmail: savedOwnEmail, ...m } = toMeeting(r)
@@ -394,10 +418,7 @@ export class Store {
         const previous = attendeeMembership(people)
         if (email && people.some((p, i) => i !== index && p.email && personEmail(p.email) === email)) people.splice(index, 1)
         else people[index] = known ? resolvePeople(this.db, [{ name: '', email }])[0] : { name, email }
-        const renamed = attendeeMembership(people)
-        this.db.prepare('UPDATE meetings SET attendees = ?, dismissed_attendees = CASE WHEN dismissed_attendees = ? THEN ? END WHERE id = ?')
-          .run(JSON.stringify(people), previous, renamed, id)
-        if (sameAttendeeMembership(this.writtenWith(id), previous)) this.setWrittenWith(id, renamed)
+        this.replaceAttendees(id, previous, people)
       }
       this.db.prepare('UPDATE meetings SET keep_attendees = 1 WHERE id = ?').run(id)
       return true
@@ -442,6 +463,7 @@ export class Store {
     })
   }
   updateMeeting(id: string, patch: Partial<Omit<Meeting, 'id'>>) {
+    if (patch.attendees) patch = { ...patch, attendees: this.mergeNames(id, patch.attendees, patch.ownEmail) }
     if (patch.ownEmail) this.rememberOwnEmail(patch.ownEmail)
     if (patch.attendees) rememberPeople(this.db, patch.attendees)
     const col: Record<string, string> = { title: 'title', startedAt: 'started_at', endedAt: 'ended_at', eventId: 'event_id', eventStartedAt: 'event_started_at', eventEndedAt: 'event_ended_at', eventTitle: 'event_title', eventCalendarName: 'event_calendar_name', eventCalendarSource: 'event_calendar_source', ownEmail: 'own_email', app: 'app', attendees: 'attendees', keepAttendees: 'keep_attendees', state: 'state', language: 'language', titleSource: 'title_source', durationMs: 'duration_ms', transcriptionPending: 'transcription_pending', transcriptionDeferred: 'transcription_deferred', summaryManual: 'summary_manual', transcriptionState: 'transcription_state', transcriptionAgain: 'transcription_again', sourceId: 'source_id' }

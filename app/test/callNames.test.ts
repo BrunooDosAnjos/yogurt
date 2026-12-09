@@ -491,25 +491,23 @@ describe('hookCallNames', () => {
     expect(s.store.db.prepare('SELECT seen_names FROM people WHERE email = ?').get(email)!.seen_names).not.toContain('Jamie Quill')
   })
 
-  it('allows only one call name to claim an address', async () => {
+  it('leaves an address alone when two call names could be it', async () => {
     const email = 'jquill@example.test'
     const s = setup({ attendees: [{ name: email, email }] })
     s.start()
     s.emit(zoomLine(1_000_000, ['Jamie Quill', 'Jordan Quill']))
     s.stop(); s.transcribed()
     await s.hook.finished(s.m.id)
-    expect(s.store.meeting(s.m.id)!.attendees).toEqual([{ name: 'Jamie Quill', email }, { name: 'Jordan Quill', email: null }])
+    expect(s.store.meeting(s.m.id)!.attendees).toEqual([{ name: 'Jquill', email }, { name: 'Jamie Quill', email: null }, { name: 'Jordan Quill', email: null }])
   })
 
-  it('does not resolve an ambiguous name just because an earlier name claimed one candidate', async () => {
+  it('does not merge a sure name into an address an ambiguous name could also be', async () => {
     const s = setup({ attendees: ['jamie', 'jquill'].map(local => ({ name: `${local}@example.test`, email: `${local}@example.test` })) })
     s.start()
     s.emit(zoomLine(1_000_000, ['Jamie North', 'Jamie Quill']))
     s.stop(); s.transcribed()
     await s.hook.finished(s.m.id)
-    expect(s.store.meeting(s.m.id)!.attendees).toEqual([
-      { name: 'Jamie North', email: 'jamie@example.test' }, s.m.attendees[1], { name: 'Jamie Quill', email: null },
-    ])
+    expect(s.store.meeting(s.m.id)!.attendees).toEqual([...s.m.attendees, { name: 'Jamie North', email: null }, { name: 'Jamie Quill', email: null }])
   })
 
   it('never merges or adds the owner by their Mac name, configured name, or own email', async () => {

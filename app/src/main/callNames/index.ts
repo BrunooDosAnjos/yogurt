@@ -1,6 +1,5 @@
 import type { RecordingStart } from '../meeting'
 import type { Meeting, Store } from '../store'
-import { matchingEmailAttendee, personEmail } from '../../shared/people'
 import { markedOther, nameFor, norm, othersIn, type CallSample } from './attribute'
 import { readCall, summarize, type AxWindow, type CallKind } from './parse'
 
@@ -71,7 +70,7 @@ type Sample = Omit<CallSample, 'ms'> & { t: number }
 type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams, a Meet tab) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
 
 export function hookCallNames(p: {
-  store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'updateMeeting' | 'saveRecordingSpeakers' | 'recordingSpeakers' | 'hasPersonDisplayName'>
+  store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'updateMeeting' | 'saveRecordingSpeakers' | 'recordingSpeakers'>
   watch: Watch
   /** the person's own names (Settings, the Mac's full name): never given to the other side */
   myNames: () => string[]
@@ -244,21 +243,11 @@ export function hookCallNames(p: {
       // everyone seen in the call is one of the people at the meeting
       // the same name the calendar already gave: "Okafor, Riley" from Exchange is the "Riley Okafor" the call shows
       const known = new Set(cur?.attendees.map((a) => norm(a.name)) ?? [])
-      const attendees = [...cur?.attendees ?? []]
-      const candidates = attendees.filter(a => a.email && personEmail(a.email) !== personEmail(cur?.ownEmail ?? '') && !p.store.hasPersonDisplayName(a.email))
-      const claimed = new Set<string>()
-      let added = 0, merged = 0
-      for (const name of othersIn(tl, o)) {
-        if (known.has(norm(name))) continue
-        // Match against the original candidates: claiming one must not make an ambiguous name unique.
-        const match = matchingEmailAttendee(name, candidates)
-        if (match && !claimed.has(personEmail(match.email!))) {
-          attendees[attendees.indexOf(match)] = { ...match, name }
-          claimed.add(personEmail(match.email!)); merged++
-        } else { attendees.push({ name, email: null }); added++ }
-        known.add(norm(name))
-      }
-      if (cur && (added || merged)) p.store.updateMeeting(m.id, { attendees })
+      const heard: string[] = []
+      for (const name of othersIn(tl, o)) if (!known.has(norm(name))) { known.add(norm(name)); heard.push(name) }
+      // the store folds a name into the invite's bare address it matches: "Marina Costa de Souza" is mcostadesouza@
+      if (cur && heard.length) p.store.updateMeeting(m.id, { attendees: [...cur.attendees, ...heard.map((name) => ({ name, email: null }))] })
+      const added = cur && heard.length ? (p.store.meeting(m.id)?.attendees.length ?? 0) - cur.attendees.length : 0, merged = heard.length - added
       // A call that stayed Them throughout says nothing about why, and the readings are gone once the session ends.
       // Counts only, no names: main.log is pasted into public issues. Enough to tell "the app was never read" from
       // "it was read, and it marked nobody on the other side". Left off when nothing was read at all, where the
