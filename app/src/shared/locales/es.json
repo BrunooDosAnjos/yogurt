@@ -1020,13 +1020,11 @@
   "Type with your voice": "Escribe con la voz",
   "Dictation": "Dictado",
   "Dictation is not available on Linux.": "El dictado no está disponible en Linux.",
-  "Let Yogurt paste for you": "Deja que Yogurt pegue por ti",
   "Listening…": "Escuchando…",
   "Recent dictations": "Dictados recientes",
   "Shortcut": "Atajo",
   "What you dictate shows up here, so you can copy it again.": "Lo que dictes aparece aquí, para que puedas copiarlo de nuevo.",
   "Allow pasting": "Permitir pegar",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "macOS necesita permiso de Accesibilidad para que Yogurt pulse ⌘V donde estás escribiendo. Con o sin permiso, tu texto permanece en el portapapeles y puedes pegarlo con ⌘V. Yogurt omite los campos que macOS marca como seguros.",
   "Play sounds": "Reproducir sonidos",
   "Couldn’t copy. Try again.": "No se pudo copiar. Inténtalo de nuevo.",
   "Allow microphone access to dictate.": "Permite el acceso al micrófono para dictar.",
@@ -1059,5 +1057,10 @@
   "Right {key}": "{key} derecho",
   "Define your own…": "Define tu propio atajo…",
   "Hold to talk, or tap to start and stop.": "Mantén pulsado para hablar, o pulsa para empezar y parar.",
-  "The same list is used for meeting transcripts.": "Esta lista también se usa en las transcripciones de reuniones."
+  "The same list is used for meeting transcripts.": "Esta lista también se usa en las transcripciones de reuniones.",
+  "Paste automatically": "Pegar automáticamente",
+  "Put your words in the field you're typing in.": "Inserta tus palabras en el campo donde estás escribiendo.",
+  "Allow Accessibility to paste into other apps.": "Permite Accesibilidad para pegar en otras apps.",
+  "Restore clipboard": "Restaurar portapapeles",
+  "After pasting, put back what was on the clipboard.": "Después de pegar, restaura el contenido anterior del portapapeles."
 }

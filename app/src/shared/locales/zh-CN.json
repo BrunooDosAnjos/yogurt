@@ -948,13 +948,11 @@
   "Type with your voice": "用语音输入",
   "Dictation": "听写",
   "Dictation is not available on Linux.": "Linux 上无法使用听写。",
-  "Let Yogurt paste for you": "让 Yogurt 帮你粘贴",
   "Listening…": "正在听…",
   "Recent dictations": "最近的听写",
   "Shortcut": "快捷键",
   "What you dictate shows up here, so you can copy it again.": "你听写的内容会显示在这里，方便你再次复制。",
   "Allow pasting": "允许粘贴",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "Yogurt 需要 macOS 的辅助功能权限，才能在你输入的位置按下 ⌘V。无论是否授权，你说的话都会保留在剪贴板中，可以按 ⌘V 粘贴。Yogurt 会跳过 macOS 标记为安全的输入栏。",
   "Play sounds": "播放提示音",
   "Couldn’t copy. Try again.": "无法复制。请重试。",
   "Allow microphone access to dictate.": "请允许访问麦克风以使用听写。",
@@ -987,5 +985,10 @@
   "Right {key}": "右{key}",
   "Define your own…": "自定义快捷键…",
   "Hold to talk, or tap to start and stop.": "按住说话，或按一下开始、再按一下停止。",
-  "The same list is used for meeting transcripts.": "此列表也用于会议转写。"
+  "The same list is used for meeting transcripts.": "此列表也用于会议转写。",
+  "Paste automatically": "自动粘贴",
+  "Put your words in the field you're typing in.": "将你说的话填入正在输入的字段。",
+  "Allow Accessibility to paste into other apps.": "允许辅助功能权限，以便粘贴到其他应用。",
+  "Restore clipboard": "恢复剪贴板",
+  "After pasting, put back what was on the clipboard.": "粘贴后，恢复剪贴板原来的内容。"
 }

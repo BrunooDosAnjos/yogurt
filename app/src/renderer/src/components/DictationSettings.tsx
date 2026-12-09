@@ -190,18 +190,33 @@ export function DictationSettings() {
           <span className="settings-toggle-knob" />
         </SettingsToggle>
       </div>
-      {s.on && !s.canPaste && (s.pasteDeferred
-        ? <div className="settings-row"><button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(true).then(setS) }}>{t('Allow pasting')}</button></div>
-        : <div className="settings-row dictation-permission" role="group" aria-labelledby="dictation-permission-title" aria-describedby="dictation-permission-why" data-testid="dictation-paste-permission">
+      <div className="settings-row">
         <div className="settings-row-copy">
-          <p className="settings-label" id="dictation-permission-title">{t('Let Yogurt paste for you')}</p>
-          <p className="settings-description" id="dictation-permission-why">{t("To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.")}</p>
+          <p className="settings-label" id="dictation-paste-label">{t('Paste automatically')}</p>
+          <p className="settings-description" id="dictation-paste-description">{mac() && !s.canPaste
+            ? t('Allow Accessibility to paste into other apps.') : t("Put your words in the field you're typing in.")}</p>
+          {mac() && !s.canPaste && <button className="text-action" disabled={!s.on} data-testid="dictation-allow-paste" onClick={() =>
+            window.yogurt.dictation.pasteExplanation(true).then(() => window.yogurt.dictation.allowPaste())
+              .then(() => window.yogurt.dictation.settings()).then(setS)
+          }>{t('Allow pasting')}</button>}
         </div>
-        <div className="dictation-permission-actions">
-          <button className="workspace-button primary" data-testid="dictation-allow-paste" onClick={() => { void window.yogurt.dictation.allowPaste().then(() => window.yogurt.dictation.settings()).then(setS) }}>{t('Allow pasting')}</button>
-          <button className="text-action" onClick={() => { void window.yogurt.dictation.pasteExplanation(false).then(setS) }}>{t('Not now')}</button>
+        <SettingsToggle data-testid="dictation-auto-paste" disabled={!s.on} role="switch" aria-checked={s.pasteAutomatically}
+          aria-labelledby="dictation-paste-label" aria-describedby="dictation-paste-description" className="settings-toggle"
+          onClick={() => window.yogurt.dictation.set({ pasteAutomatically: !s.pasteAutomatically }).then(setS)}>
+          <span className="settings-toggle-knob" />
+        </SettingsToggle>
+      </div>
+      <div className="settings-row">
+        <div className="settings-row-copy">
+          <p className="settings-label" id="dictation-restore-label">{t('Restore clipboard')}</p>
+          <p className="settings-description" id="dictation-restore-description">{t('After pasting, put back what was on the clipboard.')}</p>
         </div>
-      </div>)}
+        <SettingsToggle data-testid="dictation-restore-clipboard" disabled={!s.on || !s.pasteAutomatically || !s.canPaste} role="switch" aria-checked={s.restoreClipboard}
+          aria-labelledby="dictation-restore-label" aria-describedby="dictation-restore-description" className="settings-toggle"
+          onClick={() => window.yogurt.dictation.set({ restoreClipboard: !s.restoreClipboard }).then(setS)}>
+          <span className="settings-toggle-knob" />
+        </SettingsToggle>
+      </div>
       <Jargon icon={false} description={t('The same list is used for meeting transcripts.')} />
     </div>
 

@@ -1005,13 +1005,11 @@
   "Type with your voice": "Skriv med rösten",
   "Dictation": "Diktering",
   "Dictation is not available on Linux.": "Diktering är inte tillgängligt på Linux.",
-  "Let Yogurt paste for you": "Låt Yogurt klistra in åt dig",
   "Listening…": "Lyssnar…",
   "Recent dictations": "Senaste dikteringar",
   "Shortcut": "Kortkommando",
   "What you dictate shows up here, so you can copy it again.": "Det du dikterar visas här, så att du kan kopiera det igen.",
   "Allow pasting": "Tillåt inklistring",
-  "To put your words where you're typing, macOS needs to let Yogurt press ⌘V for you. Your words stay on the clipboard either way, so you can paste them with ⌘V. Yogurt skips fields that macOS marks as secure.": "macOS behöver behörighet till Hjälpmedel för att Yogurt ska kunna trycka på ⌘V där du skriver. Med eller utan behörighet ligger texten kvar i urklipp så att du kan klistra in den med ⌘V. Yogurt hoppar över fält som macOS markerar som skyddade.",
   "Play sounds": "Spela upp ljud",
   "Couldn’t copy. Try again.": "Kunde inte kopiera. Försök igen.",
   "Allow microphone access to dictate.": "Tillåt åtkomst till mikrofonen för att diktera.",
@@ -1044,5 +1042,10 @@
   "Right {key}": "Höger {key}",
   "Define your own…": "Ange ett eget…",
   "Hold to talk, or tap to start and stop.": "Håll ned för att prata, eller tryck för att starta och stoppa.",
-  "The same list is used for meeting transcripts.": "Listan används även för mötesutskrifter."
+  "The same list is used for meeting transcripts.": "Listan används även för mötesutskrifter.",
+  "Paste automatically": "Klistra in automatiskt",
+  "Put your words in the field you're typing in.": "Sätter in dina ord i fältet du skriver i.",
+  "Allow Accessibility to paste into other apps.": "Tillåt Hjälpmedel för att klistra in i andra appar.",
+  "Restore clipboard": "Återställ urklipp",
+  "After pasting, put back what was on the clipboard.": "Återställ det tidigare innehållet i urklipp efter inklistring."
 }

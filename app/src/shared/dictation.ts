@@ -13,6 +13,8 @@ export type DictationView =
 export type DictationSettings = {
   on: boolean
   playSounds: boolean
+  pasteAutomatically: boolean
+  restoreClipboard: boolean
   /** An Electron accelerator, standalone Mac Fn, or the empty string for an explicitly cleared binding. */
   shortcut: string
   /** the shortcut could not be claimed: another app has it */
