@@ -437,7 +437,7 @@ for (const colorScheme of ['light', 'dark'] as const) test(`the divided suggesti
     expect(await proposal.locator('button').evaluateAll(buttons => buttons.map(button => button.dataset.testid)))
       .toEqual(['note-folders', 'folder-suggestion-cancel', 'folder-suggestion-confirm'])
     for (const action of ['cancel', 'confirm']) {
-      await expect(proposal.getByTestId(`folder-suggestion-${action}`).locator('svg')).toHaveAttribute('width', '15')
+      await expect(proposal.getByTestId(`folder-suggestion-${action}`).locator('svg')).toHaveAttribute('width', '14')
     }
     const label = page.getByTestId('note-folders-summary')
     expect(await label.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
