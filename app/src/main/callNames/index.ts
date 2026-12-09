@@ -68,7 +68,7 @@ const LOGGED_CHANGES = 30
 const LOOK_BACK_MS = 2 * 60_000
 
 type Sample = Omit<CallSample, 'ms'> & { t: number }
-type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
+type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams, a Meet tab) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
 
 export function hookCallNames(p: {
   store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'updateMeeting' | 'saveRecordingSpeakers' | 'recordingSpeakers' | 'hasPersonDisplayName'>
@@ -163,9 +163,10 @@ export function hookCallNames(p: {
     const most = Math.max(r.participants.length, ...s.samples.filter((x) => x.ok !== false && l.t - x.t <= RECENT_MS).map((x) => x.participants.length))
     if (byMute && most > r.participants.length) r.speaking = []
     s.samples.push({ t: l.t, ...r, most })
-    // Zoom's meeting window and Teams' Leave button are there only during a call. A Meet tab is not followed: switching
-    // tabs hides it from the reader, and the browser lets go of the mic as soon as its call ends.
-    if (kind === 'zoom' || kind === 'teams') {
+    // Zoom's meeting window, Teams' Leave button and a Meet tab are there only during a call. Another tab in front hides
+    // a Meet tab too while its call goes on, so callWindow says it is a tab, and watch.ts counts it gone only while the
+    // browser is off the mic as well (12-09: with the browser's mic alone, an ended Meet call waited for a quiet minute).
+    if (kind === 'zoom' || kind === 'teams' || kind === 'meet') {
       if (r.participants.length) s.windowSeen ??= kind
       windowBack(s)
     }
@@ -312,13 +313,14 @@ export function hookCallNames(p: {
     },
     /**
      * The meeting's call window (watch.ts ends the call when it has been gone a while): null until one with people was
-     * read; goneMs 0 while it is there, hidden, or the reader has said nothing lately (no evidence is not gone).
+     * read; goneMs 0 while it is there, hidden, or the reader has said nothing lately (no evidence is not gone). tab: a Meet
+     * tab, which another tab in front hides as well.
      */
-    callWindow(meetingId: string): { goneMs: number } | null {
+    callWindow(meetingId: string): { goneMs: number; tab?: boolean } | null {
       const s = sessions.get(meetingId)
       if (!s?.windowSeen) return null
       const fresh = s.goneSince !== undefined && s.goneAt !== undefined && now() - s.goneAt <= s.quietMs
-      return { goneMs: fresh ? now() - s.goneSince! : 0 }
+      return { goneMs: fresh ? now() - s.goneSince! : 0, ...(s.windowSeen === 'meet' ? { tab: true } : {}) }
     },
     /**
      * After a recording stopped because its call window looked gone while the app still held the mic: the window read

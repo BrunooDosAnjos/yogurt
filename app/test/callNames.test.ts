@@ -832,10 +832,27 @@ describe('callWindow: the call window seen, then gone', () => {
     s.at(1_040_000); s.emit({ t: 1_040_000, error: 'not-trusted' })
     expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 0 })
   })
-  it('a Meet tab is not followed: switching tabs hides the call from the reader, and the browser lets go of the mic as soon as the call ends', () => {
+  // 12-09: a Meet call in Chrome ended (its tab went away, "no-call-window") and the recording ran on until stopped by
+  // hand: the Meet tab was not followed, and the browser leaving the mic alone waits for a quiet minute
+  const meetTile = (name: string): AxNode => { let n: AxNode = { r: 'AXStaticText', v: name }; for (let i = 0; i < 7; i++) n = { r: 'AXGroup', k: [n] }; return n }
+  const meetCall = (t: number, names: string[]): WatchLine => ({ t, app: 'com.google.Chrome', windows: [{ title: 'Meet - abc-defg-hij', tree: { r: 'AXWindow', k: [{ r: 'AXWebArea', k: names.map(meetTile) }] } }] })
+  it('a Meet tab with people that goes away is followed like a Zoom window, and said to be a tab (another tab in front hides it too)', () => {
     const s = setup({ app: 'Chrome' })
     s.start()
-    s.at(1_000_000); s.emit({ t: 1_000_000, app: 'com.google.Chrome', windows: [{ title: 'Meet - abc-defg-hij', tree: { r: 'AXWindow', k: [] } }] })
+    for (let t = 1_000_000; t <= 1_005_000; t += 500) { s.at(t); s.emit(meetCall(t, ['Dana Smith', 'Ann Lee'])) }
+    expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 0, tab: true })
+    s.at(1_005_500); s.emit(meetCall(1_005_500, []))
+    for (let t = 1_006_000; t <= 1_016_000; t += 500) { s.at(t); s.emit({ t, app: 'com.google.Chrome', error: 'no-call-window' }) }
+    expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 10_000, tab: true })
+    expect(s.logs).toContain('call names: the meet call window went away')
+    // back in front: not gone
+    s.at(1_016_500); s.emit(meetCall(1_016_500, ['Dana Smith', 'Ann Lee']))
+    expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 0, tab: true })
+  })
+  it('a Meet tab never seen with people (the pre-join screen) is no evidence either way', () => {
+    const s = setup({ app: 'Chrome' })
+    s.start()
+    s.at(1_000_000); s.emit(meetCall(1_000_000, []))
     for (let t = 1_000_500; t <= 1_060_000; t += 500) { s.at(t); s.emit({ t, app: 'com.google.Chrome', error: 'no-call-window' }) }
     expect(s.hook.callWindow(s.m.id)).toBeNull()
   })
