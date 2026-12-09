@@ -233,6 +233,10 @@ it.each(['recording', 'paused', 'transcribing', 'summarizing', 'done'] as const)
   await render()
   expect(find(tree, 'note-primary-tools')).toBeDefined()
   expect(find(tree, SpokenMenu)).toBeDefined()
+  // language, then search: nothing else sits in the row
+  const tools = (find(tree, 'note-primary-tools')!.props.children as ReactNode[]).filter(isValidElement) as ReactElement<{ className?: string }>[]
+  expect(tools.map(tool => tool.props.className ?? tool.type)).toEqual([SpokenMenu, 'note-transcript-tools'])
+  expect(find(tree, 'Transcript')!.props).not.toHaveProperty('modeSlot')
   ;(find(tree, 'note-notes-tab')!.props.onClick as (event: { detail: number }) => void)({ detail: 0 })
   await render()
   expect(find(tree, 'note-primary-tools')).toBeUndefined()

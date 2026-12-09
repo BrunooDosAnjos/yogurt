@@ -18,9 +18,7 @@ function notesOf(store: Pick<Store, 'notes'>, id: string, side: unknown) {
  * Copy and export. The window only says which meeting and which side; the text is built here from what is saved,
  * and the file goes where the save dialog says, never to a path the window made up.
  */
-export function hookShare(d: { store: Pick<Store, 'meeting' | 'notes' | 'segments'>; window: () => BrowserWindow | undefined; includeRecordingCredit: () => boolean
-  /** Clean is on: copies and files read like the transcript on screen */
-}) {
+export function hookShare(d: { store: Pick<Store, 'meeting' | 'notes' | 'segments'>; window: () => BrowserWindow | undefined; includeRecordingCredit: () => boolean }) {
   const transcript = (id: string) => { const lines = d.store.segments(id); return readClean(lines) }
   ipcMain.handle('share:app-link', (event, x: unknown, y: unknown) => {
     const win = d.window()
