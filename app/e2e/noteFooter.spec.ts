@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-test('one title-bar recorder and floating Ask stay usable at minimum size, with no footer bar', async () => {
+test('one title-bar recorder and window-corner Ask stay usable at minimum size, with no footer bar', async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
     ...process.env, YOGURT_BACKGROUND: '1', YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-header-')),
   } })
@@ -62,9 +62,24 @@ test('one title-bar recorder and floating Ask stay usable at minimum size, with 
           expect(box.x + box.width).toBeLessThanOrEqual(720)
           expect(box.height).toBeGreaterThanOrEqual(28)
         }
-        const ask = (await page.getByTestId('chat-open').boundingBox())!
-        expect(ask.height).toBe(40)
-        expect(520 - ask.y - ask.height).toBe(18)
+        const askAtCorner = async () => {
+          await expect.poll(() => page.getByTestId('chat-open').evaluate(el => {
+            const anchor = el.closest('.note-floating-ask')!, box = el.getBoundingClientRect()
+            const rtl = getComputedStyle(anchor).direction === 'rtl'
+            return {
+              portal: anchor.parentElement === document.body, position: getComputedStyle(anchor).position,
+              height: box.height, bottom: innerHeight - box.bottom, end: rtl ? box.x : innerWidth - box.right,
+              hit: el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)),
+            }
+          })).toEqual({ portal: true, position: 'fixed', height: 40, bottom: 18, end: 24, hit: true })
+        }
+        await askAtCorner()
+        // Agenda changes the note pane, but never the window-corner control.
+        const agenda = page.locator('#home-agenda-toggle')
+        await agenda.click()
+        await askAtCorner()
+        await agenda.click()
+        await askAtCorner()
         const body = (await page.getByTestId('transcript-panel').boundingBox())!
         expect(body.height).toBeGreaterThan(100)
         const headerBox = (await header.boundingBox())!
@@ -75,12 +90,15 @@ test('one title-bar recorder and floating Ask stay usable at minimum size, with 
     // The effective viewport of a 720×520 window zoomed to 1.6× still exposes every primary action.
     await page.setViewportSize({ width: 450, height: 325 })
     for (const id of ['note-mic', 'note-pause', 'note-stop', 'rec-mic-chip', 'note-transcript-toggle', 'note-notes-tab']) {
+      // Below 480px tall, the page scrolls its title and tabs so the transcript has room.
+      if (id === 'note-transcript-toggle' || id === 'note-notes-tab') await page.getByTestId(id).scrollIntoViewIfNeeded()
       await expect(page.getByTestId(id)).toBeInViewport()
       const box = (await page.getByTestId(id).boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(450)
     }
     expect((await page.getByTestId('transcript-panel').boundingBox())!.height).toBeGreaterThan(100)
+    await page.getByTestId('transcript-find-open').scrollIntoViewIfNeeded()
     await expect(page.getByTestId('transcript-find-open')).toBeInViewport()
     const recordingWidth = (await recorder.boundingBox())!.width
     await page.getByTestId('note-pause').click()
