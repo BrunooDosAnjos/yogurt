@@ -59,6 +59,13 @@ function DateCard({ m, details, event, eventTitle, color, refreshLinked, chip, m
   const previous = useRef<HTMLButtonElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const recovery = useRef<HTMLButtonElement>(null)
+  const focusedSelection = useRef(m.eventId)
+  useLayoutEffect(() => {
+    if (focusedSelection.current === m.eventId || linking) return
+    focusedSelection.current = m.eventId
+    // The IPC reply can precede the new card; focus its committed controls.
+    ;(toggle.current ?? heading.current)?.focus({ preventScroll: true })
+  }, [m.eventId, linking])
   const mountCard = useNotePopover(card, chip, onClose, !motionProps.inert)
   const days = useRef(new Map<string, Awaited<ReturnType<typeof window.yogurt.calendar.day>>>())
   if (details) {
@@ -159,7 +166,7 @@ function DateCard({ m, details, event, eventTitle, color, refreshLinked, chip, m
           <ChevronDown size={15} aria-hidden="true" />
         </button>
         <div className="accordion note-date-motion note-date-picker-motion" data-open={picking} aria-hidden={!picking} inert={!picking}>
-          <div><div className="note-date-picker-space"><EventPicker keyboard={pickerKeyboard.current} open={picking} m={m} day={day} result={result} loading={loading} previous={toggle} linking={linking} onLinking={setLinking} onLinked={() => requestAnimationFrame(() => (toggle.current ?? heading.current)?.focus({ preventScroll: true }))} /></div></div>
+          <div><div className="note-date-picker-space"><EventPicker keyboard={pickerKeyboard.current} open={picking} m={m} day={day} result={result} loading={loading} previous={toggle} linking={linking} onLinking={setLinking} /></div></div>
         </div>
       </div>}
       {!linked && !browsing && <div className="accordion note-date-motion note-date-details-motion" data-open={true}><div><div className="note-date-details"><div className="agenda-inspector-line"><Clock size={15} aria-hidden="true" /><div>
@@ -179,12 +186,12 @@ function DateCard({ m, details, event, eventTitle, color, refreshLinked, chip, m
         </div>
       </div>}
       {calendar && !linked && result?.status !== 'unsupported' && !browsing && recoveryAction}
-      {browsing && <EventPicker keyboard={pickerKeyboard.current} m={m} day={day} result={result} loading={loading} previous={previous} linking={linking} onLinking={setLinking} onLinked={() => requestAnimationFrame(() => (toggle.current ?? heading.current)?.focus({ preventScroll: true }))} />}
+      {browsing && <EventPicker keyboard={pickerKeyboard.current} m={m} day={day} result={result} loading={loading} previous={previous} linking={linking} onLinking={setLinking} />}
     </NoteDateBody>
   </div></PopupLayer>
 }
 
-function EventPicker({ open = true, keyboard, m, day, result, loading, previous, linking, onLinking, onLinked }: { open?: boolean; keyboard: boolean; m: Meeting; day: number; result: { status: CalendarStatus; events: CalEvent[] } | undefined; loading: ReactNode; previous: RefObject<HTMLButtonElement | null>; linking: boolean; onLinking: (linking: boolean) => void; onLinked: () => void }) {
+function EventPicker({ open = true, keyboard, m, day, result, loading, previous, linking, onLinking }: { open?: boolean; keyboard: boolean; m: Meeting; day: number; result: { status: CalendarStatus; events: CalEvent[] } | undefined; loading: ReactNode; previous: RefObject<HTMLButtonElement | null>; linking: boolean; onLinking: (linking: boolean) => void }) {
   const [linkError, setLinkError] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   const unlink = useRef<HTMLButtonElement>(null)
@@ -197,7 +204,7 @@ function EventPicker({ open = true, keyboard, m, day, result, loading, previous,
   const link = async (eventId: string | null) => {
     if (linking) return
     onLinking(true); setLinkError(false)
-    try { await window.yogurt.meetings.linkEvent(m.id, eventId, day); onLinked() }
+    try { await window.yogurt.meetings.linkEvent(m.id, eventId, day) }
     catch { setLinkError(true) }
     finally { onLinking(false) }
   }
