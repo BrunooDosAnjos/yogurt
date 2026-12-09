@@ -102,7 +102,9 @@ private final class FixtureBoard: DictationPasteboard {
             target: { preconditionFailure("Copy must not inspect the focused window") },
             approve: { !$0 }, paste: { preconditionFailure() })
         precondition(manual == .copied && copyBoard.history == [longText])
-        precondition(DictationTarget.classify(secureInput: false, trusted: true) { nil } == .copyOnly)
+        // #278: Electron apps and terminals report no editable field over AX; with Accessibility on, it pastes anyway
+        precondition(DictationTarget.classify(secureInput: false, trusted: true) { nil } == .editable)
+        precondition(DictationTarget.classify(secureInput: false, trusted: true) { .copyOnly } == .editable)
 
         for initial in [DictationTarget.protected, .editable, .copyOnly] {
             let original = board.changeCount, history = board.history

@@ -14,8 +14,9 @@ enum DictationTarget {
 
     static func classify(secureInput: Bool, trusted: Bool, focused: () -> Self?) -> Self {
         if secureInput { return .protected }
-        // If AX cannot identify the control, only the system secure-input signal is available.
-        return trusted ? focused() ?? .copyOnly : .copyOnly
+        guard trusted else { return .copyOnly }
+        // Electron apps and terminals don't report an editable field over AX (#278): paste unless it's a password field
+        return focused() == .protected ? .protected : .editable
     }
 
     static func control(role: String, subrole: String?, canEdit: () -> Bool) -> Self {
