@@ -19,6 +19,7 @@ import { Workspace } from '../src/renderer/src/components/Workspace'
 import { FoldersNav } from '../src/renderer/src/components/FoldersNav'
 import { SettingsToggle } from '../src/renderer/src/components/SettingsToggle'
 import { toasts, TrashToast, setToastDialog } from '../src/renderer/src/components/TrashToast'
+import { NoteDate } from '../src/renderer/src/components/NoteDate'
 import { InlineError } from '../src/renderer/src/components/InlineError'
 import { Agenda } from '../src/renderer/src/components/Agenda'
 
@@ -2219,4 +2220,55 @@ it('keeps the same toast host after newly portaled Ask anchors and inside open A
     expect(body.lastElementChild).toBe(host)
     expect(host.beside).toBe(false)
   } finally { dispose() }
+})
+
+it('focuses the committed calendar card after link and unlink, independent of the IPC reply', async () => {
+  const linkEvent = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('window', { yogurt: { capabilities: { calendar: true }, meetings: { linkEvent } } })
+  const frame = vi.fn()
+  vi.stubGlobal('requestAnimationFrame', frame)
+  let meeting = { id: 'focus-note', title: 'Planning', startedAt: Date.now(), eventId: null, state: 'done' } as any
+  const renderChip = renderer(() => NoteDate({ m: meeting }))
+  find(renderChip(), 'note-date').props.onClick({ detail: 1 })
+  const initial = find(renderChip(), 'DateCard')
+  const Card = initial.type as (props: any) => ReactNode
+  const draw = renderer(() => Card({ ...initial.props, m: meeting }))
+  const heading = { focus: vi.fn() }, toggle = { focus: vi.fn() }
+  let tree = draw()
+  const headingRef = find(tree, 'note-date-heading').props.ref
+  headingRef.current = heading
+  const focusCommit = () => vi.mocked(useLayoutEffect).mock.calls.find(([, deps]) => deps?.length === 2 && deps[0] === meeting.eventId && typeof deps[1] === 'boolean')![0]()
+  focusCommit()
+  expect(heading.focus).not.toHaveBeenCalled()
+  const picker = find(tree, 'EventPicker')
+  const event = { id: 'linked', title: 'Planning', start: meeting.startedAt, end: meeting.startedAt + 60_000 }
+  const Picker = picker.type as (props: any) => ReactNode
+  const pick = renderer(() => Picker({ ...picker.props, result: { status: 'granted', events: [event] } }))()
+  find(pick, 'note-date-event').props.onClick()
+  await Promise.resolve(); await Promise.resolve()
+  expect(linkEvent).toHaveBeenCalledWith(meeting.id, 'linked', meeting.startedAt)
+  expect(frame).not.toHaveBeenCalled()
+  expect(heading.focus).not.toHaveBeenCalled()
+  // The meeting notification arrives after the reply, removing the old heading.
+  meeting = { ...meeting, eventId: 'linked' }
+  tree = draw(); tree = draw()
+  find(tree, 'note-date-events-toggle').props.ref.current = toggle
+  headingRef.current = null
+  focusCommit()
+  expect(toggle.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+  draw(); focusCommit()
+  expect(toggle.focus).toHaveBeenCalledOnce()
+  const toggleRef = find(tree, 'note-date-events-toggle').props.ref
+  const linkedPicker = find(tree, 'EventPicker')
+  linkedPicker.props.onLinking(true)
+  meeting = { ...meeting, eventId: null }
+  tree = draw(); tree = draw()
+  toggleRef.current = null
+  find(tree, 'note-date-heading').props.ref.current = heading
+  focusCommit()
+  expect(heading.focus).not.toHaveBeenCalled()
+  // The reverse order: the new card arrived while the request still disabled its controls.
+  linkedPicker.props.onLinking(false)
+  draw(); focusCommit()
+  expect(heading.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
 })
