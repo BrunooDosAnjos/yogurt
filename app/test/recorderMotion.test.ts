@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { recorderSnapshot, swapRecorder, useRecorderSwap } from '../src/renderer/src/useRecorderSwap'
 import { motion } from '../src/renderer/src/motion'
@@ -82,4 +83,40 @@ it('reduced motion swaps instantly, and loading or navigation alone never create
   render(false)
   expect(old.cloneNode).toHaveBeenCalledOnce()
   expect(slot.append).not.toHaveBeenCalled()
+})
+
+it.each([false, true])('follows the recorder width through Pause, Resume, Stop and Resume recording (reduced=%s)', reduced => {
+  const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
+  const rule = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].find(([, head]) => head.trim().endsWith(selector))?.[2] ?? ''
+  const px = (body: string, name: string, fallback = 0) => Number(body.match(new RegExp(`(?:^|;)\\s*${name}:(-?[\\d.]+)(?:px)?(?:;|$)`))?.[1] ?? fallback)
+  const icon = rule('.recording-return-icon'), pausedIcon = rule('.workspace-recorder[data-paused=true] .recording-return-icon')
+  const pausedMargin = px(rule('.workspace-recorder[data-paused=true]'), 'margin-inline-start')
+  const pausedWidth = 198 - px(icon, 'inline-size') + px(pausedIcon, 'inline-size', px(icon, 'inline-size')) + px(pausedIcon, 'margin-inline-start')
+  const widths: number[] = [], controls: number[] = []
+  const slot = part(198)
+  let current = part(198), width = 198
+  current.cloneNode = () => part(width)
+  slot.querySelector = (selector: string) => selector.includes(':not') ? current : null
+  slot.getBoundingClientRect = () => ({ width }); slot.append = vi.fn()
+  hooks.reduced = reduced
+  for (const state of ['record', 'pause', 'resume', 'pause', 'stop', 'resume recording']) {
+    hooks.index = 0
+    useRecorderSwap({ current: slot }, state !== 'stop', '/note/sample')
+    const control = state === 'stop' ? 173.40625 : state === 'pause' ? pausedWidth : 198
+    width = control + (state === 'pause' ? pausedMargin : 0)
+    current = part(control); current.cloneNode = () => part(control); slot.firstElementChild = current
+    const cleanup = hooks.effect()
+    expect(width).toBe(control) // No reserved blank space outside the recorder.
+    widths.push(width); controls.push(control)
+    if (state === 'stop' || state === 'resume recording') {
+      if (reduced) expect(slot.dataset.recorderSwap).toBeUndefined()
+      else expect(slot.style.inlineSize).toBe(`${control}px`)
+    }
+    vi.advanceTimersByTime(300); cleanup?.()
+  }
+  expect(widths).toEqual([198, 174, 198, 174, 173.40625, 198])
+  expect(controls).toEqual(widths)
+  expect(slot.append).toHaveBeenCalledTimes(reduced ? 0 : 2)
+  expect(css).toContain('transition:inline-size var(--dur-surface) var(--ease-out)')
+  expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\s*\{\s*\.workspace-recorder,\.recording-return-icon,\.workspace-recorder \.swap>\* \{ transition:none; \}/)
 })
