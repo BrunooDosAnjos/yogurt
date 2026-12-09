@@ -4,7 +4,7 @@
 //   yogurt-mac display-notch         → active built-in camera housing in screen-local points, or {}
 //   yogurt-mac dictation-deliver paste|copy|copy-only [restore] → reads JSON text, checks focus, then waits for commit before writing;
 //                                    prints pasted the moment its paste is sent, before putting the old clipboard back
-//   yogurt-mac dictation-sound start|done  → plays the system cue and exits when it ends
+//   yogurt-mac dictation-sound start|done  → plays Yogurt's cue (../sounds; Purr or Glass without it) and exits when it ends
 //   yogurt-mac computer-name         → {"name":string}: the name in System Settings, or empty if unavailable
 //   yogurt-mac calendar-status       → {"status":"granted"|"denied"|"notDetermined"}
 //   yogurt-mac calendar-auth         → asks once (the system's own prompt), then the status
@@ -807,11 +807,13 @@ case "media-resume":
 case "ax-auth":
   out(["trusted": AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)])
 case "dictation-sound":
-  guard args.count == 2, let (file, fallback) = ["start": ("jbl_begin_short", "Purr"), "done": ("jbl_confirm", "Glass")][args[1]] else { fail("dictation-sound start|done") }
-  let url = URL(fileURLWithPath: "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/siri/\(file).caf")
-  let preferred = NSSound(contentsOf: url, byReference: true)
+  guard args.count == 2, let (file, fallback) = ["start": ("dictation-start", "Purr"), "done": ("dictation-done", "Glass")][args[1]] else { fail("dictation-sound start|done") }
+  // resources/sounds next to resources/bin, the same files Windows plays, at the level they were made at
+  let url = Bundle.main.executableURL?.deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("sounds/\(file).wav")
+  let preferred = url.flatMap { NSSound(contentsOf: $0, byReference: true) }
   if let sound = preferred ?? NSSound(named: NSSound.Name(fallback)), DictationTarget.current().allowsSound {
-    sound.volume = preferred == nil ? 0.4 : 0.3
+    sound.volume = preferred == nil ? 0.4 : 1
     final class Completion: NSObject, NSSoundDelegate {
       var finished = false
       func sound(_ sound: NSSound, didFinishPlaying flag: Bool) { finished = true }
