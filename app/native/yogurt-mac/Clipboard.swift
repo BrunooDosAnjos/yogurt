@@ -107,9 +107,9 @@ func sendPasteShortcut() -> Bool {
     return true
 }
 
-func dictationClipboard(_ board: NSPasteboard, automatic: Bool) -> DictationClipboardStatus {
+func dictationClipboard(_ board: NSPasteboard, automatic: Bool, pasteAutomatically: Bool, restoreClipboard: Bool) -> DictationClipboardStatus {
     guard let line = readLine(), let text = try? JSONDecoder().decode(String.self, from: Data(line.utf8)) else { return .failed }
-    return withDictationClipboard(board, text: text, automatic: automatic, target: DictationTarget.current, approve: { willPaste in
+    return withDictationClipboard(board, text: text, automatic: automatic, pasteAutomatically: pasteAutomatically, restoreClipboard: restoreClipboard, target: DictationTarget.current, approve: { willPaste in
         if willPaste { waitForPasteModifiers() }
         print(willPaste ? "paste" : "copy")
         fflush(stdout)
@@ -118,11 +118,13 @@ func dictationClipboard(_ board: NSPasteboard, automatic: Bool) -> DictationClip
 }
 
 func withDictationClipboard(_ board: some DictationPasteboard, text: String, automatic: Bool,
-                            target: () -> DictationTarget, approve: (Bool) -> Bool, paste: () -> Bool) -> DictationClipboardStatus {
+                            pasteAutomatically: Bool = true, restoreClipboard: Bool = false,
+                            target: () -> DictationTarget, approve: (Bool) -> Bool, paste: () -> Bool,
+                            settle: () -> Void = { usleep(500_000) }) -> DictationClipboardStatus {
     let previous = board.changeCount
     let initial = automatic ? target() : .copyOnly
     guard initial != .protected else { return .protected }
-    if initial == .copyOnly {
+    if initial == .copyOnly || !pasteAutomatically {
         guard approve(false) else { return .failed }
         if automatic {
             guard target() != .protected else { return .protected }
@@ -132,7 +134,7 @@ func withDictationClipboard(_ board: some DictationPasteboard, text: String, aut
         _ = board.prepareForNewContents(with: .currentHostOnly)
         return board.setString(text, forType: .string) ? .copied : .failed
     }
-    // Restore old formats only if delivery is interrupted before paste or focus becomes protected.
+    // Keep all old formats for rollback and optional restoration after paste.
     let saved = snapshot(board)
     let item = NSPasteboardItem()
     // Identify our write even if someone copies the same text before we can send paste.
@@ -150,10 +152,12 @@ func withDictationClipboard(_ board: some DictationPasteboard, text: String, aut
     func stillOwns() -> Bool {
         (!written || board.pasteboardItems?.first?.string(forType: ownerType) == token) && board.changeCount == owner
     }
-    func rollBack() {
+    func rollBack(keepTextOnFailure: Bool = false) {
         guard stillOwns() else { return }
-        _ = board.prepareForNewContents(with: .currentHostOnly)
-        if let saved, !saved.isEmpty { _ = board.writeObjects(saved) }
+        let cleared = board.prepareForNewContents(with: .currentHostOnly)
+        if let saved, !saved.isEmpty, !board.writeObjects(saved), keepTextOnFailure, board.changeCount == cleared {
+            _ = board.writeObjects([item])
+        }
     }
     guard written else { rollBack(); return .failed }
     guard stillOwns() else { return .failed }
@@ -161,7 +165,14 @@ func withDictationClipboard(_ board: some DictationPasteboard, text: String, aut
         let focused = target()
         if focused == .protected { rollBack(); return .protected }
         guard stillOwns() else { return .failed }
-        if focused == .editable && paste() { return .pasted }
+        if focused == .editable && paste() {
+            if restoreClipboard, saved != nil {
+                // shortcut: shortcut paste has no read receipt; allow 500 ms, revisit if a target reads later.
+                settle()
+                rollBack(keepTextOnFailure: true)
+            }
+            return .pasted
+        }
     }
     return stillOwns() ? .copied : .failed
 }

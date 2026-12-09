@@ -114,16 +114,16 @@ it('the Dictation sound switch uses its visible label and saves only the sound p
   expect(toggle().props['aria-checked']).toBe(false)
 })
 
-it('explains that words stay on the clipboard with either Accessibility choice', () => {
+it('explains the missing permission in the automatic paste row', () => {
   vi.stubGlobal('window', { yogurt: { platform: 'darwin' } })
   const settings = host(DictationSettings, [{ on: true, available: true, canPaste: false, playSounds: true, shortcut: 'F8' }, []])
-  const card = elements(settings()).find(e => e.props.id === 'dictation-permission-why')
-  expect(card?.props.children).toContain('Your words stay on the clipboard either way')
-  expect(card?.props.children).toContain('Yogurt skips fields that macOS marks as secure.')
+  const description = elements(settings()).find(e => e.props.id === 'dictation-paste-description')
+  expect(description?.props.children).toBe('Allow Accessibility to paste into other apps.')
+  expect(elements(settings()).find(e => e.props['data-testid'] === 'dictation-allow-paste')?.props.disabled).toBe(false)
 })
 
 function dictationHost(platform = 'darwin', shortcut = DEFAULT_SHORTCUT, on = true, history: Dictation[] = []) {
-  let saved = { on, shortcut, playSounds: true, available: platform !== 'linux', canPaste: true, taken: false }
+  let saved = { on, shortcut, playSounds: true, pasteAutomatically: true, restoreClipboard: false, available: platform !== 'linux', canPaste: true, taken: false }
   const set = vi.fn(async patch => (saved = { ...saved, ...patch }))
   const clear = vi.fn(async () => []), remove = vi.fn(async () => [])
   vi.stubGlobal('window', { yogurt: { platform, dictation: { set, clear, remove } } })
@@ -284,4 +284,51 @@ it('the Recent Copy button requests the complete saved dictation by ID even with
     await vi.runAllTimersAsync()
     expect(button().props.children.type).toBe(originalIcon)
   } finally { vi.useRealTimers() }
+})
+
+it.each(['darwin', 'win32'])('saves the two paste toggles independently on %s', async platform => {
+  const ui = dictationHost(platform)
+  for (const [id, label, patch, checked] of [
+    ['dictation-restore-clipboard', 'Restore clipboard', { restoreClipboard: true }, false],
+    ['dictation-auto-paste', 'Paste automatically', { pasteAutomatically: false }, true],
+  ] as const) {
+    const toggle = host(() => SettingsToggle(ui.find(id).props as any))
+    expect(ui.find(id).type).toBe(SettingsToggle)
+    expect(toggle().props).toMatchObject({ role: 'switch', 'aria-checked': checked, disabled: false })
+    expect(ui.nodes().find(e => e.props.id === toggle().props['aria-labelledby'])?.props.children).toBe(label)
+    expect(ui.nodes().find(e => e.props.id === toggle().props['aria-describedby'])?.props.children).toBeTypeOf('string')
+    await toggle().props.onClick()
+    expect(ui.set).toHaveBeenLastCalledWith(patch)
+    expect(toggle().props['aria-checked']).toBe(!checked)
+  }
+  expect(ui.find('dictation-restore-clipboard').props).toMatchObject({ disabled: true, 'aria-checked': true })
+  expect(ui.find('dictation-allow-paste')).toBeUndefined()
+})
+
+it.each([
+  [false, true, true], [true, false, true], [true, true, false],
+] as const)('disables restore with dictation=%s, auto paste=%s, permission=%s', (on, pasteAutomatically, canPaste) => {
+  const initial = { on, pasteAutomatically, canPaste, restoreClipboard: true, available: true, shortcut: 'F8' }
+  vi.stubGlobal('window', { yogurt: { platform: 'darwin' } })
+  const render = host(DictationSettings, [initial, []])
+  const nodes = elements(render())
+  expect(nodes.find(e => e.props['data-testid'] === 'dictation-restore-clipboard')?.props).toMatchObject({ disabled: true, 'aria-checked': true })
+  expect(nodes.find(e => e.props['data-testid'] === 'dictation-auto-paste')?.props.disabled).toBe(!on)
+  expect(nodes.find(e => e.props['data-testid'] === 'dictation-history')).toBeDefined()
+})
+
+it('requests Accessibility only through the existing explicit Allow action, then refreshes the row', async () => {
+  const initial = { on: true, pasteAutomatically: true, restoreClipboard: false, canPaste: false, available: true, shortcut: 'F8', pasteDeferred: true }
+  const pasteExplanation = vi.fn(async () => initial), allowPaste = vi.fn(async () => true)
+  const settings = vi.fn(async () => ({ ...initial, canPaste: true }))
+  vi.stubGlobal('window', { yogurt: { platform: 'darwin', dictation: { pasteExplanation, allowPaste, settings } } })
+  const render = host(DictationSettings, [initial, []])
+  const find = (id: string) => elements(render()).find(e => e.props['data-testid'] === id)
+  expect(allowPaste).not.toHaveBeenCalled()
+  await find('dictation-allow-paste')!.props.onClick()
+  expect(pasteExplanation).toHaveBeenCalledExactlyOnceWith(true)
+  expect(allowPaste).toHaveBeenCalledOnce()
+  expect(settings).toHaveBeenCalledOnce()
+  expect(find('dictation-allow-paste')).toBeUndefined()
+  expect(find('dictation-restore-clipboard')?.props.disabled).toBe(false)
 })
