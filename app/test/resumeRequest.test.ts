@@ -60,7 +60,7 @@ async function render() {
 function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeof ManualSummary | typeof TranscriptionControl | typeof SpokenMenu): ReactElement<Record<string, unknown>> | undefined {
   if (Array.isArray(node)) return node.map(child => find(child, id)).find(Boolean)
   if (!isValidElement<Record<string, unknown>>(node)) return
-  return node.type === id || typeof node.type === 'function' && node.type.name === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find([node.props.children, node.props.resume] as ReactNode, id)
+  return node.type === id || typeof node.type === 'function' && node.type.name === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find([node.props.children, node.props.primary] as ReactNode, id)
 }
 beforeEach(() => {
   motionMode.reduced = true
@@ -115,6 +115,30 @@ it('leaves the recorder in Workspace and has no page-local recording controls', 
   expect(find(tree, NoteMenu)?.props.recordingActions).toBeUndefined()
 })
 
+it.each([null, 'fixture-event'])('keeps prepared-note start in the toolbar and removes the inline mic (event=%s)', async eventId => {
+  meeting = { ...meeting, state: 'prepared', eventId, endedAt: null }; notes.status = 'idle'
+  const startPrepared = vi.fn(async () => ({ id: meeting.id }))
+  Object.assign(window.yogurt.meetings, { startPrepared })
+  await render(); await render()
+  expect(find(tree, 'MicMenu')).toBeUndefined()
+  const prepared = find(tree, 'PreparedRecording')!
+  expect(prepared).toBeDefined()
+  ;(prepared.props.onStart as () => void)(); await render(); await render()
+  expect(startPrepared).toHaveBeenCalledExactlyOnceWith(meeting.id)
+  expect(find(tree, 'PreparedRecording')!.props.starting).toBe(false)
+  expect(find(tree, 'note-notes-tab')!.props['aria-selected']).toBe(true)
+})
+
+it('keeps a trashed prepared note restorable without start or microphone controls', async () => {
+  meeting = { ...meeting, state: 'prepared', trashedAt: Date.now() }; notes.status = 'idle'
+  await render(); await render()
+  expect(find(tree, 'PreparedRecording')).toBeUndefined()
+  expect(find(tree, 'StartRecording')).toBeUndefined()
+  expect(find(tree, 'MicMenu')).toBeUndefined()
+  expect(find(tree, 'PreCallStatus')).toBeUndefined()
+  expect(find(tree, 'note-restore')).toBeDefined()
+})
+
 it.each([false, true])('keeps Resume in the toolbar through Stop, saving and transcription (reduced motion=%s)', async reduced => {
   motionMode.reduced = reduced
   meeting = { ...meeting, state: 'recording', endedAt: null }; notes.status = 'idle'
@@ -130,7 +154,7 @@ it.each([false, true])('keeps Resume in the toolbar through Stop, saving and tra
     const button = find(tree, 'note-resume')!
     expect(button).toBeDefined()
     expect(button.props.disabled).toBe(true)
-    expect(find(tree, 'StartRecording')?.props.resumeBusy).toBe(true)
+    expect(find(tree, 'StartRecording')?.props.primaryBusy).toBe(true)
     expect(find(tree, TranscriptionControl)?.props.state).toBe('transcribing')
     expect(find(tree, TranscriptionControl)?.props.leaving).toBe(false)
     ;(button.props.onClick as () => void)(); await render()

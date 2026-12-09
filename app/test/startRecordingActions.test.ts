@@ -3,7 +3,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Menu } from '@base-ui/react/menu'
+import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { StartRecording } from '../src/renderer/src/components/StartRecording'
+import { PreparedRecording } from '../src/renderer/src/components/PreparedRecording'
 import { MicrophoneSubmenu } from '../src/renderer/src/components/MicMenu'
 import { recordingChoices } from '../src/renderer/src/agenda'
 import { toasts } from '../src/renderer/src/components/TrashToast'
@@ -40,9 +42,9 @@ const session = { view: null as WidgetView | null, recording: false }
 const widgetChanged = (view: WidgetView | null) => { session.view = view; session.recording = view?.kind === 'recording' }
 let cleanups: (() => void)[]
 const flush = async () => { await Promise.resolve(); await Promise.resolve() }
-const render = (emptyActions?: HTMLElement, folderId?: string, resume?: { busy: boolean; run(): void }) => {
+const render = (emptyActions?: HTMLElement, folderId?: string, resume?: { busy: boolean; run(): void }, primary?: Partial<Parameters<typeof StartRecording>[0]>) => {
   hooks.state = 0; hooks.ref = 0; hooks.effects = []; hooks.layout = []
-  return StartRecording({ folderId, onUploaded: uploaded, onGone: gone, emptyActions, resumeBusy: resume?.busy, resume: resume && createElement('button', { 'data-testid': 'note-resume', disabled: resume.busy, onClick: resume.run }, 'Resume recording') }) as ReactElement<Record<string, unknown>> | null
+  return StartRecording({ folderId, onUploaded: uploaded, onGone: gone, emptyActions, primaryBusy: resume?.busy, primaryLabel: resume && 'Resume recording', primary: resume && createElement('button', { 'data-testid': 'note-resume', disabled: resume.busy, onClick: resume.run }, 'Resume recording'), ...primary }) as ReactElement<Record<string, unknown>> | null
 }
 const run = (effect: () => (() => void) | void) => { const cleanup = effect(); if (cleanup) cleanups.push(cleanup) }
 type Element = ReactElement<Record<string, unknown>>
@@ -51,6 +53,7 @@ function elements(node: ReactNode): Element[] {
   return isValidElement<Record<string, unknown>>(node) ? [node, ...elements(node.props.children as ReactNode)] : []
 }
 const find = (tree: ReactNode, id: string) => elements(tree).find(el => el.props['data-testid'] === id)!
+const menuRoot = (tree: ReactNode) => elements(tree).find(el => el.type === Menu.Root)!
 const label = (tree: ReactNode) => renderToStaticMarkup(find(tree, 'start-recording').props.children as ReactNode)
 const click = async (element: Element) => { (element.props.onClick as () => void)(); await flush() }
 async function calendar(events: AgendaEvent[]) {
@@ -263,8 +266,8 @@ it('keeps Record as an action with multiple live meetings and puts every choice 
   expect(start).toHaveBeenCalledExactlyOnceWith(null, undefined)
   expect(find(tree, 'recording-choices').type).toBe(Menu.Trigger)
   start.mockClear()
-  ;(tree!.props.onOpenChange as (open: boolean) => void)(true)
-  expect(render()!.props.open).toBe(true)
+  ;(menuRoot(tree).props.onOpenChange as (open: boolean) => void)(true)
+  expect(menuRoot(render()).props.open).toBe(true)
   expect(start).not.toHaveBeenCalled()
   const items = elements(tree).filter(el => el.type === Menu.Item)
   expect(items.map(item => item.props.label)).toEqual(['Planning first', 'Planning second', 'Planning soon', undefined, undefined])
@@ -272,7 +275,7 @@ it('keeps Record as an action with multiple live meetings and puts every choice 
   const soon = renderToStaticMarkup(items[2].props.children as ReactNode)
   expect(soon).toContain('in 8 min'); expect(soon).toContain('Robin Vale')
   await click(items[2]); expect(start).toHaveBeenLastCalledWith('soon', undefined)
-  expect(render()!.props.open).toBe(false)
+  expect(menuRoot(render()).props.open).toBe(false)
   await click(find(render(), 'recording-unattached')); expect(start).toHaveBeenLastCalledWith(null, undefined)
 })
 it('suggests an upcoming meeting but keeps the main action unattached', async () => {
@@ -335,11 +338,11 @@ it('changes at the 15-minute, start and end boundaries and never offers a past e
 })
 it('hides the entire control during recording and closes a previously open menu', async () => {
   const tree = await calendar([event('first'), event('second')])
-  ;(tree!.props.onOpenChange as (open: boolean) => void)(true)
+  ;(menuRoot(tree).props.onOpenChange as (open: boolean) => void)(true)
   widgetChanged({ kind: 'recording' } as WidgetView)
   expect(render()).toBeNull(); run(hooks.effects[2])
   widgetChanged(null)
-  expect(render()!.props.open).toBe(false)
+  expect(menuRoot(render()).props.open).toBe(false)
 })
 it('clears revoked calendars immediately and ignores an older in-flight response', async () => {
   await calendar([event('live')])
@@ -415,4 +418,31 @@ it('resumes the same note from the label while the chevron keeps New recording, 
   const busy = render(undefined, undefined, { busy: true, run })
   expect(find(busy, 'note-resume').props.disabled).toBe(true)
   expect(find(busy, 'recording-choices').props.disabled).toBe(true)
+})
+
+it.each([false, true])('uses the same Record menu for a prepared note, keeping start and cancel handlers (starting=%s)', async starting => {
+  const onStart = vi.fn(), onCancel = vi.fn()
+  const prepared = PreparedRecording({ state: { meetingId: 'note', start: now + 60_000, phase: 'countdown', earlyStart: true }, starting, onStart, onCancel })
+  const props = elements(prepared).find(el => el.type === StartRecording)!.props
+  const tree = render(undefined, undefined, undefined, props)
+  const button = find(tree, 'note-start')
+  expect(button.props.disabled).toBe(starting)
+  expect(find(tree, 'recording-choices').props.disabled).toBe(starting)
+  expect(find(tree, 'recording-choices').props['aria-label']).toBe(`More for “${starting ? 'Starting…' : 'Start now'}”`)
+  expect(elements(tree).some(el => el.type === MicrophoneSubmenu)).toBe(true)
+  expect(find(tree, 'recording-unattached').props.disabled).toBe(starting)
+  expect(find(tree, 'recording-upload').props.disabled).toBe(starting)
+  if (!starting) { await click(button); expect(onStart).toHaveBeenCalledOnce() }
+  await click(elements(prepared).find(el => el.props['aria-label'] === 'Cancel automatic recording')!)
+  expect(onCancel).toHaveBeenCalledOnce()
+  expect(start).not.toHaveBeenCalled()
+})
+
+it.each(['en', 'ar', 'he'] as const)('gives the Record menu and microphone submenu the %s navigation direction', locale => {
+  setLanguage(locale)
+  const tree = render()!
+  expect(tree.type).toBe(DirectionProvider)
+  expect(tree.props.direction).toBe(locale === 'en' ? 'ltr' : 'rtl')
+  expect(menuRoot(tree)).toBeDefined()
+  expect(elements(tree).some(el => el.type === MicrophoneSubmenu)).toBe(true)
 })

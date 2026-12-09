@@ -39,7 +39,6 @@ import { NoteAutosave, registerAutosave } from '../noteAutosave'
 import { People } from '../components/People'
 import { NoteDate } from '../components/NoteDate'
 import { StartRecording } from '../components/StartRecording'
-import { MicMenu } from '../components/MicMenu'
 import { SpokenMenu } from '../components/SpokenMenu'
 import { RecordingHint } from '../components/RecordingHint'
 import { FolderChip, FolderPicker, type FolderSuggestion } from '../components/FolderPicker'
@@ -449,7 +448,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
       </div>, pageActions)}
-      {headerResume && <StartRecording resumeBusy={resumeBusy} resume={
+      {headerResume && <StartRecording primaryBusy={resumeBusy} primaryLabel={t('Resume recording')} primary={
         <button data-testid="note-resume" type="button" disabled={resumeBusy} aria-busy={resumeBusy || undefined} aria-label={t('Resume recording')}
           title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
           {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
@@ -471,7 +470,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             <div><dt>{t('People')}</dt><dd><People m={m} /></dd></div>
             <div><dt>{t('Folder')}</dt><dd><FolderChip meetingId={id} onNew={() => setNamingFolder(true)} suggestion={folderSuggestion} /></dd></div>
           </dl>
-          {m.state === 'prepared' && !trashed && <><MicMenu recording={false} placement="below" />{preCall && <PreCallStatus state={preCall} />}</>}
+          {m.state === 'prepared' && !trashed && preCall && <PreCallStatus state={preCall} />}
             {trashed && (
               <div data-testid="note-trashed" role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[13px] leading-relaxed">
                 <Trash2 size={16} aria-hidden="true" className="shrink-0 text-muted" />

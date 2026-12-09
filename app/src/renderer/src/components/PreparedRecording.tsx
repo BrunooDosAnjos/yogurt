@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { language, t } from '../../../shared/i18n'
+import { t } from '../../../shared/i18n'
 import type { PreCallState } from '../../../shared/preCall'
-import { Mic, X } from './Icons'
+import { Loader, Mic, X } from './Icons'
+import { StartRecording } from './StartRecording'
 
 export function usePreCall(meetingId: string) {
   const [state, setState] = useState<PreCallState | null>(null)
@@ -14,41 +15,24 @@ export function usePreCall(meetingId: string) {
   return state?.meetingId === meetingId ? state : null
 }
 
-export function preCallStatus(state: PreCallState, now: number) {
-  if (state.phase === 'failed') return t('Recording could not start automatically.')
-  if (state.phase === 'changed') return t('The calendar event changed, so recording is waiting.')
-  if (state.phase === 'cancelled') return t('Recording won’t start automatically.')
-  if (state.phase === 'waiting' || now >= state.start) return t('Waiting for your call.')
-  const seconds = Math.max(0, Math.ceil((state.start - now) / 1000))
-  const unit = (value: number, name: string) => new Intl.NumberFormat(language(), { style: 'unit', unit: name, unitDisplay: 'narrow' }).format(value)
-  const time = `${unit(Math.floor(seconds / 60), 'minute')} ${unit(seconds % 60, 'second')}`
-  return t('Meeting starts in {time}', { time })
-}
-
 export function PreCallStatus({ state }: { state: PreCallState }) {
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    if (state.phase !== 'countdown') return
-    setNow(Date.now())
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [state.phase, state.start])
-  const pending = state.phase === 'countdown' || state.phase === 'waiting'
-  return <div className="pre-call-copy">
-      <p data-testid="pre-call-status" role={pending ? 'timer' : 'status'} aria-live={pending ? 'off' : 'polite'}>{preCallStatus(state, now)}</p>
-      {state.phase === 'countdown' && now < state.start && <p className="settings-description">{state.earlyStart
-        ? t('Recording can start early when another participant is detected.') : t('Recording waits for a detected call.')}</p>}
-    </div>
+  const status = state.phase === 'failed' ? t('Recording could not start automatically.')
+    : state.phase === 'changed' ? t('The calendar event changed, so recording is waiting.')
+    : state.phase === 'cancelled' ? t('Recording won’t start automatically.') : null
+  return status && <p className="pre-call-copy" data-testid="pre-call-status" role="status" aria-live="polite">{status}</p>
 }
 
 export function PreparedRecording({ state, starting, onStart, onCancel }: {
   state: PreCallState | null; starting: boolean; onStart(): void; onCancel(): void
 }) {
   const pending = state?.phase === 'countdown' || state?.phase === 'waiting'
-  return <div className="pre-call-controls">
-    <button data-testid="note-start" disabled={starting} onClick={onStart} className="note-record-action primary">
-      <Mic className="flex-none" size={14} aria-hidden="true" />{starting ? t('Starting…') : state ? t('Start now') : t('Start recording')}
-    </button>
+  const label = starting ? t('Starting…') : state ? t('Start now') : t('Start recording')
+  return <>
+    <StartRecording primaryBusy={starting} primaryLabel={label} primary={
+      <button data-testid="note-start" type="button" disabled={starting} aria-busy={starting || undefined} onClick={onStart} className="workspace-button primary recording-main no-drag">
+        {starting ? <Loader size={14} aria-hidden="true" /> : <Mic className="flex-none" size={14} aria-hidden="true" />}<span className="recording-label">{label}</span>
+      </button>
+    } />
     {pending && <button className="ghost-btn workspace-icon" aria-label={t('Cancel automatic recording')} title={t('Cancel automatic recording')} onClick={onCancel}><X size={14} aria-hidden="true" /></button>}
-  </div>
+  </>
 }
