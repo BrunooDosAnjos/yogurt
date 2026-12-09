@@ -674,7 +674,7 @@
   "Add a note, like shorter or in Spanish": "Thêm chỉ dẫn, như ngắn hơn hoặc bằng tiếng Tây Ban Nha",
   "Waiting for Yogurt AI to download": "Đang chờ tải Yogurt AI",
   "Stop summarizing": "Dừng tóm tắt",
-  "Summary stopped.": "Đã dừng tóm tắt.",
+  "No summary yet.": "Chưa có bản tóm tắt.",
   "This window couldn't be displayed.": "Không thể hiển thị cửa sổ này.",
   "{current} of {count}": {
     "one": "{current} trên {count}",

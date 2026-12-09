@@ -704,7 +704,7 @@
   "Add a note, like shorter or in Spanish": "Adjon meg kérést, például rövidebben vagy spanyolul",
   "Waiting for Yogurt AI to download": "Várakozás a Yogurt AI letöltésére",
   "Stop summarizing": "Összefoglalás leállítása",
-  "Summary stopped.": "Az összefoglalás leállt.",
+  "No summary yet.": "Még nincs összefoglaló.",
   "This window couldn't be displayed.": "Ez az ablak nem jeleníthető meg.",
   "{current} of {count}": {
     "one": "{current} / {count}",

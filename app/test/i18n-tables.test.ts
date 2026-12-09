@@ -25,7 +25,7 @@ it('translates the My notes prompt in every locale', () => {
 })
 
 it('translates summary cancellation and its restart state in every locale', () => {
-  for (const { id } of LOCALES) for (const key of ['Stop summarizing', 'Preparing…', 'Writing the summary', 'Summary stopped.', 'Generate summary']) {
+  for (const { id } of LOCALES) for (const key of ['Stop summarizing', 'Preparing…', 'Writing the summary', 'No summary yet.', 'Generate summary']) {
     expect(keys).toContain(key)
     if (id === 'en' && (key === 'Generate summary' || key === 'Preparing…')) continue
     expect(load(id)[key]).toBeTypeOf('string')

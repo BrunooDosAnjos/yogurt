@@ -635,9 +635,14 @@ function Enhanced({ notes, presentation, disabled, onChange, onBlur, onRetry, fo
       </InlineError>
     )
   }
-  if (presentation === 'stopped') return <div className="summary-stopped">
-    <p role="status">{t('Summary stopped.')}</p>
-    <button type="button" onClick={onRetry} className="summary-generate flex items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm whitespace-nowrap text-ink hover:bg-[var(--line)] focus-visible:bg-[var(--line)]">{t('Generate summary')}</button>
+  if (presentation === 'stopped') return <div className="note-empty empty-state" data-testid="note-enhanced-stopped">
+    <div className="empty-state-content">
+      <div className="empty-tile"><FileText size={28} aria-hidden="true" /></div>
+      <div className="transcript-empty-notice">
+        <p>{t('No summary yet.')}</p>
+        <button type="button" onClick={onRetry} className="summary-generate workspace-button">{t('Generate summary')}</button>
+      </div>
+    </div>
   </div>
   if (presentation === 'empty') return <p data-testid="note-enhanced-empty" className="text-[15px] text-muted">{t('There is no transcript or typed note to summarize.')}</p>
   if (presentation === 'waiting') {

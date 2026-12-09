@@ -732,7 +732,7 @@
   "Add a note, like shorter or in Spanish": "Adicione uma nota, como mais curto ou em espanhol",
   "Waiting for Yogurt AI to download": "Aguardando o download do Yogurt AI",
   "Stop summarizing": "Parar de resumir",
-  "Summary stopped.": "Resumo interrompido.",
+  "No summary yet.": "Ainda não há resumo.",
   "This window couldn't be displayed.": "Não foi possível exibir esta janela.",
   "{current} of {count}": {
     "one": "{current} de {count}",

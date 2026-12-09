@@ -565,8 +565,10 @@ it('offers manual generation in Summary and uses the same write path as the menu
   expect(find(tree, 'note-summary-tab')).toBeUndefined()
 })
 
-it('a stopped summary offers a plain static Generate summary button', async () => {
+it('a stopped summary shows an empty state and offers Generate summary', async () => {
   notes = { ...notes, status: 'stopped', enhanced: null, mine: 'Keep this decision.' }; requested = undefined
+  const writeAgain = vi.fn()
+  window.yogurt.notes.writeAgain = writeAgain
   await render(); await render()
   ;(find(tree, 'note-summary-tab')!.props.onClick as (e: { detail: number }) => void)({ detail: 0 })
   await render()
@@ -576,10 +578,20 @@ it('a stopped summary offers a plain static Generate summary button', async () =
     return node.props.presentation === 'stopped' ? node : walk(node.props.children)
   }
   const enhanced = walk(tree)!
-  const html = renderToStaticMarkup(enhanced)
-  expect(html).toContain('Summary stopped.')
+  const stopped = (enhanced.type as (props: typeof enhanced.props) => ReactNode)(enhanced.props)
+  const html = renderToStaticMarkup(stopped)
+  expect(find(stopped, 'note-enhanced-stopped')?.props.className).toBe('note-empty empty-state')
+  expect(html).toContain('empty-state-content')
+  expect(html).toContain('empty-tile')
+  expect(html).toMatch(/<svg width="28" height="28"[^>]*aria-hidden="true" data-icon="FileText"/)
+  expect(html).toContain('No summary yet.')
   expect(html).toContain('Generate summary')
-  expect(html).not.toMatch(/<svg|aria-busy="true"|disabled=""/)
+  expect(html).not.toMatch(/Summary stopped\.|role="status"|aria-busy="true"|disabled=""/)
+  const button = find(stopped, 'summary-generate workspace-button')!
+  expect(button.props.type).toBe('button')
+  ;(button.props.onClick as () => void)()
+  await render()
+  expect(writeAgain).toHaveBeenCalledExactlyOnceWith(meeting.id, undefined)
 })
 
 

@@ -704,7 +704,7 @@
   "Add a note, like shorter or in Spanish": "নির্দেশ দিন, যেমন ছোট বা স্প্যানিশে",
   "Waiting for Yogurt AI to download": "Yogurt AI ডাউনলোডের অপেক্ষায়",
   "Stop summarizing": "সারাংশ লেখা বন্ধ করুন",
-  "Summary stopped.": "সারসংক্ষেপ তৈরি বন্ধ হয়েছে।",
+  "No summary yet.": "এখনও কোনো সারাংশ নেই।",
   "This window couldn't be displayed.": "এই উইন্ডোটি দেখানো যায়নি।",
   "{current} of {count}": {
     "one": "{count}টির মধ্যে {current}",

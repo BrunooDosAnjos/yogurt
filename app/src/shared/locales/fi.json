@@ -722,7 +722,7 @@
   "Add a note, like shorter or in Spanish": "Lisää ohje, kuten lyhyemmin tai espanjaksi",
   "Waiting for Yogurt AI to download": "Odotetaan Yogurt AI:n latausta",
   "Stop summarizing": "Lopeta yhteenvedon laatiminen",
-  "Summary stopped.": "Yhteenvedon luonti pysäytetty.",
+  "No summary yet.": "Ei vielä yhteenvetoa.",
   "This window couldn't be displayed.": "Tätä ikkunaa ei voitu näyttää.",
   "{current} of {count}": {
     "one": "{current}/{count}",

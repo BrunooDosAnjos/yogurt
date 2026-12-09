@@ -719,7 +719,7 @@
   "Add a note, like shorter or in Spanish": "Προσθέστε οδηγία, π.χ. πιο σύντομα ή στα ισπανικά",
   "Waiting for Yogurt AI to download": "Αναμονή λήψης του Yogurt AI",
   "Stop summarizing": "Διακοπή δημιουργίας σύνοψης",
-  "Summary stopped.": "Η σύνοψη διακόπηκε.",
+  "No summary yet.": "Καμία σύνοψη ακόμα.",
   "This window couldn't be displayed.": "Δεν ήταν δυνατή η εμφάνιση αυτού του παραθύρου.",
   "{current} of {count}": {
     "one": "{current} από {count}",

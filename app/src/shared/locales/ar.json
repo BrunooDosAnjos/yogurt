@@ -772,7 +772,7 @@
   "Add a note, like shorter or in Spanish": "أضف تعليمات، مثل أقصر أو بالإسبانية",
   "Waiting for Yogurt AI to download": "بانتظار تنزيل ذكاء Yogurt الاصطناعي",
   "Stop summarizing": "إيقاف التلخيص",
-  "Summary stopped.": "توقف التلخيص.",
+  "No summary yet.": "لا يوجد ملخص بعد.",
   "This window couldn't be displayed.": "تعذّر عرض هذه النافذة.",
   "{current} of {count}": {
     "one": "{current} من {count}",

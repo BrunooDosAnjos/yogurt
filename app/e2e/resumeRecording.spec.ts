@@ -76,7 +76,7 @@ test('Stop summarizing preserves a saved rewrite and the header label stays stil
     await page.getByTestId('note-menu-button').click()
     await expect(page.getByRole('menuitem', { name: 'Resume recording' })).toBeEnabled()
     await page.keyboard.press('Escape')
-    await expect(page.locator('.summary-stopped')).toHaveCount(0)
+    await expect(page.getByTestId('note-enhanced-stopped')).toHaveCount(0)
     await expect(page.getByTestId('note-enhanced-editor')).toBeVisible()
   } finally { await app.close() }
 })
@@ -197,7 +197,7 @@ test('the meeting status stops a summary and Resume cancels writing without losi
     expect((await labelPosition(stop)).y).toBeCloseTo(label.y, 0)
     await stop.click()
     await page.getByTestId('note-summary-tab').click()
-    await expect(page.getByText('Summary stopped.', { exact: true })).toBeVisible()
+    await expect(page.getByText('No summary yet.', { exact: true })).toBeVisible()
     expect((await page.evaluate(id => window.yogurt.notes.get(id), id)).enhanced).toBeNull()
     await page.locator('.summary-generate').click()
     await expect(page.getByTestId('note-resume')).toHaveAccessibleName('Resume recording')

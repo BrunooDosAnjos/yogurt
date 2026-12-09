@@ -716,7 +716,7 @@
   "Add a note, like shorter or in Spanish": "Hinweis hinzufügen, etwa kürzer oder auf Spanisch",
   "Waiting for Yogurt AI to download": "Warten auf den Download von Yogurt AI",
   "Stop summarizing": "Zusammenfassen stoppen",
-  "Summary stopped.": "Zusammenfassung gestoppt.",
+  "No summary yet.": "Noch keine Zusammenfassung.",
   "This window couldn't be displayed.": "Dieses Fenster konnte nicht angezeigt werden.",
   "{current} of {count}": {
     "one": "{current} von {count}",

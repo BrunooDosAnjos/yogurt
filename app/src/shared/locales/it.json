@@ -735,7 +735,7 @@
   "Add a note, like shorter or in Spanish": "Aggiungi una nota, come più breve o in spagnolo",
   "Waiting for Yogurt AI to download": "In attesa del download di Yogurt AI",
   "Stop summarizing": "Interrompi la creazione del riepilogo",
-  "Summary stopped.": "Riepilogo interrotto.",
+  "No summary yet.": "Ancora nessun riepilogo.",
   "This window couldn't be displayed.": "Non è stato possibile visualizzare questa finestra.",
   "{current} of {count}": {
     "one": "{current} di {count}",

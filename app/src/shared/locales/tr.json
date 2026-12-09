@@ -704,7 +704,7 @@
   "Add a note, like shorter or in Spanish": "Daha kısa veya İspanyolca gibi bir not ekleyin",
   "Waiting for Yogurt AI to download": "Yogurt AI indirmesi bekleniyor",
   "Stop summarizing": "Özetlemeyi durdur",
-  "Summary stopped.": "Özet durduruldu.",
+  "No summary yet.": "Henüz özet yok.",
   "This window couldn't be displayed.": "Bu pencere görüntülenemedi.",
   "{current} of {count}": {
     "one": "{count} sonuçtan {current}.",

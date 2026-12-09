@@ -726,7 +726,7 @@
   "Add a note, like shorter or in Spanish": "הוסיפו הנחיה, כמו קצר יותר או בספרדית",
   "Waiting for Yogurt AI to download": "ממתינים להורדת Yogurt AI",
   "Stop summarizing": "הפסקת כתיבת הסיכום",
-  "Summary stopped.": "הסיכום נעצר.",
+  "No summary yet.": "עדיין אין סיכום.",
   "This window couldn't be displayed.": "לא ניתן היה להציג חלון זה.",
   "{current} of {count}": {
     "one": "{current} מתוך {count}",

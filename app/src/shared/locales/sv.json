@@ -716,7 +716,7 @@
   "Add a note, like shorter or in Spanish": "Lägg till en notering, som kortare eller på spanska",
   "Waiting for Yogurt AI to download": "Väntar på nedladdning av Yogurt AI",
   "Stop summarizing": "Avbryt sammanfattningen",
-  "Summary stopped.": "Sammanfattningen stoppades.",
+  "No summary yet.": "Ingen sammanfattning ännu.",
   "This window couldn't be displayed.": "Det här fönstret kunde inte visas.",
   "{current} of {count}": {
     "one": "{current} av {count}",
