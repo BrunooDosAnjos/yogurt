@@ -806,7 +806,7 @@ case "media-resume":
 case "ax-auth":
   out(["trusted": AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)])
 case "dictation-sound":
-  guard args.count == 2, let (file, fallback) = ["start": ("jbl_begin", "Purr"), "done": ("jbl_confirm", "Glass")][args[1]] else { fail("dictation-sound start|done") }
+  guard args.count == 2, let (file, fallback) = ["start": ("jbl_begin_short", "Purr"), "done": ("jbl_confirm", "Glass")][args[1]] else { fail("dictation-sound start|done") }
   let url = URL(fileURLWithPath: "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/siri/\(file).caf")
   let preferred = NSSound(contentsOf: url, byReference: true)
   if let sound = preferred ?? NSSound(named: NSSound.Name(fallback)), DictationTarget.current().allowsSound {
