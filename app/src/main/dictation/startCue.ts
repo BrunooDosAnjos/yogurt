@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 const RATE = 16000
-const SYSTEM_START = '/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/siri/jbl_begin.caf'
+const SYSTEM_START = '/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/siri/jbl_begin_short.caf'
 let reference: Float32Array | null | undefined
 
 // Apple's start cue is interleaved Float32 PCM. Read the data chunk so the reference includes the actual decay.
