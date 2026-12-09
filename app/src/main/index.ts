@@ -416,7 +416,7 @@ let micPidsNow: (app: string) => number[] = () => []
 /** the meeting's call window as the call names reader sees it (set once call names start). Mac and Windows: their
  * readers also say when the call window is just minimised or on another desktop, so that is never taken for the call
  * ending (#83: on Windows a recording started from the agenda never ended by itself) */
-let callWindowOf: (meetingId: string) => { goneMs: number } | null = () => null
+let callWindowOf: (meetingId: string) => { goneMs: number; tab?: boolean } | null = () => null
 let lookForCallOf: (app: string, back: () => void) => void = () => {}
 
 /** fake mode's hooks reach the store and the notes through these */
