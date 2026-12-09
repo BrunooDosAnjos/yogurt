@@ -6,6 +6,8 @@
 /* One stationary drag region; later no-drag controls cut holes in it for native clicks. */
 .workspace-window-bar { width:inherit;min-width:var(--window-bar-min);position:absolute;left:0;top:0;height:52px;z-index:55;background:transparent; }
 .workspace-drag-region { position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none; }
+/* Whatever a screen puts in the top bar's slots, or in the Agenda header beside them, cuts its hole here; the empty bar still drags and zooms. */
+.workspace-toolbar-actions,.agenda-header>button { -webkit-app-region:no-drag; }
 /* Native Mac buttons start at 20px and are 14px tall; other chrome uses the 52px bar's centre. */
 :root { --titlebar-center:27px; }
 :root[data-chrome=overlay],:root[data-fullscreen] { --titlebar-center:26px; }

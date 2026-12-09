@@ -145,7 +145,7 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
           {!note && <span data-testid="workspace-heading" aria-current="page" title={label}>{label}</span>}
         </div>
       <NotesSetup go={go} />
-      <div id="workspace-note-actions" className="workspace-toolbar-actions no-drag" />
+      <div id="workspace-note-actions" className="workspace-toolbar-actions" />
       <div ref={actions} id="workspace-actions" className="workspace-toolbar-actions">
         {recording && <RecordingReturn view={recording} go={go} here={route === `/note/${recording.meetingId}`} stop={recorder.stop} />}
       </div>
