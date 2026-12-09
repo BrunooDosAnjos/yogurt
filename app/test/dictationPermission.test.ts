@@ -388,6 +388,35 @@ it('Fn opens the next dictation at once while the last one is still being read',
   service.stop()
 })
 
+// Fn+Delete, Fn+arrows, Globe+E: the Mac helper says 'cancel' when the second key goes down (fn-watch), and that ends the
+// start sound there, or before it begins (12-09)
+it('an Fn combo stops the start sound at its second key, and plays none if that comes before the pill is up', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dictation-fn-combo-'))
+  const settingsFile = join(dir, 'settings.json')
+  writeFileSync(settingsFile, JSON.stringify({ dictation: { on: true, shortcut: 'Fn' } }))
+  ipc.watchFn.mockReturnValue(() => {})
+  const service = hookDictation({ profile: dir, settingsFile, words: () => [], read: async () => 'fixture', canPaste: async () => true, allowPaste: async () => {} })
+  const fn = ipc.watchFn.mock.calls[0][0]
+  fn('ready')
+  // the sound plays until the helper is stopped
+  let playing!: AbortSignal
+  ipc.sound.mockImplementationOnce((_cue, signal) => { playing = signal; return new Promise(stop => signal.addEventListener('abort', () => stop())) })
+  fn('down'); await vi.advanceTimersByTimeAsync(0)
+  expect(playing.aborted).toBe(false)
+  fn('cancel')
+  expect(playing.aborted).toBe(true)
+  expect(ipc.hide).toHaveBeenCalledOnce()
+  expect(ipc.send).toHaveBeenCalledWith('dictation:stop-listening', undefined)
+
+  // the second key before the pill's first frame: the helper is never asked to play
+  const asked: boolean[] = []
+  ipc.sound.mockImplementation(async (_cue, signal) => { asked.push(!signal.aborted) })
+  ipc.show.mockImplementationOnce(() => {})
+  fn('down'); fn('cancel'); await vi.advanceTimersByTimeAsync(1000)
+  expect(asked).not.toContain(true)
+  service.stop()
+})
+
 it.each(['darwin', 'win32'])('defaults and persists both paste preferences, and keeps history for each delivery on %s', async platform => {
   const actual = process
   vi.stubGlobal('process', new Proxy(actual, { get: (obj, key) => key === 'platform' ? platform : Reflect.get(obj, key) }))

@@ -655,6 +655,7 @@ private let soloKeys: [String: SoloKey] = [
 private final class FnWatch {
   var tap: CFMachPort?
   var downAt: UInt32?
+  var held: Timer?
   let key: SoloKey
   init(_ key: SoloKey) { self.key = key }
   func send(_ edge: String) { FileHandle.standardOutput.write(Data((edge + "\n").utf8)) }
@@ -675,7 +676,17 @@ private final class FnWatch {
     let count = CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown)
     let pressed = key.device == 0 ? flags.contains(key.flag) : flags.rawValue & key.device != 0
     if pressed {
-      if downAt == nil { downAt = count; send("down") }
+      if downAt == nil {
+        downAt = count; send("down")
+        // A key down while it's held makes a combo (Fn+Delete, Fn+arrows, Globe+E, Right Shift+A). The count is read every
+        // 10 ms while it's held, so the combo is told at that key, not when this one comes up: the start sound is stopped
+        // there instead of playing whole (12-09). A press held alone is told exactly as before.
+        held?.invalidate()
+        held = Timer.scheduledTimer(withTimeInterval: 0.01, repeats: true) { [weak self] timer in
+          guard let self, let down = self.downAt else { timer.invalidate(); return }
+          if CGEventSource.counterForEventType(.combinedSessionState, eventType: .keyDown) != down { self.cancel() }
+        }
+      }
     } else if let down = downAt {
       downAt = nil
       send(down == count ? "up" : "cancel")
