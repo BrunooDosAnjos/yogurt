@@ -11,7 +11,14 @@ it('keeps the logo in place and floats Ask without a footer divider', () => {
   expect(corner).toMatch(/padding-top:\s*1px\s*;/)
   const styles = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
   expect(styles).not.toContain('.note-footer-bar')
-  expect(styles).toMatch(/\.note-floating-ask \{[^}]*position:absolute/)
+  const ask = styles.match(/\.note-floating-ask \{([^}]+)\}/)![1]
+  expect(ask).toContain('position:fixed;')
+  expect(ask).toContain('inset-inline-end:24px;bottom:18px;')
+  // Escape the note column's containment and paint above Agenda's overlay (55), below Ask's dialog (70).
+  expect(ask).toContain('z-index:60;')
+  expect(workspace).not.toContain('.note-floating-ask')
+  const note = readFileSync(new URL('../src/renderer/src/screens/Note.tsx', import.meta.url), 'utf8')
+  expect(note).toMatch(/createPortal\(<div className="note-floating-ask">[\s\S]*?<\/div>, document\.body\)/)
 })
 
 it('lets Empty Trash shrink with its toolbar slot while retaining a 44px target', () => {
