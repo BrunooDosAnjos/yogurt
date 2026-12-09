@@ -72,6 +72,22 @@ beforeEach(async () => {
 })
 afterEach(() => { cleanups.reverse().forEach(cleanup => cleanup()); vi.useRealTimers(); vi.unstubAllGlobals() })
 
+it('mounts Resume into an existing toolbar on its first render, before layout effects measure the swap', () => {
+  hooks.values = []; hooks.refs = []
+  const tree = render(undefined, undefined, { busy: false, run: vi.fn() })
+  expect(find(tree, 'note-resume')).toBeDefined()
+  expect(find(tree, 'recording-choices')).toBeDefined()
+})
+
+it('still acquires the toolbar after a whole Workspace mounts', () => {
+  hooks.values = []; hooks.refs = []
+  const getElementById = vi.fn().mockReturnValueOnce(null).mockReturnValue({ nodeType: 1 })
+  vi.stubGlobal('document', { getElementById })
+  expect(render()).toBeNull()
+  run(hooks.layout[0])
+  expect(find(render(), 'start-recording')).toBeDefined()
+})
+
 it('keeps the microphone choice controlled, reports a rejected change and stops refreshing when the menu closes', async () => {
   const view: MicsView = { choice: 'studio', using: 'Studio', defaultName: 'Built-in', devices: [{ id: 'studio', name: 'Studio', isDefault: false }] }
   const mics = vi.fn().mockResolvedValue(view), setMic = vi.fn().mockResolvedValue(true), off = vi.fn()

@@ -6,7 +6,7 @@ import type { WidgetView } from '../src/shared/types'
 
 vi.mock('react', async importOriginal => {
   const react = await importOriginal<typeof import('react')>()
-  return { ...react, useContext: () => session, useLayoutEffect: vi.fn(), useState: (initial: unknown) => react.useState(initial === null ? { nodeType: 1 } : initial) }
+  return { ...react, useContext: () => session, useLayoutEffect: vi.fn() }
 })
 vi.mock('react-dom', () => ({ createPortal: (children: unknown) => children }))
 vi.mock('../src/renderer/src/components/TrashToast', () => ({ toasts: { add: vi.fn(), close: vi.fn() } }))
@@ -15,6 +15,7 @@ afterEach(() => vi.unstubAllGlobals())
 const session = { view: undefined as WidgetView | null | undefined, recording: false }
 
 it('uses the Workspace recording snapshot on every mount, including immediately after Stop', () => {
+  vi.stubGlobal('document', { getElementById: () => ({ nodeType: 1 }) })
   const render = () => renderToStaticMarkup(createElement(StartRecording))
   session.view = undefined
   expect(render()).toBe('')

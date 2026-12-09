@@ -321,12 +321,13 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const resumeUntil = Math.max(m?.eventEndedAt ?? 0, m?.endedAt == null ? 0 : m.endedAt + 10 * 60_000)
   const recent = useBoundaryTime(resumeUntil) < resumeUntil
   const stoppedHere = session?.stopped?.id === id
-  const finished = !!m && (m.state === 'stopped' || m.state === 'done' || stoppedHere) && !m.stopSavePending && m.trashedAt == null
+  const finished = !!m && (m.state === 'stopped' || m.state === 'done' || stoppedHere) && m.trashedAt == null
   const resumable = finished && m?.source !== 'audio-file'
-  const headerResume = resumable && !session?.recording && (recent || stoppedHere && m?.state === 'recording')
+  const headerResume = resumable && !session?.recording && (recent || stoppedHere && (m?.state === 'recording' || m?.stopSavePending))
+  const resumeBusy = starting || !!m?.stopSavePending
   const recording = m?.state === 'recording'
   const transcribing = transcriptionBusy(m?.transcriptionState)
-  const processing: TranscriptionState | 'summarizing' | null = m?.trashedAt == null && (transcribing || finishingTranscript || finishing || stoppedHere && recording || summaryRunning)
+  const processing: TranscriptionState | 'summarizing' | null = m?.trashedAt == null && (transcribing || finishingTranscript || finishing || stoppedHere && (recording || m?.stopSavePending) || summaryRunning)
     ? transcribing ? m!.transcriptionState! : !finishingTranscript && !finishing && !recording && summaryRunning ? 'summarizing' : 'transcribing' : null
   const summaryState = useSummaryPresentation(notes, reducedMotion, !!processing && processing !== 'summarizing')
   const status = usePopoverPresence(processing, !reducedMotion, motion.surface)
@@ -397,7 +398,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     finally { setStarting(false) }
   }
   const resumeRecording = async (confirmed = false) => {
-    if (starting) return
+    if (resumeBusy) return
     if ((notes.edited || editedHere) && !confirmed) { setResumeConfirm(true); return }
     setResumeConfirm(false); setStarting(true); setResumeFailed(false)
     try {
@@ -443,13 +444,13 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
           arriving={statusArrived.current && !reducedMotion} leaving={!processing}
           onStop={() => void (transcribing ? window.yogurt.transcript.stop(id) : window.yogurt.notes.stop(id)).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") }))} />}
         <ShareMenu id={id} shown={shown} status={notes.status} hasEnhanced={notes.enhanced != null} beforeUse={saveAll} />
-          <NoteMenu key={id} recordingActions={recording && !stoppedHere && !session?.recording ? { paused: !!m.paused, busy: pausing, pause: () => { void togglePause() }, stop: stopRecording } : undefined} onResume={resumable && !headerResume ? () => void resumeRecording() : undefined} resumeDisabled={starting}
+          <NoteMenu key={id} recordingActions={recording && !stoppedHere && !session?.recording ? { paused: !!m.paused, busy: pausing, pause: () => { void togglePause() }, stop: stopRecording } : undefined} onResume={resumable && !headerResume && !m.stopSavePending ? () => void resumeRecording() : undefined} resumeDisabled={resumeBusy}
             transcription={{reason:transcriptReason,run:()=>void runTranscript(true)}} generation={generation} hasSummary={hasSummary} edited={notes.edited || editedHere} rewriteOpen={rewriteOpen} setRewriteOpen={setRewriteOpen}
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
       </div>, pageActions)}
-      {headerResume && <StartRecording resumeBusy={starting} resume={
-        <button data-testid="note-resume" type="button" disabled={starting} aria-busy={starting || undefined} aria-label={t('Resume recording')}
+      {headerResume && <StartRecording resumeBusy={resumeBusy} resume={
+        <button data-testid="note-resume" type="button" disabled={resumeBusy} aria-busy={resumeBusy || undefined} aria-label={t('Resume recording')}
           title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
           {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
         </button>
