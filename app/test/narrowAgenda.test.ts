@@ -12,18 +12,19 @@ it('keeps Agenda at the right in narrow windows and gives its track back when hi
   expect(css).toContain('grid-template-columns:minmax(0,1fr) var(--agenda-track)')
   expect(css).toMatch(/\.workspace-content:has\(>\.native-home\) \{[^}]*--agenda-track:0px/)
   expect(css).toContain('.workspace-content:has(>.native-home[data-agenda-open=true]) { --agenda-track:var(--agenda-size); }')
-  const narrow = css.slice(css.indexOf('@container agenda-workspace (width < 830px)'), css.indexOf('.workspace-toolbar-actions {'))
-  expect(narrow).toMatch(/\.home-agenda-panel \{[^}]*position:absolute;[^}]*inset-inline-end:0;[^}]*width:var\(--agenda-size\)/)
+  expect(css).toMatch(/\.home-agenda-panel \{[^}]*grid-column:2;grid-row:1 \/ -1/)
+  expect(css).not.toMatch(/\.home-agenda-panel \{[^}]*position:absolute/)
   expect(css).toContain('.native-home>.native-library,.home-note { grid-area:2 / 1;min-height:0;min-width:0; }')
-  expect(narrow).not.toMatch(/(?:\.native-library|\.home-note)[^{]*\{[^}]*grid-column:1 \/ -1/)
-  expect(narrow).not.toContain('width:calc(100% - var(--agenda-size))')
+  expect(css).not.toMatch(/(?:\.native-library|\.home-note)[^{]*\{[^}]*grid-column:1 \/ -1/)
+  expect(css).not.toContain('width:calc(100% - var(--agenda-size))')
   expect(css).toMatch(/\.agenda-scroll \{[^}]*overflow-y:auto/)
 })
 
-it('leaves room for AI status and meeting actions beside the recorder without covering them with Agenda', () => {
-  const narrow = css.slice(css.indexOf('@container agenda-workspace (width < 830px)'), css.indexOf('/* At high zoom,'))
-  expect(narrow).toMatch(/\.workspace-toolbar:has\(\.notes-download-status,\.note-header-actions\) \{ grid-column:1 \/ -1;padding-inline-end:56px; \}/)
-  expect(narrow).toMatch(/\.workspace-toolbar:has\(\.notes-download-status,\.note-header-actions\)~\.native-home>\.home-agenda-panel \{ inset-block-start:52px; \}/)
+it('keeps Agenda full height and compacts note actions inside their own toolbar column', () => {
+  expect(css).not.toMatch(/\.workspace-toolbar[^{}]*\{[^}]*grid-column:1 \/ -1/)
+  expect(css).not.toMatch(/\.home-agenda-panel \{[^}]*inset-block-start:52px/)
+  expect(css).toMatch(/\.home-agenda-panel \.agenda-header \{[^}]*height:52px/)
+  expect(css).toContain('#workspace-note-actions [data-testid=share-button] { width:28px;padding:0; }')
   expect(css).not.toMatch(/#workspace-note-actions \{[^}]*display:none/)
 })
 
@@ -57,11 +58,11 @@ it('keeps the event list scrolling at the native minimum height and scrolls the 
   expect(short).toContain('.home-agenda-panel>.native-agenda { overflow-y:auto; }')
   expect(short).toContain('.home-agenda-panel .agenda-scroll { flex:none;min-height:0;overflow:visible; }')
 })
-it('keeps Agenda below the full recorder row when zoom makes the viewport narrower than the window minimum', () => {
-  const zoom = css.slice(css.indexOf('/* At high zoom,'), css.indexOf('.workspace-toolbar-actions {'))
-  expect(zoom).toContain('@media (max-width:600px)')
-  expect(zoom).toContain('.workspace-content:has(>.native-home[data-agenda-open=true])>.workspace-toolbar { grid-column:1 / -1;padding-inline-end:56px; }')
-  expect(zoom).toContain('.home-agenda-panel { inset-block-start:52px; }')
+it('does not bring back the stacked header at high zoom', () => {
+  expect(css).not.toContain('@media (max-width:600px)')
+  const panel = css.match(/\.home-agenda-panel \{([^}]+)\}/)![1]
+  expect(panel).toContain('grid-row:1 / -1')
+  expect(panel).toContain('border-inline-start:1px solid var(--line)')
 })
 
 it('fills a normal pane with both sidebars open and caps the rows when the pane grows', () => {

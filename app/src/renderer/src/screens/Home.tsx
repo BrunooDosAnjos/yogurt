@@ -30,7 +30,7 @@ const PAGE = 40
 const loadedCounts = new Map<string, number>()
 
 /** The meeting list or a note beside the shared Agenda. */
-export function Home({ open, openSearch, openFolder, agendaJump, searching, content }: { open: (id: string) => void; openSearch: () => void; openFolder?: (id: string) => void; agendaJump?: { at: number }; searching?: boolean; content?: ReactNode }) {
+export function Home({ open, openSearch, openFolder, agendaJump, searching, content, makeRoomForAgenda }: { open: (id: string) => void; openSearch: () => void; openFolder?: (id: string) => void; agendaJump?: { at: number }; searching?: boolean; content?: ReactNode; makeRoomForAgenda?: () => () => void }) {
   const past = usePastNotes(undefined, !content)
   const day = useDay()
   const recorder = useContext(RecorderContext)
@@ -64,10 +64,49 @@ export function Home({ open, openSearch, openFolder, agendaJump, searching, cont
   const [toolbar, setToolbar] = useState<HTMLElement | null>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const restoreSidebar = useRef<(() => void) | undefined>(undefined)
+  const releaseSidebar = () => { restoreSidebar.current?.(); restoreSidebar.current = undefined }
+  const hasAgendaRoom = () => {
+    const workspace = panel.current?.closest<HTMLElement>('.workspace-content')
+    const toolbar = workspace?.querySelector<HTMLElement>('.workspace-toolbar')
+    if (!workspace || !toolbar) return true
+    const style = getComputedStyle(toolbar)
+    const start = parseFloat(style.paddingInlineStart)
+    const end = style.direction === 'rtl' ? parseFloat(style.paddingInlineEnd) : 16
+    const caption = parseFloat(style.right) || 0
+    const download = toolbar.querySelector('.notes-download-status')
+    const status = download ? parseFloat(getComputedStyle(download).minWidth) + parseFloat(style.columnGap) : 0
+    // Reserve the compact recorder even while idle, plus the native chrome and RTL clearance.
+    return workspace.clientWidth >= 270 + 240 + start + end + caption + status
+  }
+  const revealAgenda = () => {
+    if (!hasAgendaRoom() && !restoreSidebar.current && panel.current?.closest('.workspace:not(.sidebar-collapsed)')) {
+      restoreSidebar.current = makeRoomForAgenda?.()
+    }
+    setAgendaOpen(true)
+  }
+  useLayoutEffect(() => () => releaseSidebar(), [])
   useLayoutEffect(() => { setToolbar(document.getElementById('workspace-agenda-actions')) }, [])
   useLayoutEffect(() => {
+    const workspace = panel.current?.closest<HTMLElement>('.workspace-content')
+    if (!calendar || !workspace || !agendaOpen) return
+    const resize = () => {
+      if (hasAgendaRoom()) return
+      if (panel.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true })
+      setAgendaMotion(false); setAgendaOpen(false); releaseSidebar()
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(workspace)
+    const toolbar = workspace.querySelector('.workspace-toolbar')
+    if (toolbar) observer.observe(toolbar)
+    const children = new MutationObserver(resize)
+    if (toolbar) children.observe(toolbar, { childList: true })
+    resize()
+    return () => { observer.disconnect(); children.disconnect() }
+  }, [calendar, agendaOpen])
+  useLayoutEffect(() => {
     // An explicit Go to date opens this visit without changing the saved preference.
-    if (agendaJump) { setAgendaMotion(false); setAgendaOpen(true) }
+    if (agendaJump) { setAgendaMotion(false); revealAgenda() }
   }, [agendaJump])
   useEffect(() => {
     if (!agendaMotion) return
@@ -76,8 +115,9 @@ export function Home({ open, openSearch, openFolder, agendaJump, searching, cont
   }, [agendaOpen, agendaMotion])
   const toggleAgenda = (pointer: boolean) => {
     if (panel.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true })
-    setAgendaMotion(pointer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setAgendaOpen(!agendaOpen)
+    setAgendaMotion(pointer && !restoreSidebar.current && hasAgendaRoom() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (agendaOpen) { setAgendaOpen(false); releaseSidebar() }
+    else revealAgenda()
     saveAgendaOpen(!agendaOpen)
   }
   const label = agendaOpen ? t('Hide Agenda') : t('Show Agenda')

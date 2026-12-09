@@ -208,16 +208,6 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 @media (prefers-reduced-motion:no-preference) {
   .workspace-content:has(>.native-home[data-agenda-motion=true]) { transition:grid-template-columns 200ms var(--ease-out); }
 }
-@container agenda-workspace (width < 830px) {
-  .home-agenda-panel { position:absolute;inset-block:0;inset-inline-end:0;width:var(--agenda-size);z-index:55;box-shadow:var(--shadow); }
-  .workspace-content:has(>.native-home)>.workspace-toolbar:has(.notes-download-status,.note-header-actions) { grid-column:1 / -1;padding-inline-end:56px; }
-  .workspace-toolbar:has(.notes-download-status,.note-header-actions)~.native-home>.home-agenda-panel { inset-block-start:52px; }
-}
-/* At high zoom, Agenda must leave the full recorder row reachable. */
-@media (max-width:600px) {
-  .workspace-content:has(>.native-home[data-agenda-open=true])>.workspace-toolbar { grid-column:1 / -1;padding-inline-end:56px; }
-  .home-agenda-panel { inset-block-start:52px; }
-}
 .workspace-toolbar-actions { display:flex;align-items:center;gap:8px;flex:none; }
 .workspace-toolbar-actions:has(.recording-split) { flex:0 1 auto;min-width:0;max-width:276px; }
 .workspace-toolbar-actions:empty { display:none; }

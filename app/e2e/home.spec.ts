@@ -286,7 +286,7 @@ test('Home remembers a hidden Agenda after relaunch and keeps the recording menu
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(page.getByTestId('calendar-off')).toHaveCount(0)
 
-    // At the minimum width Agenda remains beside the list and returns its column when hidden.
+    // At the minimum width an explicit Agenda reopen temporarily yields the left sidebar.
     const win = await app.browserWindow(page)
     await win.evaluate(w => w.setContentSize(720, 650))
     const expand = page.getByTestId('sidebar-expand')
@@ -297,6 +297,7 @@ test('Home remembers a hidden Agenda after relaunch and keeps the recording menu
     await toggle.click()
     const agenda = page.getByRole('complementary', { name: 'Agenda' })
     await expect(agenda).toBeVisible()
+    await expect(page.getByTestId('workspace')).toHaveClass(/sidebar-collapsed/)
     const left = (await list.boundingBox())!, right = (await agenda.boundingBox())!
     expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
     expect(right.y).toBe(0)
@@ -304,6 +305,7 @@ test('Home remembers a hidden Agenda after relaunch and keeps the recording menu
     expect(left.width).toBeLessThan(width)
     await toggle.click()
     await expect.poll(() => list.evaluate(el => el.clientWidth)).toBe(width)
+    await expect(page.getByTestId('workspace')).not.toHaveClass(/sidebar-collapsed/)
   } finally { await app.close() }
 })
 
@@ -325,6 +327,10 @@ test('meeting rows fill a laptop pane and stay centred in their own column throu
         const changeSidebar = page.getByTestId(sidebar === 208 ? 'sidebar-expand' : 'sidebar-collapse')
         if (await changeSidebar.count()) await changeSidebar.press('Enter')
         await expect.poll(() => gap.evaluate(el => el.getBoundingClientRect().width)).toBe(sidebar)
+        const toggle = page.locator('#home-agenda-toggle')
+        if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.press('Enter')
+        if (width === 720) await expect.poll(() => gap.evaluate(el => el.getBoundingClientRect().width)).toBe(0)
+        const sidebarWithAgenda = await gap.evaluate(el => el.getBoundingClientRect().width)
         const result = await row.evaluate(async card => {
           const home = card.closest<HTMLElement>('.native-home')!
           const grid = home.closest<HTMLElement>('.workspace-content')!
@@ -363,7 +369,8 @@ test('meeting rows fill a laptop pane and stay centred in their own column throu
         // clientWidth rounds fractional grid widths to whole pixels at intermediate frames.
         expect(result.error, `${direction}, ${width}px window / ${sidebar}px sidebar`).toBeLessThan(1)
         const pane = width - sidebar
-        expect(result.listWidths).toEqual([pane - 270, pane, pane - 270])
+        const withAgenda = width - sidebarWithAgenda - 270
+        expect(result.listWidths).toEqual([withAgenda, pane, withAgenda])
       }
     }
   } finally { await app.close() }
@@ -949,5 +956,67 @@ test('each agenda day shows only its own meetings, once, even when a meeting is 
     // a day picked on the week strip (tomorrow is on it unless today is Saturday)
     const strip = page.getByRole('button', { name: day(1, 12).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), exact: true })
     if (await strip.count()) { await strip.click(); await expectDay(tomorrow) }
+  } finally { await app.close() }
+})
+
+test('Agenda keeps its full-height header beside idle, recording and paused notes at narrow widths', async () => {
+  test.setTimeout(60_000)
+  const { app, page } = await launch()
+  try {
+    await page.evaluate(() => localStorage.setItem('workspace.sidebarWidth', '245'))
+    await page.reload()
+    await prepareCalendarNote(page, 'Team standup')
+    const win = await app.browserWindow(page)
+    const toggle = page.locator('#home-agenda-toggle')
+    const workspace = page.getByTestId('workspace')
+    for (const state of ['idle', 'recording', 'paused']) {
+      if (state === 'recording') {
+        await page.getByTestId('note-start').click()
+        await expect(page.getByTestId('rec-bar')).toBeVisible()
+      } else if (state === 'paused') {
+        await page.getByTestId('note-pause').click()
+        await expect(page.getByTestId('rec-bar')).toHaveAttribute('data-paused', 'true')
+      }
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+        for (const width of [1200, 1000, 865, 720]) {
+          await win.evaluate((w, width) => w.setContentSize(width, 760), width)
+          await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
+          await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+          if (await page.getByTestId('sidebar-expand').count()) await page.getByTestId('sidebar-expand').press('Enter')
+          await expect(workspace).not.toHaveClass(/sidebar-collapsed/)
+          if (width === 720) await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+          if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.press('Enter')
+          await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+          if (width === 720) await expect(workspace).toHaveClass(/sidebar-collapsed/)
+          const agenda = page.locator('#home-agenda')
+          await expect(agenda.locator('.agenda-header')).toBeVisible()
+          const toolbar = (await page.locator('.workspace-toolbar').boundingBox())!
+          const column = (await agenda.boundingBox())!
+          const content = (await page.locator('.workspace-content').boundingBox())!
+          const header = (await agenda.locator('.agenda-header').boundingBox())!
+          expect(column.y).toBe(content.y)
+          expect(column.height).toBe(content.height)
+          expect(header.y).toBe(toolbar.y)
+          expect(toolbar.x + toolbar.width).toBeCloseTo(column.x, 0)
+          const ids = ['share-button', 'note-menu-button', ...(state === 'idle' ? ['note-start', 'recording-choices'] : ['recording-return', 'note-mic', 'note-pause', 'note-stop', 'rec-mic-chip'])]
+          for (const id of ids) {
+            const control = page.getByTestId(id)
+            await expect(control).toBeVisible()
+            const box = (await control.boundingBox())!
+            expect(box.x).toBeGreaterThanOrEqual(toolbar.x)
+            expect(box.x + box.width).toBeLessThanOrEqual(column.x)
+            expect(await control.evaluate(el => {
+              const r = el.getBoundingClientRect()
+              return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            })).toBe(true)
+          }
+          if (width === 720) {
+            await toggle.press('Enter')
+            await expect(workspace).not.toHaveClass(/sidebar-collapsed/)
+          }
+        }
+      }
+    }
   } finally { await app.close() }
 })
