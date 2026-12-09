@@ -291,7 +291,12 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 @media (prefers-reduced-motion:reduce) {
   .workspace-recorder,.recording-return-icon,.workspace-recorder .swap>* { transition:none; }
 }
-@container recorder-bar (width < 364px) { #workspace-note-actions [data-testid=share-button]>svg { display:none; } }
+@container recorder-bar (width < 364px) {
+  .workspace-breadcrumb { display:none; }
+  #workspace-note-actions .note-header-actions { gap:6px; }
+  #workspace-note-actions [data-testid=share-button] { width:28px;padding:0; }
+  #workspace-note-actions [data-testid=share-button]>span { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+}
 .native-library { position:relative;padding:29px 26px 30px;min-width:0;overflow:auto; }
 /* Pinning the sidebar can cross the narrow-pane breakpoint without resizing the window. */
 .native-home>.native-library { padding-top:29px; }

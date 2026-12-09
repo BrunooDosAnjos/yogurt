@@ -117,7 +117,7 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
         onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen('keyboard') } }}
         onClick={(e) => setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard')} className="ghost-btn">
         {/* the status under the button confirms a copy; the button itself stays put */}
-        <Lock size={14} aria-hidden="true" />{t('Share')}
+        <Lock size={14} aria-hidden="true" /><span>{t('Share')}</span>
       </button>
       {presence.value && (
         <PopupLayer anchor={button}>
