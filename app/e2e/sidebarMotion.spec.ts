@@ -341,6 +341,9 @@ test('a note keeps its title, transcript and controls in place at the start of b
       await app.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#'))!.setSize(width, 760), width)
       await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
       if (width < 900) await expect(page.locator('.workspace-sidebar-toggle')).toHaveAttribute('aria-expanded', 'false')
+      // Agenda's column and the open sidebar don't both fit at the minimum width, so opening the sidebar hides Agenda
+      // and widens the note by design. Hide it first to measure only the sidebar's own motion.
+      if (width === 720) await page.getByRole('button', { name: 'Hide Agenda' }).press('Enter')
       for (let direction = 0; direction < 2; direction++) {
         const before = await boxes()
         await page.locator('.workspace-sidebar-toggle').click()
