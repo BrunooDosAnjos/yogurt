@@ -2,6 +2,7 @@ import { BrowserWindow, globalShortcut, ipcMain, powerMonitor, screen, systemPre
 import { join } from 'node:path'
 import { DEFAULT_SHORTCUT, dictationAvailable, heldKeys, soloKeyOf, type DictationSettings, type DictationView } from '../../shared/dictation'
 import { floatingType, floatOverFullScreen } from '../float'
+import { newWindow } from '../windows'
 import { loadSettings, updateSettings } from '../settings'
 import { isFake } from '../paths'
 import { createHistory } from './history'
@@ -59,7 +60,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
 
   const pill = (): BrowserWindow => {
     if (win && !win.isDestroyed()) return win
-    win = new BrowserWindow({
+    win = newWindow({
       width: W, height: H, show: false, frame: false, transparent: true, roundedCorners: false, hasShadow: false, resizable: false, movable: false,
       minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, focusable: false,
       // a Mac panel that never takes focus: the app the person is typing in keeps it, so paste lands there

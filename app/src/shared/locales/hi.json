@@ -1032,5 +1032,8 @@
   "Summary starts after the transcript": "ट्रांसक्रिप्ट पूरा होने के बाद सारांश बनना शुरू होगा",
   "Start or stop recording": "रिकॉर्डिंग शुरू करें या रोकें",
   "A keyboard shortcut that works in any app.": "एक कीबोर्ड शॉर्टकट, जो हर ऐप में काम करता है।",
-  "Dictation uses this shortcut. Pick a different one.": "यह शॉर्टकट डिक्टेशन इस्तेमाल करता है। कोई दूसरा चुनें।"
+  "Dictation uses this shortcut. Pick a different one.": "यह शॉर्टकट डिक्टेशन इस्तेमाल करता है। कोई दूसरा चुनें।",
+  "in {time}": "{time} में",
+  "Hide Yogurt when sharing your screen": "स्क्रीन शेयर करते समय Yogurt छिपाएँ",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "यह चालू रहने पर स्क्रीनशॉट और स्क्रीन रिकॉर्डिंग में भी Yogurt नहीं दिखता।"
 }

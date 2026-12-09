@@ -1050,5 +1050,8 @@
   "Summary starts after the transcript": "Η σύνοψη ξεκινά μετά την απομαγνητοφώνηση",
   "Start or stop recording": "Έναρξη ή διακοπή ηχογράφησης",
   "A keyboard shortcut that works in any app.": "Μια συντόμευση πληκτρολογίου που λειτουργεί σε κάθε εφαρμογή.",
-  "Dictation uses this shortcut. Pick a different one.": "Αυτή τη συντόμευση τη χρησιμοποιεί η Υπαγόρευση. Επιλέξτε μια διαφορετική."
+  "Dictation uses this shortcut. Pick a different one.": "Αυτή τη συντόμευση τη χρησιμοποιεί η Υπαγόρευση. Επιλέξτε μια διαφορετική.",
+  "in {time}": "σε {time}",
+  "Hide Yogurt when sharing your screen": "Απόκρυψη του Yogurt κατά την κοινή χρήση οθόνης",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Όσο είναι ενεργό, το Yogurt λείπει και από στιγμιότυπα και εγγραφές οθόνης."
 }

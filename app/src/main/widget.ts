@@ -8,6 +8,7 @@ import { onRecordingEvent, recordingFinished } from './capture'
 import { onMeetingChange, onMeetingStart, onMeetingStop, stopSavePending } from './meeting'
 import { micIsOff, type RecordingIndicator } from '../shared/types'
 import { floatingType, floatOverFullScreen } from './float'
+import { newWindow } from './windows'
 import { isFake } from './paths'
 import { t, onLanguage } from '../shared/i18n'
 import { MAX_WIDGET_SURFACE, notchLayout, type DisplayNotch, widgetLayout, widgetDragLayout, widgetRestLayout, widgetSizedPill, widgetContains, type WidgetSurface, type WidgetLayout } from '../shared/widgetMorph'
@@ -37,7 +38,7 @@ function createWindow(os = 'darwin'): BrowserWindow {
   const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
   const bounds = fit({ ...initialPill(workArea), ...lastPosition })
   lastPosition = { x: bounds.x, y: bounds.y }
-  const w = new BrowserWindow({
+  const w = newWindow({
     ...widgetLayout(bounds, screen.getDisplayMatching(bounds).workArea).bounds,
     // One open-sized window avoids native resizing during the morph; transparent space passes clicks through.
     type: floatingType(os, 'panel', false),

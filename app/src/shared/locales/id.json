@@ -990,5 +990,8 @@
   "Summary starts after the transcript": "Ringkasan mulai dibuat setelah transkrip selesai",
   "Start or stop recording": "Mulai atau hentikan rekaman",
   "A keyboard shortcut that works in any app.": "Pintasan papan ketik yang berfungsi di app apa pun.",
-  "Dictation uses this shortcut. Pick a different one.": "Dikte memakai pintasan ini. Pilih yang lain."
+  "Dictation uses this shortcut. Pick a different one.": "Dikte memakai pintasan ini. Pilih yang lain.",
+  "in {time}": "{time} lagi",
+  "Hide Yogurt when sharing your screen": "Sembunyikan Yogurt saat berbagi layar",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Selama ini aktif, Yogurt juga tidak muncul di tangkapan layar dan rekaman layar."
 }

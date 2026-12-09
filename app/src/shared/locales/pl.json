@@ -1093,5 +1093,8 @@
   "Summary starts after the transcript": "Podsumowanie rozpocznie się po zakończeniu transkrypcji",
   "Start or stop recording": "Zacznij lub zatrzymaj nagrywanie",
   "A keyboard shortcut that works in any app.": "Skrót klawiszowy, który działa w każdej aplikacji.",
-  "Dictation uses this shortcut. Pick a different one.": "Tego skrótu używa dyktowanie. Wybierz inny."
+  "Dictation uses this shortcut. Pick a different one.": "Tego skrótu używa dyktowanie. Wybierz inny.",
+  "in {time}": "za {time}",
+  "Hide Yogurt when sharing your screen": "Ukrywaj Yogurt podczas udostępniania ekranu",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Gdy ta opcja jest włączona, Yogurt nie pojawia się też na zrzutach i nagraniach ekranu."
 }

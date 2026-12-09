@@ -1047,5 +1047,8 @@
   "Summary starts after the transcript": "Sammanfattningen börjar när transkriberingen är klar",
   "Start or stop recording": "Starta eller stoppa inspelning",
   "A keyboard shortcut that works in any app.": "Ett kortkommando som fungerar i alla appar.",
-  "Dictation uses this shortcut. Pick a different one.": "Diktering använder det här kortkommandot. Välj ett annat."
+  "Dictation uses this shortcut. Pick a different one.": "Diktering använder det här kortkommandot. Välj ett annat.",
+  "in {time}": "om {time}",
+  "Hide Yogurt when sharing your screen": "Dölj Yogurt när du delar skärmen",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Medan detta är på syns Yogurt inte heller på skärmbilder och skärminspelningar."
 }

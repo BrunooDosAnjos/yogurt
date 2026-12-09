@@ -1047,5 +1047,8 @@
   "Summary starts after the transcript": "Oppsummeringen starter når transkripsjonen er ferdig",
   "Start or stop recording": "Start eller stopp opptak",
   "A keyboard shortcut that works in any app.": "En tastatursnarvei som virker i alle apper.",
-  "Dictation uses this shortcut. Pick a different one.": "Diktering bruker denne snarveien. Velg en annen."
+  "Dictation uses this shortcut. Pick a different one.": "Diktering bruker denne snarveien. Velg en annen.",
+  "in {time}": "om {time}",
+  "Hide Yogurt when sharing your screen": "Skjul Yogurt når du deler skjermen",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Mens dette er på, er Yogurt heller ikke med på skjermbilder og skjermopptak."
 }

@@ -1023,5 +1023,8 @@
   "Summary starts after the transcript": "Özet, döküm tamamlandıktan sonra başlar",
   "Start or stop recording": "Kaydı başlat veya durdur",
   "A keyboard shortcut that works in any app.": "Her uygulamada çalışan bir klavye kestirmesi.",
-  "Dictation uses this shortcut. Pick a different one.": "Bu kestirmeyi dikte kullanıyor. Farklı bir tane seçin."
+  "Dictation uses this shortcut. Pick a different one.": "Bu kestirmeyi dikte kullanıyor. Farklı bir tane seçin.",
+  "in {time}": "{time} sonra",
+  "Hide Yogurt when sharing your screen": "Ekran paylaşırken Yogurt’u gizle",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Bu açıkken Yogurt ekran görüntülerinde ve ekran kayıtlarında da görünmez."
 }

@@ -1085,5 +1085,8 @@
   "Summary starts after the transcript": "Підсумок почне створюватися після розшифрування",
   "Start or stop recording": "Почати або зупинити запис",
   "A keyboard shortcut that works in any app.": "Клавіатурне скорочення, що працює в будь-якій програмі.",
-  "Dictation uses this shortcut. Pick a different one.": "Це скорочення використовує диктування. Виберіть інше."
+  "Dictation uses this shortcut. Pick a different one.": "Це скорочення використовує диктування. Виберіть інше.",
+  "in {time}": "через {time}",
+  "Hide Yogurt when sharing your screen": "Приховувати Yogurt під час демонстрації екрана",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Поки це ввімкнено, Yogurt не потрапляє й на знімки та записи екрана."
 }

@@ -990,5 +990,8 @@
   "Summary starts after the transcript": "转写完成后开始生成摘要",
   "Start or stop recording": "开始或停止录音",
   "A keyboard shortcut that works in any app.": "在任何应用里都能用的键盘快捷键。",
-  "Dictation uses this shortcut. Pick a different one.": "听写正在使用这个快捷键。请换一个。"
+  "Dictation uses this shortcut. Pick a different one.": "听写正在使用这个快捷键。请换一个。",
+  "in {time}": "{time}后",
+  "Hide Yogurt when sharing your screen": "共享屏幕时隐藏 Yogurt",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "开启后，截屏和录屏中也不会出现 Yogurt。"
 }

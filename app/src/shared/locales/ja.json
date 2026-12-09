@@ -990,5 +990,8 @@
   "Summary starts after the transcript": "文字起こしが終わると要約が始まります",
   "Start or stop recording": "録音を開始/停止",
   "A keyboard shortcut that works in any app.": "どのアプリでも使えるキーボードショートカットです。",
-  "Dictation uses this shortcut. Pick a different one.": "このショートカットは音声入力で使われています。別のものを選んでください。"
+  "Dictation uses this shortcut. Pick a different one.": "このショートカットは音声入力で使われています。別のものを選んでください。",
+  "in {time}": "{time}後",
+  "Hide Yogurt when sharing your screen": "画面共有中は Yogurt を隠す",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "オンの間は、スクリーンショットや画面収録にも Yogurt は写りません。"
 }

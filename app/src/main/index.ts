@@ -83,6 +83,7 @@ import { setJargon, setOwnerName } from './vocab'
 import { cleanJargon } from '../shared/jargon'
 import { hookDictation } from './dictation'
 import { hookRecordingShortcut } from './recordingShortcut'
+import { hideWhenSharing, hiddenWhenSharing, newWindow } from './windows'
 import { createKeepAwake } from './keepAwake'
 import { setGenericTitles } from './titles'
 import { installAppMenu } from './appMenu'
@@ -204,7 +205,7 @@ function createWindow() {
   const remember = !isFake()
   const stateFile = join(userDataDir(), 'window.json')
   const place = placeWindow(remember ? loadWindowState(stateFile) : null, screen.getAllDisplays().map((d) => d.workArea), { width: 1100, height: 760, minWidth: 720, minHeight: 520 })
-  win = new BrowserWindow({
+  win = newWindow({
     x: place.x, y: place.y, width: place.width, height: place.height, minWidth: 720, minHeight: 520,
     title: 'Yogurt',
     // Linux takes the dock and Alt+Tab icon from the window itself when no installed .desktop file claims it
@@ -654,7 +655,7 @@ function startDetection(refreshCalendarLinks: () => void, mics: ReturnType<typeo
     mics,
     show: !BACKGROUND, visible: visibility.showInMenuBar, showNextMeeting: preferences.showNextMeeting,
     recordingIndicatorVisible: () => recordingIndicator !== 'off',
-    recordingIndicatorShown: widget.onScreen,
+    recordingIndicatorShown: widget.onScreen, namesHidden: hiddenWhenSharing,
     open: () => { presented++; showMain() },
     newNote: () => { if (!activeMeeting()) begin({ title: '', event: null, app: null }) },
     stop: (id) => { stopMeeting(id, 'menu') },
@@ -753,6 +754,8 @@ app.whenReady().then(() => {
   setDockVisible(visible.showInDock)
   // the theme picked in Settings; the system's when none
   nativeTheme.themeSource = settings.theme ?? 'system'
+  // Settings → General: before the first window, so none shows in a screen share while it's on
+  hideWhenSharing(settings.hideWhenSharing === true)
   setLanguage(localeOf(settings, systemLocale()))
   updateMainMenu = installAppMenu(() => win, showMain, process.platform)
   // the interface language's generic titles, so one Yogurt gave in that language is known as generic
@@ -795,6 +798,8 @@ app.whenReady().then(() => {
     setLogin: (on) => { if (!isFake()) setLoginItem(on) },
     setTrayVisible: (on) => menuBar?.setVisible(on),
     setShowNextMeeting: (on) => menuBar?.setShowNextMeeting(on),
+    // every window at once, and the menu bar's title without the next meeting's name
+    hideWhenSharingChanged: (on) => { hideWhenSharing(on); menuBar?.refresh() },
     setDockVisible: (on) => setDockVisible(on, win),
     loginOn: (saved) => (isFake() ? !!saved : loginItemOn(saved)),
     macName,

@@ -1066,5 +1066,8 @@
   "Summary starts after the transcript": "Rezumatul începe după finalizarea transcrierii",
   "Start or stop recording": "Pornește sau oprește înregistrarea",
   "A keyboard shortcut that works in any app.": "O scurtătură de tastatură care funcționează în orice aplicație.",
-  "Dictation uses this shortcut. Pick a different one.": "Dictarea folosește această scurtătură. Alege alta."
+  "Dictation uses this shortcut. Pick a different one.": "Dictarea folosește această scurtătură. Alege alta.",
+  "in {time}": "peste {time}",
+  "Hide Yogurt when sharing your screen": "Ascunde Yogurt când partajezi ecranul",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Cât timp opțiunea este activă, Yogurt lipsește și din capturile și înregistrările de ecran."
 }

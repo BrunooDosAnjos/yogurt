@@ -1062,5 +1062,8 @@
   "Summary starts after the transcript": "El resumen comienza cuando termina la transcripción",
   "Start or stop recording": "Empezar o detener la grabación",
   "A keyboard shortcut that works in any app.": "Un atajo de teclado que funciona en cualquier app.",
-  "Dictation uses this shortcut. Pick a different one.": "El dictado usa este atajo. Elige otro."
+  "Dictation uses this shortcut. Pick a different one.": "El dictado usa este atajo. Elige otro.",
+  "in {time}": "en {time}",
+  "Hide Yogurt when sharing your screen": "Ocultar Yogurt al compartir la pantalla",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Mientras esté activado, Yogurt tampoco aparece en capturas ni grabaciones de pantalla."
 }

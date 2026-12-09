@@ -1047,5 +1047,8 @@
   "Summary starts after the transcript": "De samenvatting begint na de transcriptie",
   "Start or stop recording": "Opname starten of stoppen",
   "A keyboard shortcut that works in any app.": "Een toetscombinatie die in elke app werkt.",
-  "Dictation uses this shortcut. Pick a different one.": "Dicteren gebruikt deze toetscombinatie. Kies een andere."
+  "Dictation uses this shortcut. Pick a different one.": "Dicteren gebruikt deze toetscombinatie. Kies een andere.",
+  "in {time}": "over {time}",
+  "Hide Yogurt when sharing your screen": "Yogurt verbergen bij het delen van je scherm",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Zolang dit aanstaat, ontbreekt Yogurt ook op screenshots en schermopnames."
 }

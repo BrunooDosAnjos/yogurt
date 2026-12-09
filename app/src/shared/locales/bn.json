@@ -1023,5 +1023,8 @@
   "Summary starts after the transcript": "ট্রান্সক্রিপ্ট সম্পূর্ণ হলে সারাংশ তৈরি শুরু হবে",
   "Start or stop recording": "রেকর্ডিং শুরু বা বন্ধ করুন",
   "A keyboard shortcut that works in any app.": "একটি কীবোর্ড শর্টকাট, যা যেকোনো অ্যাপে কাজ করে।",
-  "Dictation uses this shortcut. Pick a different one.": "ডিকটেশন এই শর্টকাট ব্যবহার করছে। অন্য একটি বেছে নিন।"
+  "Dictation uses this shortcut. Pick a different one.": "ডিকটেশন এই শর্টকাট ব্যবহার করছে। অন্য একটি বেছে নিন।",
+  "in {time}": "{time} পরে",
+  "Hide Yogurt when sharing your screen": "স্ক্রিন শেয়ার করার সময় Yogurt লুকান",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "এটি চালু থাকলে স্ক্রিনশট আর স্ক্রিন রেকর্ডিংয়েও Yogurt দেখা যাবে না।"
 }

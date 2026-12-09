@@ -42,6 +42,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   showInMenuBar?: boolean
   /** Show a meeting title beside the icon or in its tooltip. Defaults on. */
   showNextMeeting?: boolean
+  /** screen sharing, screenshots and recordings leave Yogurt's windows out, and the menu bar names no meeting (windows.ts); off unless turned on */
+  hideWhenSharing?: boolean
   recordingIndicator?: RecordingIndicator
   /** The switch saved by earlier versions. */
   showRecordingPill?: boolean

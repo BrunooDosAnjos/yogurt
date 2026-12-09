@@ -1023,5 +1023,8 @@
   "Summary starts after the transcript": "Az összefoglaló az átirat elkészülte után indul",
   "Start or stop recording": "Felvétel indítása vagy leállítása",
   "A keyboard shortcut that works in any app.": "Billentyűparancs, amely bármelyik appban működik.",
-  "Dictation uses this shortcut. Pick a different one.": "Ezt a billentyűparancsot a diktálás használja. Válassz másikat."
+  "Dictation uses this shortcut. Pick a different one.": "Ezt a billentyűparancsot a diktálás használja. Válassz másikat.",
+  "in {time}": "{time} múlva",
+  "Hide Yogurt when sharing your screen": "Yogurt elrejtése képernyőmegosztáskor",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "Amíg ez be van kapcsolva, a Yogurt a képernyőképeken és képernyőfelvételeken sem látszik."
 }

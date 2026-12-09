@@ -1102,5 +1102,8 @@
   "Summary starts after the transcript": "يبدأ التلخيص بعد اكتمال التفريغ النصي",
   "Start or stop recording": "بدء التسجيل أو إيقافه",
   "A keyboard shortcut that works in any app.": "اختصار لوحة مفاتيح يعمل في أي تطبيق.",
-  "Dictation uses this shortcut. Pick a different one.": "الإملاء الصوتي يستخدم هذا الاختصار. اختر اختصارًا مختلفًا."
+  "Dictation uses this shortcut. Pick a different one.": "الإملاء الصوتي يستخدم هذا الاختصار. اختر اختصارًا مختلفًا.",
+  "in {time}": "بعد {time}",
+  "Hide Yogurt when sharing your screen": "إخفاء Yogurt عند مشاركة الشاشة",
+  "Screenshots and screen recordings also leave Yogurt out while this is on.": "لا تُظهر لقطات الشاشة وتسجيلات الشاشة Yogurt أيضًا ما دام هذا الخيار مفعّلًا."
 }
