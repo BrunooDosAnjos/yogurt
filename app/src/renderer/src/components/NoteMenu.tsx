@@ -58,7 +58,7 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
   }
   const run = (fn: () => void) => { setOpen(false); fn() }
 
-  const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none disabled:opacity-50 disabled:hover:bg-transparent'
+  const row = 'workspace-menu-row'
   return (
     <div ref={root} className="relative">
       <button ref={button} data-testid="note-menu-button" aria-haspopup={rewriteOpen ? "dialog" : "menu"} aria-expanded={!!open || rewriteOpen} aria-label={t('More')} title={t('More')}
@@ -75,7 +75,7 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
       ) : presence.value && (
         <PopupLayer anchor={button}>
         <div ref={mountMenu} key="menu" data-testid="note-menu" {...presence.props} role="menu" data-anchor="end" aria-label={t('More')} onKeyDown={onKey}
-          className="menu-entry w-max min-w-60 max-w-[calc(100vw-32px)] rounded-xl border border-line bg-float p-1.5 shadow-[var(--shadow)]">
+          className="menu-entry workspace-menu">
           {inFolders && folders ? folders(() => { setOpen(false); button.current?.focus() }) : <>
           <RecordingMenuItems actions={recordingActions} close={() => close()} className={row} />
           <button role="menuitem" data-testid="note-rename" onClick={() => run(onRename)} className={row}>
@@ -91,11 +91,11 @@ export function NoteMenu({ recordingActions, onResume, resumeDisabled, transcrip
           {onResume && <button role="menuitem" disabled={resumeDisabled} onClick={() => { close(); onResume() }} className={row}>
             <Mic size={15} aria-hidden="true" className="text-muted" />{t('Resume recording')}
           </button>}
-          {transcription&&<Tooltip.Root disabled={!transcription.reason}><Tooltip.Trigger delay={180} closeOnClick={false} role="menuitem" data-testid="note-transcribe-again" aria-disabled={!!transcription.reason} aria-description={transcription.reason} onClick={()=>{if(!transcription.reason)run(transcription.run)}} className={`${row} whitespace-nowrap aria-disabled:opacity-50 aria-disabled:hover:bg-transparent`}><AudioLines size={15} className="text-muted" aria-hidden="true"/>{t('Transcribe again')}</Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner side="left" sideOffset={6} className="z-[80]"><Tooltip.Popup role="tooltip" className="rounded-md border border-line bg-float px-2 py-1 text-xs text-ink shadow-[var(--shadow)]">{transcription.reason}</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>}
+          {transcription&&<Tooltip.Root disabled={!transcription.reason}><Tooltip.Trigger delay={180} closeOnClick={false} role="menuitem" data-testid="note-transcribe-again" aria-disabled={!!transcription.reason} aria-description={transcription.reason} onClick={()=>{if(!transcription.reason)run(transcription.run)}} className={`${row} whitespace-nowrap`}><AudioLines size={15} className="text-muted" aria-hidden="true"/>{t('Transcribe again')}</Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner side="left" sideOffset={6} className="z-[80]"><Tooltip.Popup role="tooltip" className="rounded-md border border-line bg-float px-2 py-1 text-xs text-ink shadow-[var(--shadow)]">{transcription.reason}</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root>}
           {generation && <Tooltip.Root disabled={!generation.reason}><Tooltip.Trigger delay={180} closeOnClick={false} role="menuitem" data-testid="note-write-again" aria-disabled={!!generation.reason}
             aria-description={generation.reason}
             onClick={() => { if (generation.reason) return; setOpen(false); setRewriteOpen(true) }}
-            className={`${row} whitespace-nowrap aria-disabled:opacity-50 aria-disabled:hover:bg-transparent`}>
+            className={`${row} whitespace-nowrap`}>
             <RotateCcw size={15} aria-hidden="true" className="text-muted" />{generation.label}
           </Tooltip.Trigger>
             <Tooltip.Portal><Tooltip.Positioner side="left" align="center" sideOffset={6} collisionPadding={12} className="z-[80]">

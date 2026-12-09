@@ -295,7 +295,7 @@ it('joins calendar color by id without a grey fallback and keeps the active call
   expect(html).not.toContain('Open calendar')
   const missing = render('granted', { linked: true, event, colors: { other: '#112233' } })
   expect(missing).toContain('class="note-date-color note-date-reveal" data-ready="false"')
-  expect(missing).toContain('<span class="note-date-chip-icon" aria-hidden="true"></span>')
+  expect(missing).toMatch(/<span class="note-date-chip-icon" aria-hidden="true"><svg[^>]*data-icon="CalendarDays"/)
   expect(missing).toContain(`aria-label="Planning, 10 Nov, ${eventTimeRange(at, at + 1_800_000)}"`)
   expect(missing).not.toContain('note-date-chip-dot')
   expect(missing).not.toContain('background-color:var(--muted)')

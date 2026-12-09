@@ -66,6 +66,7 @@ it.each([
     expect(ancestors, id).toBeDefined()
     expect(ancestors.some(node => node.type === PopupLayer), id).toBe(true)
     expect(ancestors.at(-1)!.props.className).not.toMatch(/\babsolute\b/)
+    if (['mic-menu', 'spoken-menu', 'note-menu', 'share-menu'].includes(id)) expect(ancestors.at(-1)!.props.className).toContain('workspace-menu')
   }
 })
 

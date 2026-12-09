@@ -65,7 +65,7 @@ export function People({ m }: { m: Meeting }) {
 
   return (
     <div className="relative">
-      <button ref={chip} data-testid="note-attendees" aria-label={label} aria-haspopup="dialog" aria-expanded={!!open} onClick={e => setOpen(open ? false : e.timeStamp)}
+      <button ref={chip} data-testid="note-attendees" data-empty={!m.attendees.some(p => !same(p.name, me)) || undefined} aria-label={label} aria-haspopup="dialog" aria-expanded={!!open} onClick={e => setOpen(open ? false : e.timeStamp)}
         title={m.attendees.map(a => a.email ? `${a.name} <${a.email}>` : a.name).join(', ') || undefined}
         className="note-chip flex items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] text-muted">
         <span data-testid="note-attendees-summary" className="flex items-center gap-1.5"><Users size={14} aria-hidden="true" /><span>{names}{more > 0 && <> {compactCount(more)}</>}</span></span>

@@ -98,7 +98,7 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
     else if (e.key === 'Tab') { setOpen(false); button.current?.focus() }
   }
 
-  const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none'
+  const row = 'workspace-menu-row'
   const copied = said?.kind === 'copied'
   return (
     <div ref={root} className="relative flex items-center gap-1.5">
@@ -122,9 +122,9 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
       {presence.value && (
         <PopupLayer anchor={button}>
         <div ref={mountMenu} data-testid="share-menu" {...presence.props} role="menu" aria-label={t('Share')} onKeyDown={onMenuKey}
-          className="menu-entry w-60 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)]">
+          className="menu-entry workspace-menu">
           <button ref={(el) => { items.current[0] = el }} role="menuitem" data-testid="share-copy-summary" disabled={!hasEnhanced && !writing}
-            onClick={() => run(() => void copy('notes', 'enhanced'))} className={`${row} disabled:opacity-40`}>
+            onClick={() => run(() => void copy('notes', 'enhanced'))} className={row}>
             <Copy size={15} aria-hidden="true" className="flex-none text-muted" />{t('Copy summary')}
           </button>
           <button ref={(el) => { items.current[1] = el }} role="menuitem" data-testid="share-copy-notes" onClick={() => run(() => void copy('notes', 'mine'))} className={row}>
@@ -133,7 +133,7 @@ export function ShareMenu({ id, shown, status, hasEnhanced, beforeUse }: { id: s
           <button ref={(el) => { items.current[2] = el }} role="menuitem" data-testid="share-copy-transcript" onClick={() => run(() => void copy('transcript'))} className={row}>
             <Copy size={15} aria-hidden="true" className="flex-none text-muted" />{t('Copy transcript')}
           </button>
-          <div role="separator" className="meeting-menu-divider" />
+          <div role="separator" className="workspace-menu-divider" />
           <button ref={(el) => { items.current[3] = el }} role="menuitem" data-testid="share-export" onClick={() => run(() => void save())} className={row}>
             <FileDown size={15} aria-hidden="true" className="text-muted" />{t('Save Markdown…')}
           </button>

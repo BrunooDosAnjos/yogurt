@@ -30,7 +30,7 @@ export function NoteDate({ m }: { m: Meeting }) {
   return <div className="relative note-date-anchor">
     <button ref={chip} title={eventTitle} data-testid="note-date" aria-label={eventTitle ? `${eventTitle}, ${when}` : undefined} aria-haspopup="dialog" aria-expanded={!!open} onClick={e => setOpen(o => o ? false : e.detail > 0 ? 'pointer' : 'keyboard')}
       className="note-chip note-date-chip flex items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] text-muted">
-      {eventTitle && <span className="note-date-chip-icon" aria-hidden="true">{color && <span className="note-date-chip-dot" style={{ backgroundColor: color }} />}</span>}
+      <span className="note-date-chip-icon" aria-hidden="true">{color ? <span className="note-date-chip-dot" style={{ backgroundColor: color }} /> : <CalendarDays size={14} />}</span>
       <span className="note-date-chip-label">
         <span className="note-date-chip-name" dir="auto">{eventTitle ?? date}</span>
         {eventTitle && <span className="note-date-chip-time">, {when}</span>}
