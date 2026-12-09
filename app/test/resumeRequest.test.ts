@@ -115,6 +115,34 @@ it('leaves the recorder in Workspace and has no page-local recording controls', 
   expect(find(tree, NoteMenu)?.props.recordingActions).toBeUndefined()
 })
 
+it.each([false, true])('keeps Resume in the toolbar through Stop, saving and transcription (reduced motion=%s)', async reduced => {
+  motionMode.reduced = reduced
+  meeting = { ...meeting, state: 'recording', endedAt: null }; notes.status = 'idle'
+  await render(); await render()
+  expect(find(tree, 'note-resume')).toBeUndefined()
+  session.stop(meeting.id, true)
+  await render()
+  expect(find(tree, 'note-resume')).toBeDefined()
+  expect(find(tree, TranscriptionControl)?.props.state).toBe('transcribing')
+  for (const state of ['recording', 'stopped'] as const) {
+    meeting = { ...meeting, state, endedAt: state === 'stopped' ? Date.now() : null, stopSavePending: true }
+    meetingChanged(); await render(); await render(); await render()
+    const button = find(tree, 'note-resume')!
+    expect(button).toBeDefined()
+    expect(button.props.disabled).toBe(true)
+    expect(find(tree, 'StartRecording')?.props.resumeBusy).toBe(true)
+    expect(find(tree, TranscriptionControl)?.props.state).toBe('transcribing')
+    expect(find(tree, TranscriptionControl)?.props.leaving).toBe(false)
+    ;(button.props.onClick as () => void)(); await render()
+    expect(resume).not.toHaveBeenCalled()
+  }
+  meeting = { ...meeting, stopSavePending: undefined, transcriptionState: 'transcribing' }
+  notes = { ...notes, status: 'waiting', step: 'transcribing' }
+  meetingChanged(); notesChanged(notes); await render(); await render()
+  expect(find(tree, 'note-resume')?.props.disabled).toBe(false)
+  expect(find(tree, TranscriptionControl)?.props.state).toBe('transcribing')
+})
+
 it.each([false, true])('starts a different reading panel at its top only when switching from deep in the page: %s', async deep => {
   notes = { ...notes, status: 'done', enhanced: 'The summary.', mine: 'My notes.' }
   await render(); await render()

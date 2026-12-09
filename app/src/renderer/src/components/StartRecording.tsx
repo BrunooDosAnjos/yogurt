@@ -15,7 +15,7 @@ import { RecorderContext } from '../recorder'
 
 /** Start or resume from a library destination; main resolves the event's note. */
 export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', resume, resumeBusy = false }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; resume?: ReactNode; resumeBusy?: boolean }) {
-  const [actions, setActions] = useState<HTMLElement | null>(null)
+  const [actions, setActions] = useState<HTMLElement | null>(() => document.getElementById('workspace-actions'))
   const recorder = useContext(RecorderContext)
   const recording = recorder?.view === undefined ? undefined : recorder.recording
   const [starting, setStarting] = useState(false)

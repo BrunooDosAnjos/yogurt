@@ -106,6 +106,7 @@ describe('Go to a meeting day', () => {
 describe('Home Agenda', () => {
   afterEach(() => vi.unstubAllGlobals())
   it('starts shown and restores the chosen layout when Home remounts', () => {
+    vi.stubGlobal('document', { getElementById: () => null })
     const stored = new Map<string, string>()
     const capabilities = { calendar: true }
     vi.stubGlobal('window', {
