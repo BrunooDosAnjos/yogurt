@@ -206,12 +206,14 @@ test('the compact calendar keeps its original type and geometry with distinct se
   } finally { await app.close() }
 })
 
-test('a narrow agenda can scroll the header and the last event into view', async () => {
+test('a short agenda can scroll the header and the last event into view', async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: { ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: mkdtempSync(join(tmpdir(), 'yogurt-agenda-width-')) } })
   try {
     const page = await app.firstWindow()
     await seedAgendaAtNoon(app, page)
-    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2))
+    // A wide window at 2× zoom: Agenda keeps its column but is too short for its header and events.
+    // The default window at 2× (550px) has no room for the column, so Agenda hides there.
+    await page.setViewportSize({ width: 900, height: 380 })
     const agenda = page.getByRole('complementary', { name: 'Agenda' })
     await expect(agenda).toHaveCSS('overflow-y', 'auto')
     const event = agenda.getByTestId('event').last()
