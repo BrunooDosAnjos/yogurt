@@ -103,7 +103,8 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
           {choices.length > 0 && <Menu.Separator className="workspace-menu-divider" />}
           <Menu.Item data-testid="recording-unattached" disabled={busy} onClick={() => void start(null)}><Mic className="flex-none" size={14} aria-hidden="true" />{t('New recording')}</Menu.Item>
           <Menu.Item data-testid="recording-upload" disabled={busy} onClick={() => { setOpen(false); void openAudioUpload(onUploaded) }}><Upload size={14} aria-hidden="true" />{t('Upload a file')}</Menu.Item>
-          {resume && <><Menu.Separator className="workspace-menu-divider" /><MicrophoneSubmenu /></>}
+          <Menu.Separator className="workspace-menu-divider" />
+          <MicrophoneSubmenu />
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>

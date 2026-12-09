@@ -7,6 +7,7 @@ import { StartRecording } from '../src/renderer/src/components/StartRecording'
 import { MicrophoneSubmenu } from '../src/renderer/src/components/MicMenu'
 import { recordingChoices } from '../src/renderer/src/agenda'
 import { toasts } from '../src/renderer/src/components/TrashToast'
+import { setLanguage } from '../src/shared/i18n'
 import type { AgendaEvent, MicsView, WidgetView } from '../src/shared/types'
 
 // Exercise the component's handlers and subscriptions without a browser or Electron.
@@ -70,13 +71,44 @@ beforeEach(async () => {
   } })
   render(); run(hooks.layout[0]); await flush()
 })
-afterEach(() => { cleanups.reverse().forEach(cleanup => cleanup()); vi.useRealTimers(); vi.unstubAllGlobals() })
+afterEach(() => { cleanups.reverse().forEach(cleanup => cleanup()); setLanguage('en'); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 it('mounts Resume into an existing toolbar on its first render, before layout effects measure the swap', () => {
   hooks.values = []; hooks.refs = []
   const tree = render(undefined, undefined, { busy: false, run: vi.fn() })
   expect(find(tree, 'note-resume')).toBeDefined()
   expect(find(tree, 'recording-choices')).toBeDefined()
+})
+
+it.each(['home', 'folder', 'workspace', 'resume'])('ends the %s Record menu with the shared microphone picker after a divider', async destination => {
+  await calendar([event('live')])
+  const tree = render(undefined, destination === 'folder' ? 'reviews' : undefined, destination === 'resume' ? { busy: false, run: vi.fn() } : undefined)
+  const popup = elements(tree).find(el => el.type === Menu.Popup)!
+  const items = elements(popup.props.children as ReactNode)
+  expect(items.at(-1)?.type).toBe(MicrophoneSubmenu)
+  expect(items.at(-2)?.type).toBe(Menu.Separator)
+  expect(find(tree, 'recording-meeting')).toBeDefined()
+  expect(find(tree, 'recording-unattached')).toBeDefined()
+  expect(find(tree, 'recording-upload')).toBeDefined()
+})
+
+it('saves a microphone picked from the home Record menu through the same audio setting', async () => {
+  const tree = await calendar([])
+  const picker = elements(tree).find(el => el.type === MicrophoneSubmenu)!
+  expect(picker).toBeDefined()
+  let choice: string | null = null
+  const devices = [{ id: 'studio', name: 'Studio', isDefault: false }]
+  const setMic = vi.fn(async (id: string | null) => { choice = id; return true })
+  Object.assign(window.yogurt, { audio: { setMic, mics: async () => ({ choice, devices, defaultName: 'Built-in', using: choice ? 'Studio' : 'Built-in' }), onMics: () => vi.fn() } })
+  hooks.values = []; hooks.refs = []
+  const draw = () => { hooks.state = 0; hooks.ref = 0; hooks.effects = []; return (picker.type as typeof MicrophoneSubmenu)(picker.props) }
+  draw(); run(hooks.effects[0]); await flush()
+  const group = () => elements(draw()).find(el => el.type === Menu.RadioGroup)!
+  ;(group().props.onValueChange as (id: string) => void)('studio')
+  await flush()
+  expect(setMic).toHaveBeenCalledExactlyOnceWith('studio')
+  expect(group().props.value).toBe('studio')
+  expect(start).not.toHaveBeenCalled()
 })
 
 it('still acquires the toolbar after a whole Workspace mounts', () => {
@@ -93,7 +125,7 @@ it('keeps the microphone choice controlled, reports a rejected change and stops 
   const mics = vi.fn().mockResolvedValue(view), setMic = vi.fn().mockResolvedValue(true), off = vi.fn()
   Object.assign(window.yogurt, { audio: { mics, setMic, onMics: () => off } })
   hooks.values = []
-  const draw = () => { hooks.state = 0; hooks.effects = []; return MicrophoneSubmenu() }
+  const draw = () => { hooks.state = 0; hooks.ref = 0; hooks.effects = []; return MicrophoneSubmenu() }
   draw()
   const cleanup = hooks.effects[0]()!
   await flush()
@@ -115,6 +147,46 @@ it('keeps the microphone choice controlled, reports a rejected change and stops 
   mics.mockClear()
   await vi.advanceTimersByTimeAsync(3000)
   expect(mics).not.toHaveBeenCalled()
+})
+
+it.each(['en', 'ar'])('keeps custom parent menus open while entering the microphone submenu and returns on the back arrow (%s)', language => {
+  setLanguage(language)
+  const close = vi.fn(), focus = vi.fn(), closeSubmenu = vi.fn(), click = vi.fn()
+  hooks.values = []; hooks.refs = []; hooks.state = 0; hooks.ref = 0
+  const tree = MicrophoneSubmenu({ onClose: close })
+  hooks.refs[0].current = { close: closeSubmenu }
+  hooks.refs[1].current = { focus }
+  const trigger = find(tree, 'recording-mic-choice'), popup = find(tree, 'recording-mic-menu')
+  const key = (element: Element, key: string) => {
+    const event = { key, preventBaseUIHandler: vi.fn(), preventDefault: vi.fn(), stopPropagation: vi.fn(), currentTarget: { click } }
+    ;(element.props.onKeyDown as (e: typeof event) => void)(event)
+    return event
+  }
+  expect(key(trigger, 'ArrowDown').preventBaseUIHandler).toHaveBeenCalledOnce()
+  expect(key(trigger, 'ArrowUp').preventBaseUIHandler).toHaveBeenCalledOnce()
+  key(trigger, language === 'ar' ? 'ArrowLeft' : 'ArrowRight')
+  expect(click).toHaveBeenCalledOnce()
+  expect(key(popup, 'ArrowDown').stopPropagation).toHaveBeenCalledOnce()
+  for (const handler of ['onPointerDown', 'onMouseDown']) {
+    const event = { stopPropagation: vi.fn() }
+    ;(popup.props[handler] as (e: typeof event) => void)(event)
+    expect(event.stopPropagation).toHaveBeenCalledOnce()
+  }
+  key(popup, language === 'ar' ? 'ArrowRight' : 'ArrowLeft')
+  expect(closeSubmenu).toHaveBeenCalledOnce()
+  expect(focus).toHaveBeenCalledOnce()
+  expect(close).not.toHaveBeenCalled()
+  key(popup, 'Tab')
+  expect(close).toHaveBeenCalledOnce()
+})
+
+it.each([false, true])('aligns the microphone label with neighboring icon rows (custom parent: %s)', custom => {
+  hooks.values = []; hooks.refs = []; hooks.state = 0; hooks.ref = 0
+  const trigger = find(MicrophoneSubmenu({ onClose: custom ? vi.fn() : undefined }), 'recording-mic-choice')
+  const markup = renderToStaticMarkup(trigger.props.children as ReactNode)
+  expect(markup).toMatch(/^<svg[^>]+data-icon="Mic"/)
+  expect(markup).toMatch(/aria-hidden="true"/)
+  expect(markup.indexOf('data-icon="Mic"')).toBeLessThan(markup.indexOf('No microphone'))
 })
 
 it('keeps both split halves joined while pressing either half or leaving the menu open', () => {

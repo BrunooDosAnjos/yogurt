@@ -2,7 +2,7 @@ import { usePopoverPresence } from '../motion'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Check, ChevronDown, ChevronRight, Mic, Pause } from './Icons'
 import type { MicsView } from '../../../shared/types'
-import { t } from '../../../shared/i18n'
+import { dirOf, language, t } from '../../../shared/i18n'
 import { Swap } from './Swap'
 import { Menu } from '@base-ui/react/menu'
 import { toasts } from './TrashToast'
@@ -121,9 +121,12 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
   )
 }
 
-/** The same input choice, nested in the idle recorder's action menu. */
-export function MicrophoneSubmenu() {
+/** The same input choice in recorder menus; onClose bridges the custom note and row menus. */
+export function MicrophoneSubmenu({ onClose }: { onClose?: () => void } = {}) {
   const [view, setView] = useState<MicsView>()
+  const actions = useRef<Menu.Root.Actions | null>(null)
+  const trigger = useRef<HTMLElement | null>(null)
+  const mountTrigger = useCallback((element: HTMLElement | null) => { trigger.current = element }, [])
   useEffect(() => {
     let active = true
     const load = () => { void window.yogurt.audio.mics().then(value => { if (active) setView(value) }).catch(() => {}) }
@@ -137,12 +140,25 @@ export function MicrophoneSubmenu() {
       setView(await window.yogurt.audio.mics())
     } catch { toasts.add({ title: t("Yogurt couldn't make that change. Try again.") }) }
   }
-  return <Menu.SubmenuRoot>
-    <Menu.SubmenuTrigger data-testid="recording-mic-choice" className="flex items-center gap-2" aria-label={t('Microphone')}>
-      <span className="min-w-0 flex-1 truncate">{view?.using ?? t('No microphone')}</span><ChevronRight size={14} aria-hidden="true" />
-    </Menu.SubmenuTrigger>
+  const Root = onClose ? Menu.Root : Menu.SubmenuRoot
+  const Trigger = onClose ? Menu.Trigger : Menu.SubmenuTrigger
+  const openKey = dirOf(language()) === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+  return <Root actionsRef={actions} {...(onClose && { modal: false })}>
+    <Trigger ref={mountTrigger} role="menuitem" openOnHover data-submenu="" data-testid="recording-mic-choice" className="flex items-center gap-2" aria-label={t('Microphone')}
+      onKeyDown={onClose ? event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') event.preventBaseUIHandler()
+        else if (event.key === openKey) { event.preventDefault(); event.currentTarget.click() }
+      } : undefined}>
+      <Mic size={15} aria-hidden="true" className="flex-none" /><span className="min-w-0 flex-1 truncate">{view?.using ?? t('No microphone')}</span><ChevronRight size={14} aria-hidden="true" />
+    </Trigger>
     <Menu.Portal><Menu.Positioner side="left" align="start" sideOffset={6} collisionPadding={12} className="ask-menu-positioner">
-      <Menu.Popup data-testid="recording-mic-menu" aria-label={t('Microphone')} className="menu-entry workspace-menu recording-menu">
+      <Menu.Popup data-testid="recording-mic-menu" data-submenu="" aria-label={t('Microphone')} className="menu-entry workspace-menu recording-menu"
+        onPointerDown={onClose ? event => event.stopPropagation() : undefined} onMouseDown={onClose ? event => event.stopPropagation() : undefined}
+        onKeyDown={onClose ? event => {
+          event.stopPropagation()
+          if (event.key === (openKey === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight')) { event.preventDefault(); actions.current?.close(); trigger.current?.focus() }
+          else if (event.key === 'Tab') onClose()
+        } : undefined}>
         <Menu.RadioGroup value={view?.choice ?? ''} onValueChange={value => void choose(value || null)}>
           <Menu.RadioItem value="" disabled={!view} className="flex items-center gap-2">
             <span className="flex-1">{t('Auto')}{view?.defaultName && <small className="block text-muted">{view.defaultName}</small>}</span>
@@ -154,5 +170,5 @@ export function MicrophoneSubmenu() {
         </Menu.RadioGroup>
       </Menu.Popup>
     </Menu.Positioner></Menu.Portal>
-  </Menu.SubmenuRoot>
+  </Root>
 }

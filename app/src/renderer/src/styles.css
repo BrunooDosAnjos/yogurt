@@ -346,6 +346,9 @@ html.widget, html.dictation, .widget-pill[data-illustration] { --pill:#232326;--
 .menu-entry:not([data-motion=instant]) { transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out); }
 .menu-entry:not([data-motion=instant])[data-starting-style] { opacity:0;transform:scale(.97); }
 @starting-style { .menu-entry:not([data-motion=instant]) { opacity:0;transform:scale(.97); } }
+/* Nested menu surfaces stay opaque while the submenu moves into place. */
+.menu-entry[data-submenu]:not([data-ending-style]) { opacity:1;transition-property:transform; }
+.menu-entry:not([data-ending-style]):has([data-submenu][data-popup-open]) { opacity:1;transform:none;transition:none; }
 .menu-entry:not([data-motion=instant])[data-ending-style] { opacity:0;transform:none;transition:opacity var(--dur-micro) var(--ease-out);pointer-events:none; }
 @media (prefers-reduced-motion:reduce) {
   .note-chip { transition:opacity var(--dur-micro) var(--ease-out); }
