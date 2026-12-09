@@ -1086,5 +1086,6 @@
   "Put your words in the field you're typing in.": "Vloží vaše slova do pole, do kterého píšete.",
   "Allow Accessibility to paste into other apps.": "Povolte Zpřístupnění pro vkládání do jiných aplikací.",
   "Restore clipboard": "Obnovit schránku",
-  "After pasting, put back what was on the clipboard.": "Po vložení vrátí do schránky její původní obsah."
+  "After pasting, put back what was on the clipboard.": "Po vložení vrátí do schránky její původní obsah.",
+  "Summary starts after the transcript": "Shrnutí začne po dokončení přepisu"
 }

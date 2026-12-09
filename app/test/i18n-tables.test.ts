@@ -39,8 +39,7 @@ it('translates the app location choice and removes the old Mac toggle labels', (
   }
 })
 
-it('translates the summary waiting label in every locale', () => {
-  const key = 'Reading the transcript…'
+it.each(['Reading the transcript…', 'Summary starts after the transcript'])('translates the summary waiting label in every locale (%s)', key => {
   expect(keys).toContain(key)
   for (const { id } of LOCALES) {
     expect(load(id)[key]).toBeTypeOf('string')

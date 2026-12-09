@@ -1051,5 +1051,6 @@
   "Put your words in the field you're typing in.": "Lisää sanasi kenttään, johon kirjoitat.",
   "Allow Accessibility to paste into other apps.": "Salli Käyttöapu, jotta voit liittää muihin appeihin.",
   "Restore clipboard": "Palauta leikepöytä",
-  "After pasting, put back what was on the clipboard.": "Palauta leikepöydän aiempi sisältö liittämisen jälkeen."
+  "After pasting, put back what was on the clipboard.": "Palauta leikepöydän aiempi sisältö liittämisen jälkeen.",
+  "Summary starts after the transcript": "Yhteenvedon teko alkaa litteroinnin jälkeen"
 }

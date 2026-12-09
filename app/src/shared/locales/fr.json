@@ -1063,5 +1063,6 @@
   "Put your words in the field you're typing in.": "Insère vos mots dans le champ où vous écrivez.",
   "Allow Accessibility to paste into other apps.": "Autorisez l’accessibilité pour coller dans d’autres apps.",
   "Restore clipboard": "Restaurer le presse-papiers",
-  "After pasting, put back what was on the clipboard.": "Après le collage, remet le contenu précédent du presse-papiers."
+  "After pasting, put back what was on the clipboard.": "Après le collage, remet le contenu précédent du presse-papiers.",
+  "Summary starts after the transcript": "Le résumé commence une fois la transcription terminée"
 }

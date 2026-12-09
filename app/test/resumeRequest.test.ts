@@ -59,7 +59,7 @@ async function render() {
 function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeof ManualSummary | typeof TranscriptionControl | typeof SpokenMenu): ReactElement<Record<string, unknown>> | undefined {
   if (Array.isArray(node)) return node.map(child => find(child, id)).find(Boolean)
   if (!isValidElement<Record<string, unknown>>(node)) return
-  return node.type === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find([node.props.children, node.props.resume] as ReactNode, id)
+  return node.type === id || typeof node.type === 'function' && node.type.name === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find([node.props.children, node.props.resume] as ReactNode, id)
 }
 beforeEach(() => {
   motionMode.reduced = true
@@ -287,8 +287,10 @@ it('after Stop the page moves once, to Summary; Transcribing… then Summarizing
   expect(find(find(tree, 'note-topbar'), TranscriptionControl)).toBe(find(tree, TranscriptionControl))
   expect(html(TranscriptionControl)).toContain('Transcribing…')
   expect(html(TranscriptionControl)).toContain('summary-stop-square')
-  // main's waiting state on the Summary side, saying Transcribing…; nothing on the Transcript tab to watch
-  expect(html('note-summary-tab')).toContain('summary-writing-mark')
+  // All three surfaces follow the same step; waiting for speakers does not look like summary generation.
+  expect(html('note-summary-tab')).not.toContain('summary-writing-mark')
+  expect(find(tree, 'Enhanced')!.props.presentation).toBe('transcribing')
+  expect(find(tree, 'NoteReadingPane')!.props.generating).toBe(false)
   expect(find(tree, 'note-summary-tab')!.props['aria-describedby']).toBe('note-summary-phase')
   expect(find(tree, 'note-summary-phase')!.props.children).toBe('Transcribing…')
   expect(html('note-transcript-toggle')).not.toContain('summary-writing-mark')
@@ -304,7 +306,9 @@ it('after Stop the page moves once, to Summary; Transcribing… then Summarizing
   expect(html(TranscriptionControl)).toContain('Summarizing…')
   expect(find(tree, 'note-resume')!.props['aria-label']).toBe('Resume recording')
   expect(html('note-summary-tab')).toContain('summary-writing-mark')
-  expect(find(tree, 'note-summary-phase')!.props.children).toBe('Preparing…')
+  expect(find(tree, 'note-summary-phase')!.props.children).toBe('Summarizing…')
+  expect(find(tree, 'Enhanced')!.props.presentation).toBe('waiting')
+  expect(find(tree, 'NoteReadingPane')!.props.generating).toBe(true)
   expect(find(tree, NoteMenu)?.props.generation).toMatchObject({ reason: 'Writing the summary' })
   await step({ status: 'writing', draft: '## Plan' })
   await step({ status: 'done', enhanced: '## Plan\n- Ship Tuesday', draft: '' })
@@ -436,7 +440,7 @@ it.each(['waiting', 'writing', 'failed', 'empty', 'stopped', 'done'] as const)('
   expect(summary.props['aria-describedby']).toBe(busy ? 'note-summary-phase' : undefined)
   const phase = find(tree, 'note-summary-phase')
   expect(phase?.props.hidden).toBe(busy ? true : undefined)
-  expect(phase?.props.children).toBe(status === 'waiting' ? 'Preparing…' : status === 'writing' ? 'Writing the summary' : undefined)
+  expect(phase?.props.children).toBe(busy ? 'Summarizing…' : undefined)
   expect(renderToStaticMarkup(summary).includes('summary-writing-mark')).toBe(busy)
   ;(button.props.onClick as () => void)()
   await render(); await render()

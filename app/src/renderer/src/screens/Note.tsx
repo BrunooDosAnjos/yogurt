@@ -122,7 +122,6 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const [viewState, setView] = useState<'mine' | 'enhanced'>(() => readingViews.get(id)?.view ?? 'mine')
   const [finishRequested, requestFinish] = useState(false)
   const reducedMotion = useReducedMotion()
-  const summaryState = useSummaryPresentation(notes, reducedMotion)
   const waitingForTranscript = !!m?.transcriptionDeferred && !!m.transcriptionPending
   const manualSummary = !!m?.summaryManual && !m.transcriptionPending && (hasTranscript || !!notes?.mine.trim())
   const hasEnhanced = m?.id === id && m.state !== 'prepared' && m.state !== 'recording' && !!notes && (notes.status !== 'idle' || manualSummary)
@@ -329,6 +328,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const transcribing = transcriptionBusy(m?.transcriptionState)
   const processing: TranscriptionState | 'summarizing' | null = m?.trashedAt == null && (transcribing || finishingTranscript || finishing || stoppedHere && recording || summaryRunning)
     ? transcribing ? m!.transcriptionState! : !finishingTranscript && !finishing && !recording && summaryRunning ? 'summarizing' : 'transcribing' : null
+  const summaryState = useSummaryPresentation(notes, reducedMotion, !!processing && processing !== 'summarizing')
   const status = usePopoverPresence(processing, !reducedMotion, motion.surface)
   const statusShown = useRef<boolean>(undefined), statusArrived = useRef(false)
   if (m && notes) {
@@ -493,13 +493,13 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
               {t('My notes')}
             </button>
             {hasEnhanced && <button ref={summaryButton} id="note-summary-tab" data-testid="note-summary-tab" role="tab" aria-selected={primary === 'notes' && shown === 'enhanced'} aria-controls="note-notes-panel"
-              aria-describedby={summaryPending ? 'note-summary-phase' : undefined}
+              aria-describedby={processing ? 'note-summary-phase' : undefined}
               tabIndex={primary === 'notes' && shown === 'enhanced' ? 0 : -1} onKeyDown={primaryKey}
               onClick={(e) => pickTab('notes', 'enhanced', e.detail > 0)}>
-              {t('Summary')}{summaryPending && <span className="summary-writing-mark" aria-hidden="true" />}
+              {t('Summary')}{processing === 'summarizing' && <span className="summary-writing-mark" aria-hidden="true" />}
             </button>}
             </div>
-            {hasEnhanced && summaryPending && <span id="note-summary-phase" hidden>{finishingTranscript ? t('Transcribing…') : notes.status === 'waiting' ? t('Preparing…') : t('Writing the summary')}</span>}
+            {hasEnhanced && processing && <span id="note-summary-phase" hidden>{processing === 'summarizing' ? t('Summarizing…') : t('Transcribing…')}</span>}
             {primary === 'transcript' && <div className="note-primary-tools">{!trashed && <SpokenMenu />}<div ref={setTranscriptToolbar} className="note-transcript-tools" /></div>}
             <span data-testid="note-tab-indicator" className="note-tab-indicator" aria-hidden="true" />
           </div>
@@ -627,6 +627,7 @@ function Enhanced({ notes, presentation, disabled, onChange, onBlur, onRetry, fo
   useLayoutEffect(() => { if (!handoff) height.current = surface.current?.offsetHeight ?? 0 }, [handoff, rewriting, notes.enhanced])
   // Warm the normal unroll and ink during the fade, so the first words are ready at the handoff.
   const draft = useSmoothText(writing ? notes.draft : '', writing, { minCommitMs: 32 })
+  if (presentation === 'transcribing') return <SummaryWaiting transcribing />
   if (presentation === 'failed') {
     return (
       <InlineError testId="note-enhanced-failed">

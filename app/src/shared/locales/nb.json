@@ -1045,5 +1045,6 @@
   "Put your words in the field you're typing in.": "Setter ordene dine inn i feltet du skriver i.",
   "Allow Accessibility to paste into other apps.": "Tillat Tilgjengelighet for å lime inn i andre apper.",
   "Restore clipboard": "Gjenopprett utklippstavlen",
-  "After pasting, put back what was on the clipboard.": "Sett tilbake det forrige innholdet på utklippstavlen etter innliming."
+  "After pasting, put back what was on the clipboard.": "Sett tilbake det forrige innholdet på utklippstavlen etter innliming.",
+  "Summary starts after the transcript": "Oppsummeringen starter når transkripsjonen er ferdig"
 }

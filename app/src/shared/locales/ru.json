@@ -1083,5 +1083,6 @@
   "Put your words in the field you're typing in.": "Вставляет ваши слова в поле, в котором вы печатаете.",
   "Allow Accessibility to paste into other apps.": "Разрешите универсальный доступ для вставки в другие приложения.",
   "Restore clipboard": "Восстанавливать буфер обмена",
-  "After pasting, put back what was on the clipboard.": "После вставки возвращает прежнее содержимое буфера обмена."
+  "After pasting, put back what was on the clipboard.": "После вставки возвращает прежнее содержимое буфера обмена.",
+  "Summary starts after the transcript": "Создание сводки начнётся после расшифровки"
 }
