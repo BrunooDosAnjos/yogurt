@@ -764,7 +764,7 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-footer>.transcript-player-dock { bottom:64px;background:transparent; }
 .note-floating-ask { anchor-name:--note-ask;position:fixed;inset-inline-end:24px;bottom:18px;z-index:60;pointer-events:auto; }
 .note-floating-ask:has(>.chat-trigger[aria-expanded=true]) { pointer-events:none; }
-.note-floating-ask>.chat-trigger { height:40px;padding-inline:12px;box-shadow:var(--shadow-soft); }
+.note-floating-ask>.chat-trigger { height:40px;padding-inline:12px; }
 .chat-trigger kbd { margin-inline-start:6px;font-family:inherit;font-size:11px;font-weight:400;color:var(--muted); }
 .note-footer>[data-testid=note-stop-unsaved] { max-width:min(760px,calc(100% - 48px));margin-inline:auto; }
 .note-record-hint { display:flex;align-items:flex-start;justify-content:center;gap:7px;max-width:760px;margin:8px auto 0;padding-inline:24px;font-size:12px;line-height:18px;color:var(--written); }
@@ -1151,6 +1151,13 @@ html:not(.widget) button:focus-visible, html:not(.widget) input:focus-visible { 
 .workspace-button { border-color:var(--line);background:var(--float);color:var(--ink);font-weight:500; }
 .ghost-btn:hover:not(:disabled),.ghost-btn:is(:where([aria-haspopup])[aria-expanded=true],[aria-pressed=true]):not(:disabled),.workspace-button:not(.primary):hover:not(:disabled) { color:var(--ink);background:var(--control-hover); }
 .ghost-btn:active:not(:disabled),.workspace-button:not(.primary):active:not(:disabled) { background:var(--control-pressed); }
+/* Ask Yogurt floats: a pill with a hairline border and a clear shadow, lighter than the bubbles in dark, so it reads as a control, not one more bubble */
+.note-floating-ask>.chat-trigger { border-radius:999px;border-color:var(--line);background:var(--float);box-shadow:0 6px 20px #17171A1F,0 1px 3px #17171A14; }
+@media (prefers-color-scheme: dark) {
+  .note-floating-ask>.chat-trigger { border-color:#FFFFFF1A;background:#3D3D41;box-shadow:inset 0 1px 0 #FFFFFF0D,0 8px 24px #00000066,0 1px 3px #00000040; }
+  .note-floating-ask>.chat-trigger:hover:not(:disabled) { background:#46464A; }
+  .note-floating-ask>.chat-trigger:active:not(:disabled) { background:#4D4D52; }
+}
 .text-action:disabled,.ghost-btn:disabled,.workspace-button:disabled { opacity:.45;cursor:default; }
 .text-action:focus-visible,.ghost-btn:focus-visible,.workspace-button:focus-visible { outline:2px solid var(--focus);outline-offset:2px; }
 .workspace-icon { width:28px;height:28px;padding:0; }
