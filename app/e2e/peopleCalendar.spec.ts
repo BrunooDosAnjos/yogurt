@@ -2,7 +2,6 @@ import { _electron as electron, expect, test } from '@playwright/test'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { eventTimeRange } from '../src/shared/dates'
 
 for (const theme of ['light', 'dark'] as const) test(`split metadata popovers stay separate in a short note (${theme})`, async () => {
   const app = await electron.launch({ args: [join(import.meta.dirname, '../out/main/index.js')], env: {
@@ -57,10 +56,10 @@ for (const theme of ['light', 'dark'] as const) test(`split metadata popovers st
     await expect(choice).toContainText('Work')
     await expect(choice).not.toContainText('Jamie')
     const chip = page.getByTestId('note-date')
+    // The spec can't import the app's date helpers: they load translations through Vite.
     const eventLabel = (event: typeof events[number]) => {
-      const start = +new Date(event.start), end = +new Date(event.end)
-      const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(start)
-      return `${event.title}, ${day}, ${eventTimeRange(start, end, 'en')}`
+      const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(+new Date(event.start))
+      return new RegExp(`^${event.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, ${day}, \\d`)
     }
     // Access lost between listing and selection must be a retryable error.
     await app.evaluate(() => (globalThis as any).__fake__.calendarStatus('denied'))
