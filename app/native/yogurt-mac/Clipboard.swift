@@ -14,14 +14,16 @@ enum DictationTarget {
 
     static func classify(secureInput: Bool, trusted: Bool, focused: () -> Self?) -> Self {
         if secureInput { return .protected }
-        guard trusted else { return .copyOnly }
-        // Electron apps and terminals don't report an editable field over AX (#278): paste unless it's a password field
-        return focused() == .protected ? .protected : .editable
+        // Terminals and some web views cannot report focus; secure input still takes precedence.
+        return trusted ? focused() ?? .editable : .copyOnly
     }
 
-    static func control(role: String, subrole: String?, canEdit: () -> Bool) -> Self {
+    static func control(role: String, subrole: String?, canEdit: () -> Bool?) -> Self? {
         if role == kAXSecureTextFieldSubrole || subrole == kAXSecureTextFieldSubrole { return .protected }
-        return canEdit() ? .editable : .copyOnly
+        if let editable = canEdit() { return editable ? .editable : .copyOnly }
+        if [kAXButtonRole, kAXCheckBoxRole, kAXRadioButtonRole, kAXPopUpButtonRole,
+            kAXMenuItemRole, kAXSliderRole, kAXStaticTextRole].contains(role) { return .copyOnly }
+        return nil
     }
 
     private static func focusedControl() -> Self? {
@@ -35,9 +37,10 @@ enum DictationTarget {
         func attribute(_ name: String, _ value: inout CFTypeRef?) -> AXError {
             AXUIElementCopyAttributeValue(field, name as CFString, &value)
         }
-        func writable(_ name: String) -> Bool {
+        func writable(_ name: String) -> Bool? {
             var settable = DarwinBoolean(false)
-            return AXUIElementIsAttributeSettable(field, name as CFString, &settable) == .success && settable.boolValue
+            guard AXUIElementIsAttributeSettable(field, name as CFString, &settable) == .success else { return nil }
+            return settable.boolValue
         }
         var role: CFTypeRef?, subrole: CFTypeRef?, enabled: CFTypeRef?, editable: CFTypeRef?
         let roleStatus = attribute(kAXRoleAttribute, &role)
@@ -50,7 +53,9 @@ enum DictationTarget {
             if attribute(kAXEnabledAttribute, &enabled) == .success && enabled as? Bool == false { return false }
             if attribute(kAXIsEditableAttribute, &editable) == .success, let editable = editable as? Bool { return editable }
             let textRole = [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role)
-            return writable(kAXSelectedTextAttribute) || (textRole && writable(kAXValueAttribute))
+            let selection = writable(kAXSelectedTextAttribute), value = textRole ? writable(kAXValueAttribute) : nil
+            if selection == true || value == true { return true }
+            return textRole && selection == false && value == false ? false : nil
         }
     }
 }
