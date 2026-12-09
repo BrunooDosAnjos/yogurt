@@ -2,7 +2,8 @@
 // Internet Accounts) through EventKit, and which apps are using the microphone (Core Audio, macOS 14+).
 // Prints JSON; errors go to stderr with exit 1.
 //   yogurt-mac display-notch         → active built-in camera housing in screen-local points, or {}
-//   yogurt-mac dictation-deliver paste|copy|copy-only [restore] → reads JSON text, checks focus, then waits for commit before writing
+//   yogurt-mac dictation-deliver paste|copy|copy-only [restore] → reads JSON text, checks focus, then waits for commit before writing;
+//                                    prints pasted the moment its paste is sent, before putting the old clipboard back
 //   yogurt-mac dictation-sound start|done  → plays the system cue and exits when it ends
 //   yogurt-mac computer-name         → {"name":string}: the name in System Settings, or empty if unavailable
 //   yogurt-mac calendar-status       → {"status":"granted"|"denied"|"notDetermined"}

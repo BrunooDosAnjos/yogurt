@@ -502,6 +502,18 @@ describe('a dictation', () => {
     s.cancel()
   })
 
+  // the words were in the field while the pill still spun and the sound had yet to play (Eric, 12-09)
+  it('goes, with its done sound, the moment the words land; keeping them and model work come after', async () => {
+    const { d } = make()
+    let shownAtEnd: boolean | undefined
+    const s = createDictation({ ...d, active: on => { if (!on) shownAtEnd = !d.hide.mock.calls.length } })
+    s.press(); s.release(); s.audio(second()); s.press()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(d.hide).toHaveBeenCalledBefore(d.save)
+    expect(d.doneSound).toHaveBeenCalledBefore(d.save)
+    expect(shownAtEnd).toBe(false)
+  })
+
   it('retains history and reports a real clipboard failure without claiming Copied', async () => {
     const { d, s } = make({ paste: async () => 'failed' })
     s.press(); s.release(); s.audio(second()); s.press()

@@ -118,17 +118,23 @@ export function createDictation(d: {
       // The target can paint the words before the native paste helper returns.
       d.send({ state: 'pasting' })
     }).catch(() => 'failed' as const)
+    const deliveredIn = Date.now() - deliverFrom
+    // The words are in: the pill and the done sound go at once, and the rest (Recent, the log, model work, the helper
+    // putting the old clipboard back) follows unseen. A replaced take leaves the pill, the microphone and the sounds
+    // to the one listening now.
+    if (run === r) {
+      if (typed === 'failed') { end(r); note('clipboard') }
+      else {
+        d.hide()
+        if (typed === 'pasted' || typed === 'copied') d.doneSound()
+        end(r)
+      }
+    }
     // kept after delivery, so words meant for a password field are never in history; kept when delivery failed, so
     // they can be copied again from there
     if (typed !== 'secure' && keepable) keep(text, ms)
     // where a slow dictation's time went (a summary being written alongside made it lag, 12-07): numbers only
-    console.info(`DICTATION took ${ms} ms of audio: read ${deliverFrom - readFrom} ms, delivered in ${Date.now() - deliverFrom} ms (${typed})`)
-    // a replaced take leaves the pill, the microphone and the sounds to the one listening now
-    if (run !== r) return
-    end(r)
-    if (typed === 'failed') { note('clipboard'); return }
-    d.hide()
-    if (typed === 'pasted' || typed === 'copied') d.doneSound()
+    console.info(`DICTATION took ${ms} ms of audio: read ${deliverFrom - readFrom} ms, delivered in ${deliveredIn} ms (${typed})`)
   }
 
   const cancel = () => {
