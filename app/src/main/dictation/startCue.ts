@@ -33,6 +33,14 @@ function systemStartCue(): Float32Array | null {
   return reference
 }
 
+/** Purr's length: the Mac plays it when the start cue file is missing */
+const PURR_MS = 760
+
+/** How long the start cue plays: the file that plays, read whole (the helper waits for its end). */
+export function startCueMs(cue = systemStartCue()): number {
+  return cue?.length ? Math.ceil(cue.length * 1000 / RATE) : PURR_MS
+}
+
 function findEcho(samples: Float32Array, expected: number, cue: Float32Array, span: number) {
   const min = Math.max(expected - RATE / 10, -cue.length), max = Math.min(expected + RATE, samples.length)
   let best = 0.85 ** 2, match: { onset: number; gain: number } | undefined

@@ -5,7 +5,7 @@ import { vadModelPath } from '../src/main/asr/server'
 import { readWav } from '../src/main/asr/speedCheck'
 import { duckPurr, findPurr, outsidePurr } from '../src/main/dictation/purr'
 import { hasDictationSpeech } from '../src/main/dictation/speech'
-import { removeStartCue } from '../src/main/dictation/startCue'
+import { removeStartCue, startCueMs } from '../src/main/dictation/startCue'
 
 it('removes the full start cue without cutting the word spoken over it', () => {
   let seed = 713
@@ -25,6 +25,12 @@ it('removes the full start cue without cutting the word spoken over it', () => {
     expect(mic).toHaveLength(speech.length)
     expect(mic.reduce((max, x, i) => Math.max(max, Math.abs(x - speech[i])), 0)).toBeLessThan(0.003)
   }
+})
+
+it('holds the meter for as long as the start cue file plays, or for Purr when there is none', () => {
+  expect(startCueMs(new Float32Array(16000 * 0.36))).toBe(360)
+  expect(startCueMs(new Float32Array(14983))).toBe(937)
+  expect(startCueMs(null)).toBe(760)
 })
 
 it('matches a delayed cue on the mic, including when capture missed its first burst', () => {

@@ -206,6 +206,33 @@ it('opens the mic at the shortcut and retains the first samples while the start 
   service.stop()
 })
 
+// the pill was up, ready to record, while the start sound still played: nobody knew when to talk (12-09)
+it('says it is listening only once the start sound is over, with the microphone open from the press', async () => {
+  const { service, call, press, audio, read } = soundFixture()
+  let over!: () => void
+  ipc.sound.mockImplementationOnce(() => new Promise(resolve => { over = resolve }))
+  ipc.paste.mockResolvedValue('pasted')
+  press(); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.send).toHaveBeenCalledWith('dictation:listen', undefined)
+  expect(ipc.send).not.toHaveBeenCalledWith('dictation:view', { state: 'listening' })
+  call('ready', contents) // the pill's page loading meanwhile doesn't show it early either
+  expect(ipc.send).not.toHaveBeenCalledWith('dictation:view', { state: 'listening' })
+  audio(0.5) // talking over the cue is kept
+  over(); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.send).toHaveBeenCalledWith('dictation:view', { state: 'listening' })
+  press(); await vi.advanceTimersByTimeAsync(0)
+  expect(read.mock.calls[0][0].every((sample: number) => sample === 0.5)).toBe(true)
+  service.stop()
+
+  // no start sound: it says so at once
+  const quiet = soundFixture()
+  await quiet.call('set', {}, { playSounds: false })
+  ipc.send.mockClear()
+  quiet.press(); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.send).toHaveBeenCalledWith('dictation:view', { state: 'listening' })
+  quiet.service.stop()
+})
+
 it('a sleep or a screen lock ends a dictation that is listening', async () => {
   for (const event of ['suspend', 'lock-screen']) {
     const { service, press, read } = soundFixture()
@@ -285,8 +312,9 @@ it('the shortcut opens the next dictation at once while the last one is still be
   expect(read).toHaveBeenCalledOnce()
   ipc.send.mockClear()
   press()
-  expect(ipc.send).toHaveBeenCalledWith('dictation:view', { state: 'listening' })
   expect(ipc.send).toHaveBeenCalledWith('dictation:listen', undefined)
+  await vi.advanceTimersByTimeAsync(0) // the start sound plays first
+  expect(ipc.send).toHaveBeenCalledWith('dictation:view', { state: 'listening' })
   // the old words come quickly: typed, ahead of the new take's
   late('old words'); await vi.advanceTimersByTimeAsync(0)
   expect(ipc.paste).toHaveBeenCalledExactlyOnceWith('old words', expect.any(AbortSignal), expect.any(Function), { pasteAutomatically: true, restoreClipboard: false })
@@ -311,6 +339,8 @@ it('Fn opens the next dictation at once while the last one is still being read',
   expect(read).toHaveBeenCalledOnce()
   ipc.send.mockClear()
   fn('down')
+  expect(ipc.send).toHaveBeenCalledWith('dictation:listen', undefined)
+  await vi.advanceTimersByTimeAsync(0) // the start sound plays first
   expect(ipc.send).toHaveBeenCalledWith('dictation:view', { state: 'listening' })
   fn('up'); await vi.advanceTimersByTimeAsync(0); speak()
   // the old words come late, and its start cue was never heard (it may have started in a password field): dropped

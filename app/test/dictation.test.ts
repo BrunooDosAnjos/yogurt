@@ -406,16 +406,22 @@ describe('a dictation', () => {
     expect(active.mock.calls).toEqual([[true], [false], [true], [false]])
   })
 
-  it('the meter stays flat for Yogurt\'s own start sound, and moves again right after it', () => {
-    const { d, s } = make()
-    const signal = s.press()!
-    s.startCueRequested(5000, signal)
-    const loud = () => new Float32Array(1600).fill(0.4)
-    s.audio(loud(), 5100)
-    expect(d.level.mock.lastCall![0].me).toBe(0)
-    s.audio(loud(), 5900)
-    expect(d.level.mock.lastCall![0].me).toBeGreaterThan(0)
-    s.cancel()
+  it('the meter stays flat for as long as Yogurt\'s own start sound plays, and moves again right after it', () => {
+    const length = vi.spyOn(startCue, 'startCueMs').mockReturnValue(360)
+    try {
+      const { d, s } = make()
+      const signal = s.press()!
+      s.startCueRequested(5000, signal)
+      const loud = () => new Float32Array(1600).fill(0.4)
+      s.audio(loud(), 5100)
+      expect(d.level.mock.lastCall![0].me).toBe(0)
+      // 100 ms of audio from 5250: it overlaps the end of the cue
+      s.audio(loud(), 5250)
+      expect(d.level.mock.lastCall![0].me).toBe(0)
+      s.audio(loud(), 5370)
+      expect(d.level.mock.lastCall![0].me).toBeGreaterThan(0)
+      s.cancel()
+    } finally { length.mockRestore() }
   })
 
   it('aligns the fallback Purr to the microphone and gives Silero and transcription their own audio', async () => {
