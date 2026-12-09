@@ -22,6 +22,8 @@ const run = (exe, args, env = {}) => spawnSync(exe, args, { encoding: 'utf8', ti
 
 for (const name of ['yogurt-audio', 'yogurt-system', 'yogurt-mcp']) check(existsSync(bin(name)), `${name} is installed`, bin(name))
 check(existsSync(join(a.resources, 'dict', 'words')), 'the word list is installed')
+// dictation's start and done sounds: without them yogurt-system plays the system's sounds instead
+check(['start', 'done'].every((cue) => existsSync(join(a.resources, 'sounds', `dictation-${cue}.wav`))), "dictation's sounds are installed")
 // Linux: the notes engine's allocator shim (#32)
 if (process.platform === 'linux') check(existsSync(bin('libyogurt-bigalloc.so')), 'the notes engine\'s allocator shim is installed', bin('libyogurt-bigalloc.so'))
 if (!a['no-whisper']) {
