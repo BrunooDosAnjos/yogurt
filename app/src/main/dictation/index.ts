@@ -15,6 +15,8 @@ import { playDictationSound } from './sound'
 // A 41 × 30 capsule with four transparent pixels on each side.
 const W = 49, H = 38
 const RECOVERY_W = 520, RECOVERY_H = 132
+/** the longest the start sound waits for the pill's first frame: a page still loading sends none */
+const FIRST_FRAME_CAP_MS = 150
 
 /**
  * Dictation (Settings → Dictation, off until turned on): a shortcut starts capture and a level meter, and the next press types the final words. Mac and Windows; never Linux.
@@ -41,6 +43,9 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
   let micRequest: AbortSignal | undefined
   let cue: AbortController | undefined
   let quiet = Promise.resolve()
+  /** settles once the pill shown last is on screen (its page painted it, or FIRST_FRAME_CAP_MS): the start sound waits for it */
+  let onScreen = Promise.resolve()
+  let painted = () => {}
 
   const conf = () => {
     const s = loadSettings(d.settingsFile)
@@ -84,13 +89,13 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
       y: workArea.y + Math.max(0, workArea.height - height - 34), width, height })
   }
 
-  /** settles once the sound is over (at once without one) */
-  const play = (which: 'start' | 'done', started?: (at: number) => void) => {
+  /** settles once the sound is over (at once without one); it starts once `after` settles */
+  const play = (which: 'start' | 'done', started?: (at: number) => void, after?: Promise<void>) => {
     cue?.abort()
     if (!conf().playSounds || isFake()) return Promise.resolve()
     const controller = cue = new AbortController()
     // Serialize only the sounds. Capture starts independently, including on a quick restart.
-    return quiet = quiet.then(() => playDictationSound(which, controller.signal, started)).catch(() => {})
+    return quiet = quiet.then(() => after).then(() => playDictationSound(which, controller.signal, started)).catch(() => {})
   }
   const transfer = createDictationClipboard()
   const session = createDictation({
@@ -107,9 +112,15 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
     },
     show() {
       const w = pill()
-      // blank until the start sound is over (send), whatever the pill said last
+      // An empty capsule until the start sound is over (send), whatever the pill said last. The sound waits for its first
+      // frame: played at once, it was over before the pill was seen (12-09).
       cueing = true
-      send('dictation:view', { state: 'hidden' })
+      painted() // the last press's wait, if its frame never came: that sound was called off
+      onScreen = new Promise(resolve => {
+        const cap = setTimeout(resolve, FIRST_FRAME_CAP_MS)
+        painted = () => { clearTimeout(cap); resolve() }
+      })
+      send('dictation:view', { state: 'starting' })
       // the screen the person is working on (the mouse is there), a little above the bottom
       workArea = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
       fit(W, H)
@@ -132,7 +143,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
         if (!granted) { session.fail('microphone-blocked'); return }
         listening = true
         send('dictation:listen')
-        void play('start', process.platform === 'darwin' ? at => session.startCueRequested(at, signal) : undefined).then(() => {
+        void play('start', process.platform === 'darwin' ? at => session.startCueRequested(at, signal) : undefined, onScreen).then(() => {
           if (micRequest !== signal || !cueing) return
           cueing = false
           if (latest) send('dictation:view', latest)
@@ -281,9 +292,11 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
   })
   ipcMain.on('dictation:ready', (event) => {
     if (event.sender !== win?.webContents) return
-    if (latest && !cueing) send('dictation:view', latest)
+    if (cueing) send('dictation:view', { state: 'starting' })
+    else if (latest) send('dictation:view', latest)
     if (listening) send('dictation:listen')
   })
+  ipcMain.on('dictation:painted', (event) => { if (event.sender === win?.webContents) painted() })
   ipcMain.on('dictation:size', (event, problem, width, height) => {
     if (event.sender !== win?.webContents || latest?.state !== 'error' || latest.problem !== problem) return
     if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) fit(width, height)

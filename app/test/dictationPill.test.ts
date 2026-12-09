@@ -15,6 +15,16 @@ it('shows the live wave while listening and clears the contents when hidden', ()
   expect(pill({ state: 'hidden' })).toBe('')
 })
 
+it('is an empty capsule the size of the listening one while the start sound plays: on screen, but not ready yet', () => {
+  const html = pill({ state: 'starting' })
+  expect(html).toContain('widget-pill dictation-capsule')
+  expect(html).toContain('data-state="starting"') // the bars stay out of sight until it listens (styles.css)
+  expect(html).toContain('dictation-wave')
+  expect(html).not.toContain('data-icon="LoaderCircle"')
+  expect(html).not.toContain('aria-label')
+  expect(html.replace(/<[^>]*>/g, '')).toBe('')
+})
+
 it('cross-fades the live meter to the reduced-motion-aware setup spinner through delivery', () => {
   for (const state of ['finishing', 'pasting'] as const) {
     const html = pill({ state })
