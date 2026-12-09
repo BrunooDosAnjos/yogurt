@@ -748,7 +748,7 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .note-footer:has(> :not(.note-floating-ask,.sr-only,.mic-pending-status,.transcript-player-dock,.note-latest,[data-testid=transcript-latest],[data-testid=transcript-follow],[hidden])) { padding-bottom:72px; }
 .note-footer> :not(.note-floating-ask,.sr-only) { pointer-events:auto;background:var(--bg); }
 .note-footer>.transcript-player-dock { bottom:64px;background:transparent; }
-.note-floating-ask { anchor-name:--note-ask;position:absolute;inset-inline-end:24px;bottom:18px;pointer-events:auto; }
+.note-floating-ask { anchor-name:--note-ask;position:fixed;inset-inline-end:24px;bottom:18px;z-index:60;pointer-events:auto; }
 .note-floating-ask>.chat-trigger { height:40px;padding-inline:12px;box-shadow:var(--shadow-soft); }
 .chat-trigger kbd { margin-inline-start:6px;font-family:inherit;font-size:11px;font-weight:400;color:var(--muted); }
 .note-footer>[data-testid=note-stop-unsaved] { max-width:min(760px,calc(100% - 48px));margin-inline:auto; }
