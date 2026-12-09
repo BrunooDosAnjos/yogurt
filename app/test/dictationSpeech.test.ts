@@ -28,7 +28,7 @@ it('removes the full start cue without cutting the word spoken over it', () => {
 })
 
 it('holds the meter for as long as the start cue file plays, or for Purr when there is none', () => {
-  expect(startCueMs(new Float32Array(16000 * 0.36))).toBe(360)
+  expect(startCueMs(new Float32Array(16000 * 0.25))).toBe(250)
   expect(startCueMs(new Float32Array(14983))).toBe(937)
   expect(startCueMs(null)).toBe(760)
 })
@@ -40,8 +40,9 @@ it('takes the bundled start sound out of the recording, and holds the meter for 
   expect(startCueMs()).toBe(Math.ceil(played.length * 1000 / rate))
   const cue = Float32Array.from({ length: Math.floor(played.length * 16000 / rate) }, (_, i) => played[Math.floor(i * rate / 16000)])
   const words = readWav(readFileSync(join(__dirname, '../resources/speed/clip.wav')))
+  // a word that starts over the last 15 % of the cue
   const speech = new Float32Array(24000)
-  speech.set(words.subarray(4800, 8000), 5400)
+  speech.set(words.subarray(4800, 8000), 517 + Math.round(cue.length * 0.85))
   for (const onset of [517, -1200]) {
     const mic = speech.map((x, i) => x + 4 * (cue[i - onset] ?? 0))
     expect(removeStartCue(mic, onset - 400)).toBe(true)
