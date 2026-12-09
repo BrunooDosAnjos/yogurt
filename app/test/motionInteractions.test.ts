@@ -18,7 +18,7 @@ import type { ConversationView, Folder, MeetingSearch as SearchRequest, MeetingS
 import { Workspace } from '../src/renderer/src/components/Workspace'
 import { FoldersNav } from '../src/renderer/src/components/FoldersNav'
 import { SettingsToggle } from '../src/renderer/src/components/SettingsToggle'
-import { toasts } from '../src/renderer/src/components/TrashToast'
+import { toasts, TrashToast, setToastDialog } from '../src/renderer/src/components/TrashToast'
 import { InlineError } from '../src/renderer/src/components/InlineError'
 import { Agenda } from '../src/renderer/src/components/Agenda'
 
@@ -2180,4 +2180,43 @@ it('marks the default sort choice as selected before a filter is set', () => {
   const first = find(tree, 'ask-picker-results').props.children[0][0]
   expect(first.props['aria-checked']).toBe(true)
   expect(first.props.children[1].type).toBe(Check)
+})
+
+
+it('keeps the same toast host after newly portaled Ask anchors and inside open Ask dialogs', () => {
+  const host = {
+    parentElement: null as any, beside: false,
+    hasAttribute: () => host.beside,
+    toggleAttribute: (_: string, value: boolean) => { host.beside = value },
+    querySelector: () => null, remove: vi.fn(),
+  }
+  const parent = () => {
+    const element = { lastElementChild: null as any, append: vi.fn((node: typeof host) => { node.parentElement = element; element.lastElementChild = node }) }
+    return element
+  }
+  const body = parent()
+  vi.stubGlobal('document', { body, createElement: () => host })
+  renderer(() => TrashToast({ go() {} }))()
+  const dispose = vi.mocked(useLayoutEffect).mock.calls.find(([, deps]) => deps?.[0] === host)![0]() as () => void
+  try {
+    expect(body.lastElementChild).toBe(host)
+    // A note arrives after the stack has already mounted on another page.
+    body.lastElementChild = { className: 'note-floating-ask' }
+    renderer(() => Ask({ id: 'new-note', recording: false, anchor: null, onSource() {} }))()
+    vi.mocked(useLayoutEffect).mock.calls.find(([, deps]) => deps?.[1] === 'new-note')![0]()
+    expect(body.lastElementChild).toBe(host)
+    expect(body.append).toHaveBeenCalledTimes(2)
+    setToastDialog(null)
+    expect(body.append).toHaveBeenCalledTimes(2)
+    const dialog = parent()
+    setToastDialog(dialog as unknown as HTMLDialogElement, true)
+    expect(host.parentElement).toBe(dialog)
+    expect(host.beside).toBe(true)
+    setToastDialog(dialog as unknown as HTMLDialogElement, true)
+    expect(dialog.append).toHaveBeenCalledOnce()
+    setToastDialog(null)
+    expect(host.parentElement).toBe(body)
+    expect(body.lastElementChild).toBe(host)
+    expect(host.beside).toBe(false)
+  } finally { dispose() }
 })
