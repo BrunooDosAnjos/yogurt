@@ -244,20 +244,27 @@ test('AI status stays on every workspace page and clears recording and More in n
         }
       }
     }
-    // Reserve a Windows/Linux control strip as well; RTL must keep More on the status's end.
+    // Reserve a Windows/Linux control strip in both directions, including the grid toolbar on Home.
     await page.evaluate(() => {
       document.documentElement.dataset.chrome = 'overlay'
       document.documentElement.style.setProperty('--controls-end', '138px')
     })
-    for (const collapsed of [false, true]) {
-      const toggle = page.locator('.workspace-sidebar-toggle')
-      if (await toggle.getAttribute('aria-expanded') !== String(!collapsed)) await toggle.click()
-      for (const route of ['', '/trash', `/note/${other}`]) {
-        await go(page, route)
-        await expectClear(page)
-        if (route.startsWith('/note/')) {
-          const menu = (await page.getByTestId('note-menu-button').boundingBox())!
-          expect(menu.x + menu.width).toBeLessThanOrEqual((await trigger.boundingBox())!.x)
+    for (const locale of ['en', 'ar']) {
+      await page.evaluate(locale => window.yogurt.settings.setLanguage(locale), locale)
+      await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      for (const collapsed of [false, true]) {
+        const toggle = page.locator('.workspace-sidebar-toggle')
+        if (await toggle.getAttribute('aria-expanded') !== String(!collapsed)) await toggle.click()
+        for (const route of ['', '/trash', `/note/${other}`]) {
+          await test.step(`native controls: ${locale}, collapsed=${collapsed}, route=${route || 'Home'}`, async () => {
+            await go(page, route)
+            await expectClear(page)
+            if (route.startsWith('/note/')) {
+              const menu = (await page.getByTestId('note-menu-button').boundingBox())!, status = (await trigger.boundingBox())!
+              if (locale === 'ar') expect(menu.x + menu.width).toBeLessThanOrEqual(status.x)
+              else expect(menu.x).toBeGreaterThanOrEqual(status.x + status.width)
+            }
+          })
         }
       }
     }
