@@ -118,7 +118,6 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
   width:max(180px,anchor-size(inline));max-block-size:calc(100% - 8px);position-try-fallbacks:flip-block;position-try-order:most-block-size;overflow-y:auto;overscroll-behavior:contain; }
 .meeting-search-screen { height:100%;padding-top:52px;display:grid;grid-template-rows:minmax(0,1fr); }
 .meeting-search-page { max-width:930px;margin-inline:auto; }
-.back-button { background:var(--control);color:var(--ink); }
 .meeting-search-page>.back-button { margin-bottom:18px; }
 .meeting-search-page .library-page-heading { margin-bottom:16px; }
 .meeting-search-page .library-page-heading h1 { font-size:24px;line-height:30px; }
