@@ -26,6 +26,7 @@ export function Ask({ id, recording, anchor, onSource }: { id: string; recording
   const animateOpen = useRef(false)
   const closing = useRef(false)
   useEffect(() => { setOpen(false); setConversationId(undefined); setError(false); closing.current = false }, [id])
+  useLayoutEffect(() => { if (!open) setToastDialog(null) }, [open, id])
   useEffect(() => {
     const media = window.matchMedia('(max-width: 999px)')
     const change = () => setNarrow(media.matches)
