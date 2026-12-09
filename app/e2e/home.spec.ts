@@ -327,6 +327,7 @@ test('meeting rows fill a laptop pane and stay centred in their own column throu
         await expect.poll(() => gap.evaluate(el => el.getBoundingClientRect().width)).toBe(sidebar)
         const result = await row.evaluate(async card => {
           const home = card.closest<HTMLElement>('.native-home')!
+          const grid = home.closest<HTMLElement>('.workspace-content')!
           const list = card.closest<HTMLElement>('.native-library')!
           const hover = card.closest('.native-meeting-row')!
           const toggle = document.getElementById('home-agenda-toggle')!
@@ -349,11 +350,11 @@ test('meeting rows fill a laptop pane and stay centred in their own column throu
           measure()
           for (const open of [false, true]) {
             toggle.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
-            // The 200 ms UI timer and the grid transition can finish on different frames.
+            // The frame owns the grid transition; Home is now display:contents.
             do {
               await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
               measure()
-            } while (home.dataset.agendaMotion === 'true' || home.getAnimations().length > 0)
+            } while (home.dataset.agendaMotion === 'true' || grid.getAnimations().length > 0)
             if (toggle.getAttribute('aria-expanded') !== String(open)) throw new Error('Agenda did not toggle')
             listWidths.push(list.getBoundingClientRect().width)
           }

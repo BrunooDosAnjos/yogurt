@@ -132,8 +132,11 @@ test('the live transcript reads like a conversation: your bubbles at the end, th
     expect(colors.live).not.toBe(colors.final)
     // right to left, the sides swap
     await page.evaluate(() => { document.documentElement.dir = 'rtl' })
-    const r = (await mine.boundingBox())!
-    expect(r.x - box.x).toBeLessThan(30)
+    // The sidebar and Agenda swap sides too, so measure against the new page position.
+    const rtlBox = (await list.boundingBox())!, r = (await mine.boundingBox())!, other = (await theirs.boundingBox())!
+    const rtlInset = await list.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart))
+    expect(r.x - rtlBox.x).toBeCloseTo(rtlInset, 0)
+    expect(rtlBox.x + rtlBox.width - other.x - other.width).toBeCloseTo(rtlInset, 0)
   } finally { await app.close() }
 })
 
