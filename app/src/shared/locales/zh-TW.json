@@ -988,5 +988,6 @@
   "Put your words in the field you're typing in.": "將你說的話填入正在輸入的欄位。",
   "Allow Accessibility to paste into other apps.": "允許輔助使用權限，以便貼上到其他 App。",
   "Restore clipboard": "還原剪貼簿",
-  "After pasting, put back what was on the clipboard.": "貼上後，還原剪貼簿原本的內容。"
+  "After pasting, put back what was on the clipboard.": "貼上後，還原剪貼簿原本的內容。",
+  "Summary starts after the transcript": "逐字稿完成後開始產生摘要"
 }

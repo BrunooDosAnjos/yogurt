@@ -1100,5 +1100,6 @@
   "Put your words in the field you're typing in.": "ضع كلماتك في الحقل الذي تكتب فيه.",
   "Allow Accessibility to paste into other apps.": "اسمح بإمكانية الوصول للصق في التطبيقات الأخرى.",
   "Restore clipboard": "استعادة الحافظة",
-  "After pasting, put back what was on the clipboard.": "بعد اللصق، أعد محتوى الحافظة السابق."
+  "After pasting, put back what was on the clipboard.": "بعد اللصق، أعد محتوى الحافظة السابق.",
+  "Summary starts after the transcript": "يبدأ التلخيص بعد اكتمال التفريغ النصي"
 }

@@ -1060,5 +1060,6 @@
   "Put your words in the field you're typing in.": "Inserta tus palabras en el campo donde estás escribiendo.",
   "Allow Accessibility to paste into other apps.": "Permite Accesibilidad para pegar en otras apps.",
   "Restore clipboard": "Restaurar portapapeles",
-  "After pasting, put back what was on the clipboard.": "Después de pegar, restaura el contenido anterior del portapapeles."
+  "After pasting, put back what was on the clipboard.": "Después de pegar, restaura el contenido anterior del portapapeles.",
+  "Summary starts after the transcript": "El resumen comienza cuando termina la transcripción"
 }
