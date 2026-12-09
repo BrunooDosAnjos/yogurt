@@ -194,7 +194,7 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 /* The page and Agenda own their top edge; only the controls occupy the first row. */
 .workspace-content:has(>.native-home) { --agenda-size:270px;--agenda-track:0px;display:grid;grid-template-columns:minmax(0,1fr) var(--agenda-track);grid-template-rows:52px minmax(0,1fr);container-name:agenda-workspace; }
 .workspace-content:has(>.native-home[data-agenda-open=true]) { --agenda-track:var(--agenda-size); }
-.workspace-content:has(>.native-home)>.workspace-toolbar { position:relative;grid-area:1 / 1; }
+.workspace-content:has(>.native-home)>.workspace-toolbar { grid-area:1 / 1 / 2 / 2; }
 .workspace-content:has(>.native-home[data-agenda-open=true])>.workspace-toolbar { padding-inline-end:16px; }
 .native-home { display:contents; }
 .native-home>.native-library,.home-note { grid-area:2 / 1;min-height:0;min-width:0; }

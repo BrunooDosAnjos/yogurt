@@ -27,6 +27,17 @@ it('leaves room for AI status and meeting actions beside the recorder without co
   expect(css).not.toMatch(/#workspace-note-actions \{[^}]*display:none/)
 })
 
+it('reserves native window controls inside the grid toolbar instead of shifting its recorder out of the window', () => {
+  const toolbar = css.match(/^\.workspace-toolbar \{([^}]+)\}/m)![1]
+  expect(toolbar).toContain('position:absolute')
+  expect(toolbar).toContain('inset-inline:0')
+  const gridToolbar = css.match(/\.workspace-content:has\(>\.native-home\)>\.workspace-toolbar \{([^}]+)\}/)![1]
+  expect(gridToolbar).toContain('grid-area:1 / 1 / 2 / 2')
+  expect(gridToolbar).not.toMatch(/position:(?:relative|static)/)
+  expect(css).toContain(':root[data-chrome=overlay] .workspace-toolbar { right:var(--controls-end); }')
+  expect(css).toContain(':root[data-chrome=overlay] .workspace:dir(rtl) .workspace-toolbar { right:max(0px,calc(var(--controls-end) - (100vw - 100cqw))); }')
+})
+
 it('keeps the Agenda toggle out of the native left controls in RTL and removes its empty hit area on other pages', () => {
   const toggle = css.match(/#workspace-agenda-actions \{([^}]+)\}/)![1]
   expect(toggle).toContain('right:17px')
