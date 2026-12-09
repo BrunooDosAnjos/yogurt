@@ -82,7 +82,7 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
   }
 
   const name = view?.using ?? t('No microphone')
-  const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none'
+  const row = 'workspace-menu-row'
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
   const notice = lost !== null && <span data-testid="rec-mic-note" role="status" className={compact ? 'recorder-mic-notice text-ink' : 'text-ink'}>
     {t('The selected microphone is unavailable, so recording is using your system microphone.')}
@@ -100,7 +100,7 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
       {presence.value && view && (
         <PopupLayer anchor={button} side={placement === 'below' ? 'bottom' : 'top'} align={placement === 'below' ? 'end' : 'start'} offset={placement === 'below' ? 4 : 8}>
         <div ref={mountMenu} data-testid="mic-menu" {...presence.props} data-anchor={placement === 'below' ? 'end' : 'bottom-start'} role="menu" aria-label={t('Microphone')} onKeyDown={onKey}
-          className={`menu-entry w-72 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)] ${compact ? 'font-medium' : ''} ${placement === 'below' ? 'max-h-64 overflow-y-auto' : ''}`}>
+          className={`menu-entry workspace-menu ${placement === 'below' ? 'max-h-64 overflow-y-auto' : ''}`}>
           <button role="menuitemradio" aria-checked={view.choice === null} data-testid="mic-auto" onClick={() => void choose(null)} className={row}>
             <span className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1.5">
@@ -113,7 +113,7 @@ export function MicMenu({ recording, paused, placement = 'above', compact = fals
             </span>
             {tick(view.choice === null)}
           </button>
-          {view.devices.length > 0 && <div aria-hidden="true" className="mx-2 my-1 h-px bg-[var(--line)]" />}
+          {view.devices.length > 0 && <div role="separator" className="workspace-menu-divider" />}
           {view.devices.map((d) => (
             <button key={d.id} role="menuitemradio" aria-checked={view.choice === d.id} data-testid="mic-option" data-id={d.id} onClick={() => void choose(d.id)} className={row}>
               <span className="truncate">{d.name}</span>
@@ -148,7 +148,7 @@ export function MicrophoneSubmenu() {
       <span className="min-w-0 flex-1 truncate">{view?.using ?? t('No microphone')}</span><ChevronRight size={14} aria-hidden="true" />
     </Menu.SubmenuTrigger>
     <Menu.Portal><Menu.Positioner side="left" align="start" sideOffset={6} collisionPadding={12} className="ask-menu-positioner">
-      <Menu.Popup data-testid="recording-mic-menu" aria-label={t('Microphone')} className="menu-entry ask-actions-menu recording-menu">
+      <Menu.Popup data-testid="recording-mic-menu" aria-label={t('Microphone')} className="menu-entry workspace-menu recording-menu">
         <Menu.RadioGroup value={view?.choice ?? ''} onValueChange={value => void choose(value || null)}>
           <Menu.RadioItem value="" disabled={!view} className="flex items-center gap-2">
             <span className="flex-1">{t('Auto')}{view?.defaultName && <small className="block text-muted">{view.defaultName}</small>}</span>

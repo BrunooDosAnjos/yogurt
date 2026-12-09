@@ -138,3 +138,14 @@ it('ports the editable people card above the scrolling page and Agenda', () => {
   expect(tree.props.align).toBe('start')
   expect(nodes(tree).find(n => n.props?.['data-testid'] === 'people-card').props.className).not.toMatch(/\babsolute\b/)
 })
+
+it.each([
+  { people: [], empty: true },
+  { people: [attendees[2]], empty: true },
+  { people: [attendees[0]], empty: undefined },
+  { people: attendees, empty: undefined },
+])('marks the attendees chip as empty only when no other people are shown (%j)', ({ people, empty }) => {
+  hooks.values = [false, 'Self']; hooks.index = 0
+  const chip = nodes(People({ m: { ...meeting, attendees: people } })).find(n => n.props?.['data-testid'] === 'note-attendees')
+  expect(chip.props['data-empty']).toBe(empty)
+})

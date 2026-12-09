@@ -90,7 +90,7 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
     </div>
     <Menu.Portal>
       <Menu.Positioner anchor={root} side="bottom" align="end" sideOffset={8} className="ask-menu-positioner">
-        <Menu.Popup className="menu-entry ask-actions-menu recording-menu" aria-label={t('Record')} onKeyDown={e => { if (e.key === 'Escape') e.stopPropagation() }}>
+        <Menu.Popup className="menu-entry workspace-menu recording-menu" aria-label={t('Record')} onKeyDown={e => { if (e.key === 'Escape') e.stopPropagation() }}>
           {choices.map(event => {
             const resume = resumesNote(event.note), title = event.title || t('Meeting')
             const label = event.note?.source === 'audio-file' ? t('Open {title}', { title }) : resume ? t('Resume notes · {title}', { title }) : title
@@ -100,10 +100,10 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
               <span className="recording-timing">{eventPhase(event, now) === 'live' ? t('Now') : t('in {count} min', { count: Math.ceil((event.start - now) / 60_000) })}</span>
             </Menu.Item>
           })}
-          {choices.length > 0 && <Menu.Separator className="recording-menu-separator" />}
+          {choices.length > 0 && <Menu.Separator className="workspace-menu-divider" />}
           <Menu.Item data-testid="recording-unattached" disabled={busy} onClick={() => void start(null)}><Mic className="flex-none" size={14} aria-hidden="true" />{t('New recording')}</Menu.Item>
           <Menu.Item data-testid="recording-upload" disabled={busy} onClick={() => { setOpen(false); void openAudioUpload(onUploaded) }}><Upload size={14} aria-hidden="true" />{t('Upload a file')}</Menu.Item>
-          {resume && <><Menu.Separator className="recording-menu-separator" /><MicrophoneSubmenu /></>}
+          {resume && <><Menu.Separator className="workspace-menu-divider" /><MicrophoneSubmenu /></>}
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>

@@ -91,7 +91,7 @@ export function SpokenPicker({ state: [spoken, pick], settings = false }: { stat
   if (!spoken) return null
   const picked = spoken === 'multi' ? t('Auto') : spokenLanguageName(spoken, ui)
   const name = spoken === 'en' ? (settings ? t('English only') : t('English')) : picked
-  const row = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm hover:bg-[var(--line)] focus-visible:bg-[var(--line)] focus-visible:outline-none'
+  const row = 'workspace-menu-row'
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
   const about = t('Yogurt listens for the language being spoken. Pick it for meetings that are not in English.')
   const toggle = (e: React.MouseEvent) => { setListing(false); setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard') }
@@ -112,7 +112,7 @@ export function SpokenPicker({ state: [spoken, pick], settings = false }: { stat
       {presence.value && !listing && (
         <PopupLayer anchor={button} offset={4}>
         <div ref={mountMenu} data-testid="spoken-menu" {...presence.props} data-anchor={anchor} role="menu" aria-label={t('Spoken language')} onKeyDown={onKey}
-          className="menu-entry w-64 rounded-xl border border-line bg-float p-1.5 text-ink shadow-[var(--shadow)]">
+          className="menu-entry workspace-menu">
           <button role="menuitemradio" aria-checked={spoken === 'en'} data-testid="spoken-en" onClick={() => choose('en')} className={row}>
             <span className="flex min-w-0 flex-col">
               <span>{t('English only')}</span>
@@ -138,14 +138,14 @@ export function SpokenPicker({ state: [spoken, pick], settings = false }: { stat
       )}
       {presence.value && listing && (
         <PopupLayer anchor={button} offset={4}>
-        <div ref={mountMenu} data-testid="spoken-menu" {...presence.props} data-anchor={anchor} onKeyDown={onKey} className="menu-entry">
-          <div className="ask-picker ask-selector" style={{ width: 256, maxHeight: 'none' }}>
-            <button type="button" tabIndex={-1} data-testid="spoken-back" aria-label={t('Back')} onClick={() => setListing(false)}>
+        <div ref={mountMenu} data-testid="spoken-menu" {...presence.props} data-anchor={anchor} onKeyDown={onKey} className="menu-entry workspace-menu">
+          <div>
+            <button type="button" tabIndex={-1} data-testid="spoken-back" className="workspace-menu-row workspace-menu-back" aria-label={t('Back')} onClick={() => setListing(false)}>
               <ChevronLeft size={14} aria-hidden="true" className="rtl:-scale-x-100" /><span>{t('Other language')}</span>
             </button>
-            <div id="spoken-languages" data-testid="spoken-languages" role="listbox" tabIndex={-1} aria-label={t('Spoken language')} aria-activedescendant={`spoken-${rows[active].code}`} className={`ask-picker-results h-52 focus-visible:outline-none ${still ? 'pointer-events-none' : ''}`}>
+            <div id="spoken-languages" data-testid="spoken-languages" role="listbox" tabIndex={-1} aria-label={t('Spoken language')} aria-activedescendant={`spoken-${rows[active].code}`} className={`workspace-menu-options h-52 focus-visible:outline-none ${still ? 'pointer-events-none' : ''}`}>
               {rows.map((l, i) => (
-                <button type="button" key={l.code} id={`spoken-${l.code}`} role="option" tabIndex={-1} aria-selected={spoken === l.code} data-active={active === i || undefined}
+                <button type="button" key={l.code} id={`spoken-${l.code}`} role="option" className="workspace-menu-row" tabIndex={-1} aria-selected={spoken === l.code} data-active={active === i || undefined}
                   data-testid={l.code === 'multi' ? 'spoken-auto' : 'spoken-language'} data-code={l.code} onClick={() => choose(l.code)}>
                   <span>{l.name}{l.code === 'multi' && <small data-testid="spoken-auto-about" className="block truncate">{t('Detects the language as it changes')}</small>}</span>{spoken === l.code && <Check size={14} aria-hidden="true" />}
                 </button>
