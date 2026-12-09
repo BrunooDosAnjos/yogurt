@@ -13,6 +13,17 @@ const load = (id: string): Record<string, Entry> => JSON.parse(readFileSync(join
 const blanks = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort()
 const forms = (e: Entry) => (typeof e === 'string' ? [e] : Object.values(e))
 
+it('translates the My notes prompt in every locale', () => {
+  const key = 'Add notes to guide the summary'
+  expect(keys).toContain(key)
+  for (const { id } of LOCALES) {
+    expect(load(id)[key]).toBeTypeOf('string')
+    expect(load(id)[key]).not.toBe('')
+    if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+    expect(load(id)).not.toHaveProperty('You can add notes here to guide the summary.')
+  }
+})
+
 it('translates summary cancellation and its restart state in every locale', () => {
   for (const { id } of LOCALES) for (const key of ['Stop summarizing', 'Preparing…', 'Writing the summary', 'Summary stopped.', 'Generate summary']) {
     expect(keys).toContain(key)

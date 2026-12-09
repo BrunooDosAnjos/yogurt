@@ -389,7 +389,7 @@ html.widget, html.dictation, .widget-pill[data-illustration] { --pill:#232326;--
 /* cells picked by dragging across them: a light accent wash, like selected text */
 .note-prose .selectedCell { background: var(--accent-soft); }
 .note-prose .selectedCell ::selection { background: transparent; }
-.note-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted); float: inline-start; height: 0; pointer-events: none; }
+.note-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted); font-size: 14px; font-weight: 400; float: inline-start; height: 0; pointer-events: none; }
 /* enhanced: Yogurt's words a shade lighter, the person's own (and headings, names) in full ink */
 .note-prose.enhanced { color: var(--written); }
 .note-prose.enhanced h1, .note-prose.enhanced h2, .note-prose.enhanced h3 { color: var(--heading); }
