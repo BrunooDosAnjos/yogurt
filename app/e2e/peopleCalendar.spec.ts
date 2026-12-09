@@ -142,6 +142,8 @@ for (const theme of ['light', 'dark'] as const) test(`split metadata popovers st
     await expect(date.getByTestId('note-date-event')).toHaveCount(1)
     await expect(page.getByTestId('note-title')).toHaveText(meeting.title)
     expect((await page.evaluate(id => window.yogurt.meetings.get(id), meeting.id))?.startedAt).toBe(meeting.startedAt)
+    // Unlink replaces the focused button; its existing animation-frame handoff lands on the date heading.
+    await expect(date.getByTestId('note-date-heading')).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('note-date')).toBeFocused()
     await page.getByTestId('note-attendees').click()
