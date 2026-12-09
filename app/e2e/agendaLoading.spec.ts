@@ -136,6 +136,8 @@ test('the compact calendar keeps its original type and geometry with distinct se
     await expect(page.getByTestId('home')).toBeVisible()
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('#'))!.setSize(720, 520))
     await expect(page.locator('.workspace')).toHaveClass(/sidebar-collapsed/)
+    // Narrowing folds the sidebar first, so Agenda still has its column and stays open.
+    await expect(page.locator('#home-agenda-toggle')).toHaveAttribute('aria-expanded', 'true')
     const week = page.locator('.agenda-week')
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })

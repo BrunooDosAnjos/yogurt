@@ -3,6 +3,7 @@ import { LoadingContent } from './components/LoadingContent'
 import { MeetingListLoading } from './screens/Home'
 import { StartRecording } from './components/StartRecording'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { rememberScrollPositions } from './useScrollMemory'
 import { Onboarding } from './screens/Onboarding'
 import { Note } from './screens/Note'
@@ -128,7 +129,8 @@ export function App() {
     let wide = window.innerWidth >= 900
     const resize = () => {
       setSidebarMotion(false)
-      if (wide && window.innerWidth < 900 && !isSettingsRoute(routeRef.current)) setSidebarCollapsed(true)
+      // Fold it before this frame's layout: Agenda measures its room then, and would close beside a sidebar that is about to go.
+      if (wide && window.innerWidth < 900 && !isSettingsRoute(routeRef.current)) flushSync(() => setSidebarCollapsed(true))
       wide = window.innerWidth >= 900
     }
     window.addEventListener('resize', resize)
