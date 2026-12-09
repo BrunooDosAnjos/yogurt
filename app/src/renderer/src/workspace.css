@@ -212,8 +212,8 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 }
 @container agenda-workspace (width < 830px) {
   .home-agenda-panel { position:absolute;inset-block:0;inset-inline-end:0;width:var(--agenda-size);z-index:55;box-shadow:var(--shadow); }
-  .workspace-content:has(>.native-home)>.workspace-toolbar:has(.notes-download-status) { grid-column:1 / -1;padding-inline-end:56px; }
-  .workspace-toolbar:has(.notes-download-status)~.native-home>.home-agenda-panel { inset-block-start:52px; }
+  .workspace-content:has(>.native-home)>.workspace-toolbar:has(.notes-download-status,.note-header-actions) { grid-column:1 / -1;padding-inline-end:56px; }
+  .workspace-toolbar:has(.notes-download-status,.note-header-actions)~.native-home>.home-agenda-panel { inset-block-start:52px; }
 }
 /* At high zoom, Agenda must leave the full recorder row reachable. */
 @media (max-width:600px) {
@@ -225,8 +225,10 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .workspace-toolbar-actions:empty { display:none; }
 .workspace:dir(rtl) .workspace-toolbar:has(.workspace-toolbar-actions:not(:empty)) { padding-inline-end:calc(var(--window-bar-min) + 8px); }
 .workspace:dir(rtl) .workspace-toolbar:has(.notes-download-status) { padding-inline-end:calc(var(--window-bar-min) + 8px); }
-/* Keep the calendar toggle at the window edge when its panel opens. */
-#workspace-agenda-actions { display:flex;width:28px;position:absolute;top:calc(var(--titlebar-center) - 14px);inset-inline-end:17px;z-index:60;height:28px; }
+/* Native controls stay on the left in RTL, so the calendar toggle stays on the physical right. */
+#workspace-agenda-actions { display:flex;width:28px;position:absolute;top:calc(var(--titlebar-center) - 14px);right:17px;z-index:60;height:28px; }
+#workspace-agenda-actions:empty { display:none; }
+.workspace:dir(rtl).sidebar-collapsed .workspace-toolbar:has(+ #workspace-agenda-actions:not(:empty)) { padding-right:56px; }
 /* Stop and Start keep the right edge fixed and one solid ground while the glyphs hand over. */
 #workspace-actions { position:relative;isolation:isolate; }
 #workspace-actions>.recorder-leaving { position:absolute;inset-block-start:0;inset-inline-end:0;z-index:-1;max-width:none;pointer-events:none; }
@@ -292,7 +294,6 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
   .workspace-recorder,.recording-return-icon,.workspace-recorder .swap>* { transition:none; }
 }
 @container recorder-bar (width < 364px) { #workspace-note-actions [data-testid=share-button]>svg { display:none; } }
-@container recorder-bar (width < 274px) { #workspace-note-actions { display:none; } }
 .native-library { position:relative;padding:29px 26px 30px;min-width:0;overflow:auto; }
 /* Pinning the sidebar can cross the narrow-pane breakpoint without resizing the window. */
 .native-home>.native-library { padding-top:29px; }
@@ -362,7 +363,8 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 .native-agenda { position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:29px var(--agenda-inset);--agenda-inset:20px;background:var(--card);border-inline-start:1px solid var(--line); }
 .native-agenda>div:not(.agenda-scroll) { flex-shrink:0; }
 .agenda-scroll { margin-inline:calc(-1 * var(--agenda-inset));padding-inline:var(--agenda-inset);flex:1;min-height:80px;overflow-y:auto;overscroll-behavior:contain;padding-block:16px;scroll-padding-block:16px; }
-@media (max-height:520px) {
+/* Keep the event list's viewport at the native minimum; scroll the header too only at high zoom. */
+@media (max-height:420px) {
   .home-agenda-panel>.native-agenda { overflow-y:auto; }
   .home-agenda-panel .agenda-scroll { flex:none;min-height:0;overflow:visible; }
 }
@@ -767,8 +769,10 @@ button.workspace-search:active,.workspace-nav:active,.workspace-folder-toggle:ac
 :root[data-chrome=overlay] .workspace { --window-bar-min:calc(56px + var(--controls-start));--chrome-glass:var(--chrome); }
 :root[data-chrome=overlay] .workspace-sidebar-toggle { left:calc(14px + var(--controls-start)); }
 :root[data-chrome=overlay] .workspace-toolbar { right:var(--controls-end); }
+:root[data-chrome=overlay] #workspace-agenda-actions { right:calc(17px + var(--controls-end)); }
 /* In RTL the gap already clears part of the native inset, including during collapse. */
 :root[data-chrome=overlay] .workspace:dir(rtl) .workspace-toolbar { right:max(0px,calc(var(--controls-end) - (100vw - 100cqw))); }
+:root[data-chrome=overlay] .workspace:dir(rtl) #workspace-agenda-actions { right:calc(17px + max(0px,calc(var(--controls-end) - (100vw - 100cqw)))); }
 
 /* Notes keep their reading insets inside the page's shared scroll viewport. */
 .note-reading-frame { position:relative;min-width:0;min-height:0;flex:1;margin:0 calc(max(0px,(100% - 860px)/2) + clamp(20px,calc(10cqw - 42px),48px) - 14px);padding:0 2px;border-radius:12px; }

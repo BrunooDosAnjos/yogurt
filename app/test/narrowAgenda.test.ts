@@ -20,14 +20,29 @@ it('keeps Agenda at the right in narrow windows and gives its track back when hi
   expect(css).toMatch(/\.agenda-scroll \{[^}]*overflow-y:auto/)
 })
 
-it('leaves room for AI status beside the recorder without covering it with Agenda', () => {
+it('leaves room for AI status and meeting actions beside the recorder without covering them with Agenda', () => {
   const narrow = css.slice(css.indexOf('@container agenda-workspace (width < 830px)'), css.indexOf('/* At high zoom,'))
-  expect(narrow).toMatch(/\.workspace-toolbar:has\(\.notes-download-status\) \{ grid-column:1 \/ -1;padding-inline-end:56px; \}/)
-  expect(narrow).toMatch(/\.workspace-toolbar:has\(\.notes-download-status\)~\.native-home>\.home-agenda-panel \{ inset-block-start:52px; \}/)
+  expect(narrow).toMatch(/\.workspace-toolbar:has\(\.notes-download-status,\.note-header-actions\) \{ grid-column:1 \/ -1;padding-inline-end:56px; \}/)
+  expect(narrow).toMatch(/\.workspace-toolbar:has\(\.notes-download-status,\.note-header-actions\)~\.native-home>\.home-agenda-panel \{ inset-block-start:52px; \}/)
+  expect(css).not.toMatch(/#workspace-note-actions \{[^}]*display:none/)
 })
 
-it('lets the whole Agenda scroll in short windows so neither the header nor the last event is trapped', () => {
-  const short = css.slice(css.indexOf('@media (max-height:520px)'))
+it('keeps the Agenda toggle out of the native left controls in RTL and removes its empty hit area on other pages', () => {
+  const toggle = css.match(/#workspace-agenda-actions \{([^}]+)\}/)![1]
+  expect(toggle).toContain('right:17px')
+  expect(toggle).not.toContain('inset-inline-end')
+  expect(css).toContain('#workspace-agenda-actions:empty { display:none; }')
+  expect(css).toContain('.workspace:dir(rtl).sidebar-collapsed .workspace-toolbar:has(+ #workspace-agenda-actions:not(:empty)) { padding-right:56px; }')
+  expect(css).toContain(':root[data-chrome=overlay] #workspace-agenda-actions { right:calc(17px + var(--controls-end)); }')
+  expect(css).toContain(':root[data-chrome=overlay] .workspace:dir(rtl) #workspace-agenda-actions { right:calc(17px + max(0px,calc(var(--controls-end) - (100vw - 100cqw)))); }')
+})
+
+it('keeps the event list scrolling at the native minimum height and scrolls the whole Agenda at high zoom', () => {
+  const rule = css.match(/@media \(max-height:(\d+)px\) \{\s*\.home-agenda-panel>\.native-agenda \{ overflow-y:auto; \}/)!
+  const maxHeight = Number(rule[1])
+  expect(520).toBeGreaterThan(maxHeight)
+  expect(760 / 2).toBeLessThanOrEqual(maxHeight)
+  const short = css.slice(rule.index)
   expect(short).toContain('.home-agenda-panel>.native-agenda { overflow-y:auto; }')
   expect(short).toContain('.home-agenda-panel .agenda-scroll { flex:none;min-height:0;overflow:visible; }')
 })

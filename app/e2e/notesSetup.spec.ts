@@ -42,13 +42,18 @@ async function expectClear(page: Page) {
   await expect.poll(() => page.getByTestId('notes-setup-open').evaluate(el => {
     const box = el.getBoundingClientRect()
     const others = document.querySelectorAll('.workspace-sidebar-toggle, [data-testid="recording-return"], [data-testid="note-menu-button"], .workspace-toolbar-actions button')
-    return box.width >= 44 && box.x >= 0 && box.right <= innerWidth && [...others].every(other => {
+    const blocked = [...others].flatMap(other => {
       const rect = other.getBoundingClientRect()
-      return rect.width > 0 && rect.x >= 0 && rect.right <= innerWidth
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+      const clear = rect.width > 0 && rect.x >= 0 && rect.right <= innerWidth
         && (box.right <= rect.x || box.x >= rect.right)
-        && other.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
-    }) && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
-  })).toBe(true)
+        && other.contains(hit)
+      return clear ? [] : [{ control: other.getAttribute('data-testid') ?? other.getAttribute('aria-label'), rect: rect.toJSON(), hit: hit?.getAttribute('data-testid') ?? hit?.className }]
+    })
+    const statusClear = box.width >= 44 && box.x >= 0 && box.right <= innerWidth
+      && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+    return { statusClear, blocked }
+  })).toEqual({ statusClear: true, blocked: [] })
 }
 
 async function expectQuietLayout(page: Page, upgrading: boolean, failed: boolean) {
