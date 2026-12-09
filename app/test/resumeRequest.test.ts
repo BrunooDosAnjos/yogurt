@@ -43,10 +43,11 @@ let segmentChanged: (line: { meetingId: string; text: string }) => void, transcr
 let requested: (() => void) | undefined
 let fixtureNumber = 0
 let tree: ReactNode
+let toolbarRecorder = true
 const unmount = () => { hooks.effects.forEach(effect => effect.cleanup?.()); hooks.values = []; hooks.refs = []; hooks.memos = []; hooks.effects = [] }
 async function render() {
   hooks.state = 0; hooks.ref = 0; hooks.memo = 0; hooks.effect = 0
-  session.recording = meeting.state === 'recording' && session.stopped?.id !== meeting.id
+  session.recording = toolbarRecorder && meeting.state === 'recording' && session.stopped?.id !== meeting.id
   session.view = meeting.state === 'recording' ? { kind: 'recording', meetingId: meeting.id, paused: meeting.paused, at: Date.now(), elapsedMs: 10_000 } as WidgetView : null
   tree = Note({ id: meeting.id, onTitleChange: title, onSource: source, onResumeRequested: requested })
   for (const effect of hooks.effects) if (effect.pending) {
@@ -63,6 +64,7 @@ function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeo
 }
 beforeEach(() => {
   motionMode.reduced = true
+  toolbarRecorder = true
   vi.clearAllMocks();meetingListeners.clear();meetingChanged=()=>meetingListeners.forEach(cb=>cb())
   meeting = { id: `resume-fixture-${++fixtureNumber}`, title: 'Resume fixture', startedAt: Date.now() - 60_000, endedAt: Date.now(), eventId: null, app: null, attendees: [], state: 'stopped', language: null, titleSource: 'calendar' }
   notes = { meetingId: meeting.id, mine: '', enhanced: null, edited: false, status: 'writing', draft: '', peopleChanged: false }
@@ -110,7 +112,7 @@ it('leaves the recorder in Workspace and has no page-local recording controls', 
   expect(find(tree, 'note-wave')).toBeUndefined()
   expect(find(tree, 'note-pause')).toBeUndefined()
   expect(find(tree, 'note-stop')).toBeUndefined()
-  expect(find(tree, NoteMenu)?.props.recordingActions).toBeDefined()
+  expect(find(tree, NoteMenu)?.props.recordingActions).toBeUndefined()
 })
 
 it.each([false, true])('starts a different reading panel at its top only when switching from deep in the page: %s', async deep => {
@@ -491,9 +493,12 @@ it('a stopped summary offers a plain static Generate summary button', async () =
 })
 
 
-it.each([false, true])('the note overflow shares header controls and finish handling (paused=%s)', async paused => {
+it.each([false, true])('the note overflow offers recording controls only without a visible toolbar recorder (paused=%s)', async paused => {
   meeting.state = 'recording'; meeting.paused = paused || undefined; requested = undefined; notes.status = 'idle'
   await render(); await render()
+  expect(find(tree, NoteMenu)!.props.recordingActions).toBeUndefined()
+  toolbarRecorder = false
+  await render()
   const actions = find(tree, NoteMenu)!.props.recordingActions as { paused: boolean; pause: () => void; stop: (pointer: boolean) => void }
   expect(actions.paused).toBe(paused)
   actions.pause(); await render(); await render()
