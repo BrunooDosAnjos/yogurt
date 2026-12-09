@@ -918,16 +918,13 @@
   "These meetings do not have summaries yet.": "이 회의들은 아직 요약이 없어요.",
   "There are too many meetings in this period. Try a shorter period.": "이 기간에 회의가 너무 많아요. 더 짧은 기간을 선택해 주세요.",
   "Remind, join and record": "알림 후 참여 및 녹음",
-  "Cancel automatic recording": "자동 녹음 취소",
   "Connect a calendar to get advance reminders.": "미리 알림을 받으려면 캘린더를 연결하세요.",
   "Join {meeting} now and recording will start automatically when the call begins.": "지금 {meeting}에 참여하면 통화가 시작될 때 자동으로 녹음이 시작됩니다.",
   "Meeting reminders": "회의 알림",
-  "Recording could not start automatically.": "녹음을 자동으로 시작하지 못했습니다.",
   "Recording won’t start automatically.": "녹음이 자동으로 시작되지 않습니다.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "3분 전에 알림을 보내며, 한 번의 클릭으로 참여하면 통화가 시작될 때 자동으로 녹음합니다.",
   "Start and finish recordings yourself.": "녹음을 직접 시작하고 종료하세요.",
   "Start now": "지금 시작",
-  "The calendar event changed, so recording is waiting.": "캘린더 일정이 변경되어 녹음이 대기 중입니다.",
   "Turn on Meeting reminders in Notifications to use this.": "이 기능을 사용하려면 알림에서 회의 알림을 켜세요.",
   "When a call starts": "통화가 시작될 때",
   "Join your meeting and record": "회의에 참여하고 녹음하세요",
@@ -983,5 +980,10 @@
   "Allow Accessibility to paste into other apps.": "다른 앱에 붙여넣으려면 손쉬운 사용 권한을 허용하세요.",
   "Restore clipboard": "클립보드 복원",
   "After pasting, put back what was on the clipboard.": "붙여넣은 후 클립보드의 이전 내용을 복원합니다.",
-  "Summary starts after the transcript": "전사가 완료되면 요약을 시작합니다"
+  "Summary starts after the transcript": "전사가 완료되면 요약을 시작합니다",
+  "Starts in {time}": "{time} 후 시작",
+  "Starts with call": "통화와 함께 시작",
+  "Don't start automatically": "자동으로 시작하지 않기",
+  "Calendar changed. Start manually.": "일정이 변경되었습니다. 직접 시작하세요.",
+  "Couldn't start automatically.": "자동 시작 실패."
 }

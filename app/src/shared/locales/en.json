@@ -429,16 +429,13 @@
   "There are too many meetings in this period. Try a shorter period.": "There are too many meetings in this period. Try a shorter period.",
   "Thinking…": "Thinking…",
   "Remind, join and record": "Remind, join and record",
-  "Cancel automatic recording": "Cancel automatic recording",
   "Connect a calendar to get advance reminders.": "Connect a calendar to get advance reminders.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Join {meeting} now and recording will start automatically when the call begins.",
   "Meeting reminders": "Meeting reminders",
-  "Recording could not start automatically.": "Recording could not start automatically.",
   "Recording won’t start automatically.": "Recording won’t start automatically.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.",
   "Start and finish recordings yourself.": "Start and finish recordings yourself.",
   "Start now": "Start now",
-  "The calendar event changed, so recording is waiting.": "The calendar event changed, so recording is waiting.",
   "Turn on Meeting reminders in Notifications to use this.": "Turn on Meeting reminders in Notifications to use this.",
   "When a call starts": "When a call starts",
   "Join your meeting and record": "Join your meeting and record",
@@ -490,5 +487,10 @@
   "Allow Accessibility to paste into other apps.": "Allow Accessibility to paste into other apps.",
   "Restore clipboard": "Restore clipboard",
   "After pasting, put back what was on the clipboard.": "After pasting, put back what was on the clipboard.",
-  "Summary starts after the transcript": "Summary starts after the transcript"
+  "Summary starts after the transcript": "Summary starts after the transcript",
+  "Starts in {time}": "Starts in {time}",
+  "Starts with call": "Starts with call",
+  "Don't start automatically": "Don't start automatically",
+  "Calendar changed. Start manually.": "Calendar changed. Start manually.",
+  "Couldn't start automatically.": "Couldn't start automatically."
 }

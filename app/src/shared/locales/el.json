@@ -978,16 +978,13 @@
   "These meetings do not have summaries yet.": "Αυτές οι συναντήσεις δεν έχουν ακόμη περιλήψεις.",
   "There are too many meetings in this period. Try a shorter period.": "Υπάρχουν πάρα πολλές συναντήσεις σε αυτή την περίοδο. Δοκιμάστε μικρότερη περίοδο.",
   "Remind, join and record": "Υπενθύμιση, συμμετοχή και εγγραφή",
-  "Cancel automatic recording": "Ακύρωση αυτόματης εγγραφής",
   "Connect a calendar to get advance reminders.": "Συνδέστε ημερολόγιο για έγκαιρες υπενθυμίσεις.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Μπείτε τώρα στη συνάντηση {meeting} και η εγγραφή θα ξεκινήσει αυτόματα μόλις αρχίσει η κλήση.",
   "Meeting reminders": "Υπενθυμίσεις συναντήσεων",
-  "Recording could not start automatically.": "Η εγγραφή δεν μπόρεσε να αρχίσει αυτόματα.",
   "Recording won’t start automatically.": "Η εγγραφή δεν θα αρχίσει αυτόματα.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Σας ειδοποιεί 3 λεπτά νωρίτερα, σας επιτρέπει να μπείτε με ένα κλικ και καταγράφει αυτόματα μόλις αρχίσει η κλήση.",
   "Start and finish recordings yourself.": "Ξεκινήστε και σταματήστε τις εγγραφές μόνοι σας.",
   "Start now": "Έναρξη τώρα",
-  "The calendar event changed, so recording is waiting.": "Το συμβάν άλλαξε, οπότε η εγγραφή περιμένει.",
   "Turn on Meeting reminders in Notifications to use this.": "Ενεργοποιήστε τις Υπενθυμίσεις συναντήσεων στις Ειδοποιήσεις για αυτή την επιλογή.",
   "When a call starts": "Όταν αρχίζει μια κλήση",
   "Join your meeting and record": "Μπείτε στη συνάντηση και καταγράψτε την",
@@ -1043,5 +1040,10 @@
   "Allow Accessibility to paste into other apps.": "Επιτρέψτε την Προσβασιμότητα για επικόλληση σε άλλες εφαρμογές.",
   "Restore clipboard": "Επαναφορά προχείρου",
   "After pasting, put back what was on the clipboard.": "Μετά την επικόλληση, επαναφέρει το προηγούμενο περιεχόμενο του προχείρου.",
-  "Summary starts after the transcript": "Η σύνοψη ξεκινά μετά την απομαγνητοφώνηση"
+  "Summary starts after the transcript": "Η σύνοψη ξεκινά μετά την απομαγνητοφώνηση",
+  "Starts in {time}": "Ξεκινά σε {time}",
+  "Starts with call": "Ξεκινά με την κλήση",
+  "Don't start automatically": "Να μην ξεκινήσει αυτόματα",
+  "Calendar changed. Start manually.": "Το συμβάν άλλαξε. Ξεκινήστε χειροκίνητα.",
+  "Couldn't start automatically.": "Αποτυχία αυτόματης έναρξης."
 }

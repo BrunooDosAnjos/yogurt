@@ -1021,16 +1021,13 @@
   "These meetings do not have summaries yet.": "Te spotkania nie mają jeszcze podsumowań.",
   "There are too many meetings in this period. Try a shorter period.": "W tym okresie jest zbyt wiele spotkań. Spróbuj krótszego okresu.",
   "Remind, join and record": "Przypomnij, dołącz i nagraj",
-  "Cancel automatic recording": "Anuluj automatyczne nagrywanie",
   "Connect a calendar to get advance reminders.": "Połącz kalendarz, aby otrzymywać wcześniejsze przypomnienia.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Dołącz teraz do {meeting}, a nagrywanie rozpocznie się automatycznie, gdy zacznie się rozmowa.",
   "Meeting reminders": "Przypomnienia o spotkaniach",
-  "Recording could not start automatically.": "Nie udało się automatycznie rozpocząć nagrywania.",
   "Recording won’t start automatically.": "Nagrywanie nie rozpocznie się automatycznie.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Przypomina 3 minuty wcześniej, pozwala dołączyć jednym kliknięciem i nagrywa automatycznie po rozpoczęciu rozmowy.",
   "Start and finish recordings yourself.": "Samodzielnie rozpoczynaj i kończ nagrania.",
   "Start now": "Zacznij teraz",
-  "The calendar event changed, so recording is waiting.": "Wydarzenie w kalendarzu się zmieniło, więc nagrywanie czeka.",
   "Turn on Meeting reminders in Notifications to use this.": "Włącz Przypomnienia o spotkaniach w Powiadomieniach, aby użyć tej opcji.",
   "When a call starts": "Gdy zaczyna się rozmowa",
   "Join your meeting and record": "Dołącz do spotkania i nagraj je",
@@ -1086,5 +1083,10 @@
   "Allow Accessibility to paste into other apps.": "Zezwól na dostęp do ułatwień dostępu, aby wklejać w innych aplikacjach.",
   "Restore clipboard": "Przywracaj schowek",
   "After pasting, put back what was on the clipboard.": "Po wklejeniu przywraca poprzednią zawartość schowka.",
-  "Summary starts after the transcript": "Podsumowanie rozpocznie się po zakończeniu transkrypcji"
+  "Summary starts after the transcript": "Podsumowanie rozpocznie się po zakończeniu transkrypcji",
+  "Starts in {time}": "Rozpocznie się za {time}",
+  "Starts with call": "Rozpocznie się z rozmową",
+  "Don't start automatically": "Nie uruchamiaj automatycznie",
+  "Calendar changed. Start manually.": "Wydarzenie zmieniono. Uruchom ręcznie.",
+  "Couldn't start automatically.": "Automatyczne uruchomienie nie powiodło się."
 }

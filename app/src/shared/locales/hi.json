@@ -960,16 +960,13 @@
   "These meetings do not have summaries yet.": "इन मीटिंगों के सारांश अभी नहीं हैं।",
   "There are too many meetings in this period. Try a shorter period.": "इस अवधि में बहुत अधिक मीटिंग हैं। छोटी अवधि चुनें।",
   "Remind, join and record": "याद दिलाएँ, जुड़ें और रिकॉर्ड करें",
-  "Cancel automatic recording": "स्वचालित रिकॉर्डिंग रद्द करें",
   "Connect a calendar to get advance reminders.": "पहले से याद दिलाने के लिए कैलेंडर कनेक्ट करें।",
   "Join {meeting} now and recording will start automatically when the call begins.": "अभी {meeting} से जुड़ें और कॉल शुरू होने पर रिकॉर्डिंग अपने आप शुरू हो जाएगी।",
   "Meeting reminders": "मीटिंग रिमाइंडर",
-  "Recording could not start automatically.": "रिकॉर्डिंग अपने आप शुरू नहीं हो सकी।",
   "Recording won’t start automatically.": "रिकॉर्डिंग अपने आप शुरू नहीं होगी।",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "3 मिनट पहले याद दिलाता है, एक क्लिक में जुड़ने देता है और कॉल शुरू होने पर अपने आप रिकॉर्ड करता है।",
   "Start and finish recordings yourself.": "रिकॉर्डिंग खुद शुरू और खत्म करें।",
   "Start now": "अभी शुरू करें",
-  "The calendar event changed, so recording is waiting.": "कैलेंडर का इवेंट बदल गया है, इसलिए रिकॉर्डिंग इंतज़ार कर रही है।",
   "Turn on Meeting reminders in Notifications to use this.": "इसे इस्तेमाल करने के लिए सूचनाओं में मीटिंग रिमाइंडर चालू करें।",
   "When a call starts": "कॉल शुरू होने पर",
   "Join your meeting and record": "मीटिंग से जुड़ें और रिकॉर्ड करें",
@@ -1025,5 +1022,10 @@
   "Allow Accessibility to paste into other apps.": "दूसरे ऐप्स में पेस्ट करने के लिए ऐक्सेसिबिलिटी की अनुमति दें।",
   "Restore clipboard": "क्लिपबोर्ड बहाल करें",
   "After pasting, put back what was on the clipboard.": "पेस्ट करने के बाद क्लिपबोर्ड पर पहले जो था, उसे वापस रखें।",
-  "Summary starts after the transcript": "ट्रांसक्रिप्ट पूरा होने के बाद सारांश बनना शुरू होगा"
+  "Summary starts after the transcript": "ट्रांसक्रिप्ट पूरा होने के बाद सारांश बनना शुरू होगा",
+  "Starts in {time}": "{time} में शुरू होगा",
+  "Starts with call": "कॉल के साथ शुरू होगा",
+  "Don't start automatically": "अपने आप शुरू न करें",
+  "Calendar changed. Start manually.": "इवेंट बदल गया। खुद शुरू करें।",
+  "Couldn't start automatically.": "अपने आप शुरू नहीं हो सका।"
 }

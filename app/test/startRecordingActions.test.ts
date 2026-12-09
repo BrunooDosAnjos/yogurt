@@ -420,22 +420,66 @@ it('resumes the same note from the label while the chevron keeps New recording, 
   expect(find(busy, 'recording-choices').props.disabled).toBe(true)
 })
 
+it('ticks the actual prepared button to waiting, refreshes on focus, and removes its clock on unmount', () => {
+  hooks.values = []
+  const onStart = vi.fn()
+  const draw = () => {
+    hooks.state = 0; hooks.effects = []
+    return PreparedRecording({ state: { meetingId: 'note', start: now + 10_000, phase: 'countdown', earlyStart: true }, starting: false, onStart, onCancel() {} })
+  }
+  draw(); run(hooks.effects[0])
+  expect(draw().props.primaryLabel).toBe('Starts in 0:10')
+  vi.advanceTimersByTime(1000)
+  expect(draw().props.primaryLabel).toBe('Starts in 0:09')
+  vi.setSystemTime(now + 12_000)
+  const focus = vi.mocked(window.addEventListener).mock.calls.find(([name]) => name === 'focus')![1] as () => void
+  focus()
+  expect(draw().props.primaryLabel).toBe('Starts with call')
+  expect(onStart).not.toHaveBeenCalled()
+  cleanups.splice(0).forEach(cleanup => cleanup())
+  expect(vi.getTimerCount()).toBe(0)
+  expect(window.removeEventListener).toHaveBeenCalledWith('focus', focus)
+})
+
 it.each([false, true])('uses the same Record menu for a prepared note, keeping start and cancel handlers (starting=%s)', async starting => {
   const onStart = vi.fn(), onCancel = vi.fn()
+  hooks.values = []; hooks.state = 0
   const prepared = PreparedRecording({ state: { meetingId: 'note', start: now + 60_000, phase: 'countdown', earlyStart: true }, starting, onStart, onCancel })
   const props = elements(prepared).find(el => el.type === StartRecording)!.props
+  hooks.values = []
   const tree = render(undefined, undefined, undefined, props)
   const button = find(tree, 'note-start')
   expect(button.props.disabled).toBe(starting)
   expect(find(tree, 'recording-choices').props.disabled).toBe(starting)
-  expect(find(tree, 'recording-choices').props['aria-label']).toBe(`More for “${starting ? 'Starting…' : 'Start now'}”`)
+  expect(find(tree, 'recording-choices').props['aria-label']).toBe(`More for “${starting ? 'Starting…' : 'Starts in 1:00'}”`)
   expect(elements(tree).some(el => el.type === MicrophoneSubmenu)).toBe(true)
   expect(find(tree, 'recording-unattached').props.disabled).toBe(starting)
   expect(find(tree, 'recording-upload').props.disabled).toBe(starting)
   if (!starting) { await click(button); expect(onStart).toHaveBeenCalledOnce() }
-  await click(elements(prepared).find(el => el.props['aria-label'] === 'Cancel automatic recording')!)
-  expect(onCancel).toHaveBeenCalledOnce()
+  expect(elements(prepared).some(el => el.props['aria-label'] === 'Cancel automatic recording')).toBe(false)
+  expect(find(tree, 'auto-cancel').props.disabled).toBe(starting)
+  if (!starting) {
+    await click(find(tree, 'auto-cancel'))
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(menuRoot(render(undefined, undefined, undefined, props)).props.open).toBe(false)
+  }
   expect(start).not.toHaveBeenCalled()
+})
+
+it.each(['changed', 'failed'] as const)('keeps Start recording as the manual action after %s', async phase => {
+  const onStart = vi.fn(), onCancel = vi.fn()
+  hooks.values = []; hooks.state = 0
+  const prepared = PreparedRecording({ state: { meetingId: 'note', start: now, phase, earlyStart: true }, starting: false, onStart, onCancel })
+  expect(prepared.props.primaryLabel).toBe('Start recording')
+  hooks.values = []
+  const tree = render(undefined, undefined, undefined, prepared.props)
+  const button = find(tree, 'note-start')
+  expect(button.props['aria-label']).toBe('Start recording')
+  expect(renderToStaticMarkup(button.props.children as ReactNode)).toContain('>Start recording</span>')
+  await click(button)
+  expect(onStart).toHaveBeenCalledOnce()
+  expect(onCancel).not.toHaveBeenCalled()
+  expect(find(tree, 'auto-cancel')).toBeUndefined()
 })
 
 it.each(['en', 'ar', 'he'] as const)('gives the Record menu and microphone submenu the %s navigation direction', locale => {

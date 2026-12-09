@@ -3,7 +3,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, 
 import { createPortal } from 'react-dom'
 import { Menu } from '@base-ui/react/menu'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
-import { ChevronDown, Upload, Mic, Loader } from './Icons'
+import { ChevronDown, Upload, Mic, Loader, X } from './Icons'
 import { toasts } from './TrashToast'
 import { dirOf, language, t } from '../../../shared/i18n'
 import { resumesNote } from '../../../shared/agendaNote'
@@ -15,7 +15,7 @@ import { MicrophoneSubmenu } from './MicMenu'
 import { RecorderContext } from '../recorder'
 
 /** Start or resume from a library destination; main resolves the event's note. */
-export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', primary, primaryLabel, primaryBusy = false }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; primary?: ReactNode; primaryLabel?: string; primaryBusy?: boolean }) {
+export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', primary, primaryLabel, primaryBusy = false, onCancelAutomatic }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; primary?: ReactNode; primaryLabel?: string; primaryBusy?: boolean; onCancelAutomatic?: () => void }) {
   const [actions, setActions] = useState<HTMLElement | null>(() => document.getElementById('workspace-actions'))
   const recorder = useContext(RecorderContext)
   const recording = recorder?.view === undefined ? undefined : recorder.recording
@@ -106,6 +106,7 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
           <Menu.Item data-testid="recording-upload" disabled={busy} onClick={() => { setOpen(false); void openAudioUpload(onUploaded) }}><Upload size={14} aria-hidden="true" />{t('Upload a file')}</Menu.Item>
           <Menu.Separator className="workspace-menu-divider" />
           <MicrophoneSubmenu />
+          {onCancelAutomatic && <><Menu.Separator className="workspace-menu-divider" /><Menu.Item data-testid="auto-cancel" disabled={busy} onClick={() => { setOpen(false); onCancelAutomatic() }}><X size={14} aria-hidden="true" />{t("Don't start automatically")}</Menu.Item></>}
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>

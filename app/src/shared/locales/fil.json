@@ -966,16 +966,13 @@
   "These meetings do not have summaries yet.": "Wala pang mga buod ang mga pulong na ito.",
   "There are too many meetings in this period. Try a shorter period.": "Masyadong maraming pulong sa panahong ito. Subukan ang mas maikling panahon.",
   "Remind, join and record": "Paalala, pagsali at pag-record",
-  "Cancel automatic recording": "Kanselahin ang awtomatikong pagrekord",
   "Connect a calendar to get advance reminders.": "Magkonekta ng kalendaryo para sa mga paunang paalala.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Sumali ngayon sa {meeting} at awtomatikong magsisimula ang pag-record kapag nagsimula ang tawag.",
   "Meeting reminders": "Mga paalala sa pulong",
-  "Recording could not start automatically.": "Hindi kusang nagsimula ang pagrekord.",
   "Recording won’t start automatically.": "Hindi kusang magsisimula ang pagrekord.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Nagpapaalala 3 minuto bago ang pulong, hinahayaan kang sumali sa isang click at awtomatikong nagre-record kapag nagsimula ang tawag.",
   "Start and finish recordings yourself.": "Ikaw ang magsimula at magtapos ng mga pagrekord.",
   "Start now": "Simulan ngayon",
-  "The calendar event changed, so recording is waiting.": "Nagbago ang kaganapan sa kalendaryo kaya naghihintay ang pagrekord.",
   "Turn on Meeting reminders in Notifications to use this.": "I-on ang Mga paalala sa pulong sa Mga abiso para magamit ito.",
   "When a call starts": "Kapag nagsimula ang tawag",
   "Join your meeting and record": "Sumali sa pulong at mag-record",
@@ -1031,5 +1028,10 @@
   "Allow Accessibility to paste into other apps.": "Payagan ang Accessibility para makapag-paste sa ibang app.",
   "Restore clipboard": "Ibalik ang clipboard",
   "After pasting, put back what was on the clipboard.": "Pagkatapos mag-paste, ibalik ang dating laman ng clipboard.",
-  "Summary starts after the transcript": "Magsisimula ang buod pagkatapos ng transkripsiyon"
+  "Summary starts after the transcript": "Magsisimula ang buod pagkatapos ng transkripsiyon",
+  "Starts in {time}": "Magsisimula sa {time}",
+  "Starts with call": "Magsisimula kasabay ng tawag",
+  "Don't start automatically": "Huwag awtomatikong simulan",
+  "Calendar changed. Start manually.": "Nagbago ang iskedyul. Manu-manong simulan.",
+  "Couldn't start automatically.": "Nabigo ang awtomatikong pagsisimula."
 }

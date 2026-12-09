@@ -951,16 +951,13 @@
   "These meetings do not have summaries yet.": "Bu toplantıların henüz özeti yok.",
   "There are too many meetings in this period. Try a shorter period.": "Bu dönemde çok fazla toplantı var. Daha kısa bir dönem deneyin.",
   "Remind, join and record": "Hatırlat, katıl ve kaydet",
-  "Cancel automatic recording": "Otomatik kaydı iptal et",
   "Connect a calendar to get advance reminders.": "Önceden hatırlatma almak için bir takvim bağlayın.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Şimdi {meeting} toplantısına katılın, arama başladığında kayıt otomatik olarak başlayacaktır.",
   "Meeting reminders": "Toplantı hatırlatmaları",
-  "Recording could not start automatically.": "Kayıt otomatik olarak başlatılamadı.",
   "Recording won’t start automatically.": "Kayıt otomatik olarak başlamayacak.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "3 dakika önce hatırlatır, tek tıkla katılmanızı sağlar ve arama başladığında otomatik olarak kaydeder.",
   "Start and finish recordings yourself.": "Kayıtları kendiniz başlatıp bitirin.",
   "Start now": "Şimdi başlat",
-  "The calendar event changed, so recording is waiting.": "Takvim etkinliği değiştiği için kayıt bekliyor.",
   "Turn on Meeting reminders in Notifications to use this.": "Bunu kullanmak için Bildirimler bölümünde Toplantı hatırlatmalarını açın.",
   "When a call starts": "Bir arama başladığında",
   "Join your meeting and record": "Toplantınıza katılın ve kaydedin",
@@ -1016,5 +1013,10 @@
   "Allow Accessibility to paste into other apps.": "Diğer uygulamalara yapıştırmak için Erişilebilirlik izni verin.",
   "Restore clipboard": "Panoyu geri yükle",
   "After pasting, put back what was on the clipboard.": "Yapıştırdıktan sonra panonun önceki içeriğini geri yükler.",
-  "Summary starts after the transcript": "Özet, döküm tamamlandıktan sonra başlar"
+  "Summary starts after the transcript": "Özet, döküm tamamlandıktan sonra başlar",
+  "Starts in {time}": "{time} sonra başlar",
+  "Starts with call": "Aramayla başlar",
+  "Don't start automatically": "Otomatik başlatma",
+  "Calendar changed. Start manually.": "Etkinlik değişti. Elle başlatın.",
+  "Couldn't start automatically.": "Otomatik başlatma başarısız."
 }

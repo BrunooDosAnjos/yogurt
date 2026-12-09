@@ -918,16 +918,13 @@
   "These meetings do not have summaries yet.": "これらの会議にはまだ要約がありません。",
   "There are too many meetings in this period. Try a shorter period.": "この期間には会議が多すぎます。期間を短くしてお試しください。",
   "Remind, join and record": "通知して参加・録音",
-  "Cancel automatic recording": "自動録音をキャンセル",
   "Connect a calendar to get advance reminders.": "カレンダーを接続すると事前に通知されます。",
   "Join {meeting} now and recording will start automatically when the call begins.": "今すぐ{meeting}に参加すると、通話開始時に自動で録音が始まります。",
   "Meeting reminders": "会議のリマインダー",
-  "Recording could not start automatically.": "録音を自動で開始できませんでした。",
   "Recording won’t start automatically.": "録音は自動で開始されません。",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "3分前に通知し、ワンクリックで参加すると通話開始時に自動で録音を始めます。",
   "Start and finish recordings yourself.": "録音を自分で開始・終了します。",
   "Start now": "今すぐ開始",
-  "The calendar event changed, so recording is waiting.": "カレンダーの予定が変更されたため、録音は待機中です。",
   "Turn on Meeting reminders in Notifications to use this.": "通知で会議のリマインダーをオンにすると利用できます。",
   "When a call starts": "通話の開始時",
   "Join your meeting and record": "会議に参加して録音",
@@ -983,5 +980,10 @@
   "Allow Accessibility to paste into other apps.": "他のアプリに貼り付けるには、アクセシビリティを許可してください。",
   "Restore clipboard": "クリップボードを復元",
   "After pasting, put back what was on the clipboard.": "貼り付け後、クリップボードを元の内容に戻します。",
-  "Summary starts after the transcript": "文字起こしが終わると要約が始まります"
+  "Summary starts after the transcript": "文字起こしが終わると要約が始まります",
+  "Starts in {time}": "{time}後に開始",
+  "Starts with call": "通話と同時に開始",
+  "Don't start automatically": "自動で開始しない",
+  "Calendar changed. Start manually.": "予定が変更されました。手動で開始してください。",
+  "Couldn't start automatically.": "自動開始に失敗しました。"
 }

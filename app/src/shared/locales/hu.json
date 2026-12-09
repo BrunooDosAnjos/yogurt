@@ -951,16 +951,13 @@
   "These meetings do not have summaries yet.": "Ezekhez a megbeszélésekhez még nincs összefoglaló.",
   "There are too many meetings in this period. Try a shorter period.": "Túl sok megbeszélés van ebben az időszakban. Próbáljon rövidebb időszakot.",
   "Remind, join and record": "Emlékeztetés, csatlakozás és felvétel",
-  "Cancel automatic recording": "Automatikus felvétel megszakítása",
   "Connect a calendar to get advance reminders.": "Csatlakoztass naptárat az előzetes emlékeztetőkhöz.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Csatlakozz most a(z) {meeting} megbeszéléshez, és a hívás kezdetén automatikusan elindul a felvétel.",
   "Meeting reminders": "Megbeszélési emlékeztetők",
-  "Recording could not start automatically.": "A felvétel nem indult el automatikusan.",
   "Recording won’t start automatically.": "A felvétel nem indul el automatikusan.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "3 perccel korábban emlékeztet, egy kattintással csatlakozhatsz, és a hívás kezdetén automatikusan elindul a felvétel.",
   "Start and finish recordings yourself.": "Indítsd és állítsd le a felvételeket magad.",
   "Start now": "Indítás most",
-  "The calendar event changed, so recording is waiting.": "A naptári esemény megváltozott, ezért a felvétel várakozik.",
   "Turn on Meeting reminders in Notifications to use this.": "Ehhez kapcsold be a Megbeszélési emlékeztetőket az Értesítésekben.",
   "When a call starts": "Hívás kezdetekor",
   "Join your meeting and record": "Csatlakozz a megbeszéléshez és rögzítsd",
@@ -1016,5 +1013,10 @@
   "Allow Accessibility to paste into other apps.": "Engedélyezze a Kisegítő lehetőségeket a más appokba való beillesztéshez.",
   "Restore clipboard": "Vágólap visszaállítása",
   "After pasting, put back what was on the clipboard.": "Beillesztés után visszaállítja a vágólap korábbi tartalmát.",
-  "Summary starts after the transcript": "Az összefoglaló az átirat elkészülte után indul"
+  "Summary starts after the transcript": "Az összefoglaló az átirat elkészülte után indul",
+  "Starts in {time}": "Indulás {time} múlva",
+  "Starts with call": "A hívással indul",
+  "Don't start automatically": "Ne induljon automatikusan",
+  "Calendar changed. Start manually.": "Az esemény módosult. Indítsd kézzel.",
+  "Couldn't start automatically.": "Az automatikus indítás sikertelen."
 }

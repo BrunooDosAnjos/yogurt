@@ -1030,16 +1030,13 @@
   "These meetings do not have summaries yet.": "لا تتوفر ملخصات لهذه الاجتماعات بعد.",
   "There are too many meetings in this period. Try a shorter period.": "هناك اجتماعات كثيرة جدًا في هذه الفترة. جرّب فترة أقصر.",
   "Remind, join and record": "تذكير وانضمام وتسجيل",
-  "Cancel automatic recording": "إلغاء التسجيل التلقائي",
   "Connect a calendar to get advance reminders.": "اربط تقويمًا لتلقي تذكيرات مسبقة.",
   "Join {meeting} now and recording will start automatically when the call begins.": "انضم إلى {meeting} الآن وسيبدأ التسجيل تلقائيًا عند بدء المكالمة.",
   "Meeting reminders": "تذكيرات الاجتماعات",
-  "Recording could not start automatically.": "تعذر بدء التسجيل تلقائيًا.",
   "Recording won’t start automatically.": "لن يبدأ التسجيل تلقائيًا.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "يذكّرك قبل الموعد بثلاث دقائق، ويتيح لك الانضمام بنقرة واحدة ويبدأ التسجيل تلقائيًا عند بدء المكالمة.",
   "Start and finish recordings yourself.": "ابدأ التسجيلات وأنهِها بنفسك.",
   "Start now": "ابدأ الآن",
-  "The calendar event changed, so recording is waiting.": "تغيّر حدث التقويم، لذا ينتظر التسجيل.",
   "Turn on Meeting reminders in Notifications to use this.": "فعّل تذكيرات الاجتماعات في الإشعارات لاستخدام هذا الخيار.",
   "When a call starts": "عند بدء مكالمة",
   "Join your meeting and record": "انضم إلى اجتماعك وسجّله",
@@ -1095,5 +1092,10 @@
   "Allow Accessibility to paste into other apps.": "اسمح بإمكانية الوصول للصق في التطبيقات الأخرى.",
   "Restore clipboard": "استعادة الحافظة",
   "After pasting, put back what was on the clipboard.": "بعد اللصق، أعد محتوى الحافظة السابق.",
-  "Summary starts after the transcript": "يبدأ التلخيص بعد اكتمال التفريغ النصي"
+  "Summary starts after the transcript": "يبدأ التلخيص بعد اكتمال التفريغ النصي",
+  "Starts in {time}": "يبدأ خلال {time}",
+  "Starts with call": "يبدأ مع المكالمة",
+  "Don't start automatically": "عدم البدء تلقائيًا",
+  "Calendar changed. Start manually.": "تغيّر الموعد. ابدأ يدويًا.",
+  "Couldn't start automatically.": "تعذّر البدء التلقائي."
 }

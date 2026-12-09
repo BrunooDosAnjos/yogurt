@@ -994,16 +994,13 @@
   "These meetings do not have summaries yet.": "Aceste întâlniri nu au încă rezumate.",
   "There are too many meetings in this period. Try a shorter period.": "Sunt prea multe întâlniri în această perioadă. Încercați o perioadă mai scurtă.",
   "Remind, join and record": "Amintește, participă și înregistrează",
-  "Cancel automatic recording": "Anulează înregistrarea automată",
   "Connect a calendar to get advance reminders.": "Conectează un calendar pentru mementouri în avans.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Participă acum la {meeting}, iar înregistrarea va porni automat când începe apelul.",
   "Meeting reminders": "Mementouri pentru întâlniri",
-  "Recording could not start automatically.": "Înregistrarea nu a putut porni automat.",
   "Recording won’t start automatically.": "Înregistrarea nu va porni automat.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Te anunță cu 3 minute înainte, te lasă să participi cu un clic și înregistrează automat când începe apelul.",
   "Start and finish recordings yourself.": "Pornește și oprește singur înregistrările.",
   "Start now": "Pornește acum",
-  "The calendar event changed, so recording is waiting.": "Evenimentul s-a schimbat, așa că înregistrarea așteaptă.",
   "Turn on Meeting reminders in Notifications to use this.": "Activează Mementouri pentru întâlniri în Notificări pentru a folosi această opțiune.",
   "When a call starts": "Când începe un apel",
   "Join your meeting and record": "Participă la întâlnire și înregistreaz-o",
@@ -1059,5 +1056,10 @@
   "Allow Accessibility to paste into other apps.": "Permite Accesibilitatea pentru a lipi în alte aplicații.",
   "Restore clipboard": "Restabilește clipboardul",
   "After pasting, put back what was on the clipboard.": "După lipire, restabilește conținutul anterior al clipboardului.",
-  "Summary starts after the transcript": "Rezumatul începe după finalizarea transcrierii"
+  "Summary starts after the transcript": "Rezumatul începe după finalizarea transcrierii",
+  "Starts in {time}": "Începe în {time}",
+  "Starts with call": "Începe odată cu apelul",
+  "Don't start automatically": "Nu porni automat",
+  "Calendar changed. Start manually.": "Evenimentul s-a schimbat. Pornește manual.",
+  "Couldn't start automatically.": "Pornirea automată a eșuat."
 }

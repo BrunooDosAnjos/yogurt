@@ -975,16 +975,13 @@
   "These meetings do not have summaries yet.": "Deze vergaderingen hebben nog geen samenvatting.",
   "There are too many meetings in this period. Try a shorter period.": "Er zijn te veel vergaderingen in deze periode. Probeer een kortere periode.",
   "Remind, join and record": "Herinneren, deelnemen en opnemen",
-  "Cancel automatic recording": "Automatische opname annuleren",
   "Connect a calendar to get advance reminders.": "Koppel een agenda voor herinneringen vooraf.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Neem nu deel aan {meeting} en de opname start automatisch zodra het gesprek begint.",
   "Meeting reminders": "Vergaderherinneringen",
-  "Recording could not start automatically.": "De opname kon niet automatisch starten.",
   "Recording won’t start automatically.": "De opname start niet automatisch.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Herinnert je 3 minuten vooraf, laat je met één klik deelnemen en neemt automatisch op zodra het gesprek begint.",
   "Start and finish recordings yourself.": "Start en stop opnamen zelf.",
   "Start now": "Nu starten",
-  "The calendar event changed, so recording is waiting.": "De afspraak is gewijzigd, dus de opname wacht.",
   "Turn on Meeting reminders in Notifications to use this.": "Zet Vergaderherinneringen aan bij Meldingen om dit te gebruiken.",
   "When a call starts": "Wanneer een gesprek begint",
   "Join your meeting and record": "Neem deel aan je vergadering en neem op",
@@ -1040,5 +1037,10 @@
   "Allow Accessibility to paste into other apps.": "Sta Toegankelijkheid toe om in andere apps te plakken.",
   "Restore clipboard": "Klembord herstellen",
   "After pasting, put back what was on the clipboard.": "Zet na het plakken de vorige inhoud terug op het klembord.",
-  "Summary starts after the transcript": "De samenvatting begint na de transcriptie"
+  "Summary starts after the transcript": "De samenvatting begint na de transcriptie",
+  "Starts in {time}": "Begint over {time}",
+  "Starts with call": "Begint met het gesprek",
+  "Don't start automatically": "Niet automatisch starten",
+  "Calendar changed. Start manually.": "Afspraak gewijzigd. Start handmatig.",
+  "Couldn't start automatically.": "Automatisch starten mislukt."
 }

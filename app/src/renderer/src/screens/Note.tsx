@@ -1,4 +1,4 @@
-import { PreCallStatus, PreparedRecording, usePreCall } from '../components/PreparedRecording'
+import { PreparedRecording, usePreCall } from '../components/PreparedRecording'
 import { InlineError, ReadError } from '../components/InlineError'
 import { TranscriptionControl, transcriptionNotice } from '../components/Transcription'
 import { transcriptionBusy, type TranscriptionState } from '../../../shared/transcription'
@@ -456,7 +456,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
       } />}
       {toolbar && !session?.recording && createPortal(<>
         {m.state === 'prepared' && !trashed && <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
-          onCancel={() => { void window.yogurt.preCall.cancel(id).catch(() => setStartFailed(true)) }} />}
+          onCancel={() => { void window.yogurt.preCall.cancel(id).then(() => toasts.add({ title: t('Recording won’t start automatically.'), data: { testId: 'pre-call-cancelled' } })).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") })) }} />}
       </>, toolbar)}
       <div data-testid="note-state" data-state={m.state} data-paused={!!m.paused} className="note-layout relative flex min-w-0 flex-1 flex-col" data-tab-pointer={tabPointer}>
         <div ref={readingArea} className="note-reading-area">
@@ -470,7 +470,6 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             <div><dt>{t('People')}</dt><dd><People m={m} /></dd></div>
             <div><dt>{t('Folder')}</dt><dd><FolderChip meetingId={id} onNew={() => setNamingFolder(true)} suggestion={folderSuggestion} /></dd></div>
           </dl>
-          {m.state === 'prepared' && !trashed && preCall && <PreCallStatus state={preCall} />}
             {trashed && (
               <div data-testid="note-trashed" role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[13px] leading-relaxed">
                 <Trash2 size={16} aria-hidden="true" className="shrink-0 text-muted" />

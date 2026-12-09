@@ -918,16 +918,13 @@
   "These meetings do not have summaries yet.": "การประชุมเหล่านี้ยังไม่มีสรุป",
   "There are too many meetings in this period. Try a shorter period.": "มีการประชุมมากเกินไปในช่วงนี้ ลองเลือกช่วงเวลาที่สั้นลง",
   "Remind, join and record": "เตือน เข้าร่วม และบันทึก",
-  "Cancel automatic recording": "ยกเลิกการบันทึกอัตโนมัติ",
   "Connect a calendar to get advance reminders.": "เชื่อมต่อปฏิทินเพื่อรับการเตือนล่วงหน้า",
   "Join {meeting} now and recording will start automatically when the call begins.": "เข้าร่วม {meeting} ตอนนี้ แล้วระบบจะเริ่มบันทึกอัตโนมัติเมื่อเริ่มสาย",
   "Meeting reminders": "การเตือนประชุม",
-  "Recording could not start automatically.": "ไม่สามารถเริ่มบันทึกอัตโนมัติได้",
   "Recording won’t start automatically.": "จะไม่เริ่มบันทึกอัตโนมัติ",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "เตือนล่วงหน้า 3 นาที ให้เข้าร่วมด้วยคลิกเดียว และบันทึกอัตโนมัติเมื่อเริ่มสาย",
   "Start and finish recordings yourself.": "เริ่มและจบการบันทึกด้วยตัวเอง",
   "Start now": "เริ่มตอนนี้",
-  "The calendar event changed, so recording is waiting.": "กิจกรรมในปฏิทินเปลี่ยนไป การบันทึกจึงกำลังรอ",
   "Turn on Meeting reminders in Notifications to use this.": "เปิดการเตือนประชุมในการแจ้งเตือนเพื่อใช้ตัวเลือกนี้",
   "When a call starts": "เมื่อเริ่มสาย",
   "Join your meeting and record": "เข้าร่วมการประชุมและบันทึก",
@@ -983,5 +980,10 @@
   "Allow Accessibility to paste into other apps.": "อนุญาตการช่วยการเข้าถึงเพื่อวางในแอปอื่น",
   "Restore clipboard": "คืนค่าคลิปบอร์ด",
   "After pasting, put back what was on the clipboard.": "หลังจากวาง ให้คืนค่าเนื้อหาเดิมของคลิปบอร์ด",
-  "Summary starts after the transcript": "การสรุปจะเริ่มหลังจากถอดเสียงเสร็จ"
+  "Summary starts after the transcript": "การสรุปจะเริ่มหลังจากถอดเสียงเสร็จ",
+  "Starts in {time}": "เริ่มใน {time}",
+  "Starts with call": "เริ่มพร้อมการโทร",
+  "Don't start automatically": "ไม่เริ่มอัตโนมัติ",
+  "Calendar changed. Start manually.": "กิจกรรมเปลี่ยนแล้ว เริ่มด้วยตนเอง",
+  "Couldn't start automatically.": "เริ่มอัตโนมัติไม่สำเร็จ"
 }

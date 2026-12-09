@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { t } from '../../../shared/i18n'
 import type { PreCallState } from '../../../shared/preCall'
-import { Loader, Mic, X } from './Icons'
+import { Loader, Mic, TriangleAlert } from './Icons'
 import { StartRecording } from './StartRecording'
+import { RecordingAction } from './RecordingAction'
 
 export function usePreCall(meetingId: string) {
   const [state, setState] = useState<PreCallState | null>(null)
@@ -15,24 +16,34 @@ export function usePreCall(meetingId: string) {
   return state?.meetingId === meetingId ? state : null
 }
 
-export function PreCallStatus({ state }: { state: PreCallState }) {
-  const status = state.phase === 'failed' ? t('Recording could not start automatically.')
-    : state.phase === 'changed' ? t('The calendar event changed, so recording is waiting.')
-    : state.phase === 'cancelled' ? t('Recording won’t start automatically.') : null
-  return status && <p className="pre-call-copy" data-testid="pre-call-status" role="status" aria-live="polite">{status}</p>
-}
-
 export function PreparedRecording({ state, starting, onStart, onCancel }: {
   state: PreCallState | null; starting: boolean; onStart(): void; onCancel(): void
 }) {
+  const [now, setNow] = useState(Date.now)
   const pending = state?.phase === 'countdown' || state?.phase === 'waiting'
-  const label = starting ? t('Starting…') : state ? t('Start now') : t('Start recording')
-  return <>
-    <StartRecording primaryBusy={starting} primaryLabel={label} primary={
-      <button data-testid="note-start" type="button" disabled={starting} aria-busy={starting || undefined} onClick={onStart} className="workspace-button primary recording-main no-drag">
-        {starting ? <Loader size={14} aria-hidden="true" /> : <Mic className="flex-none" size={14} aria-hidden="true" />}<span className="recording-label">{label}</span>
-      </button>
-    } />
-    {pending && <button className="ghost-btn workspace-icon" aria-label={t('Cancel automatic recording')} title={t('Cancel automatic recording')} onClick={onCancel}><X size={14} aria-hidden="true" /></button>}
-  </>
+  useEffect(() => {
+    if (!pending || starting) return
+    const update = () => setNow(Date.now())
+    update()
+    const timer = setInterval(update, 1000)
+    window.addEventListener('focus', update)
+    return () => { clearInterval(timer); window.removeEventListener('focus', update) }
+  }, [pending, starting])
+  const seconds = Math.max(0, Math.ceil(((state?.start ?? now) - now) / 1000))
+  const reason = !starting && (state?.phase === 'changed' ? t('Calendar changed. Start manually.') : state?.phase === 'failed' ? t("Couldn't start automatically.") : null)
+  const label = starting ? t('Starting…') : pending
+    ? state.phase === 'waiting' || seconds === 0 ? t('Starts with call') : t('Starts in {time}', { time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` })
+    : t('Start recording')
+  const action = pending && !starting ? `${label}. ${t('Start now')}` : label
+  return <StartRecording primaryBusy={starting} primaryLabel={label} onCancelAutomatic={pending ? onCancel : undefined} primary={<>
+    {reason && <span data-testid={`pre-call-${state?.phase}`} role="status" aria-live="polite" className="pre-call-notice">
+      <span className="pre-call-notice-copy">{reason}</span>
+      <RecordingAction className="ghost-btn workspace-icon pre-call-warning" label={reason}><TriangleAlert size={14} aria-hidden="true" /></RecordingAction>
+    </span>}
+    <button data-testid="note-start" type="button" disabled={starting} aria-busy={starting || undefined}
+      aria-label={action} title={pending && !starting ? t('Start now') : action} onClick={onStart} className="workspace-button primary recording-main no-drag">
+      {starting ? <Loader size={14} aria-hidden="true" /> : <Mic className="flex-none" size={14} aria-hidden="true" />}
+      <span className="recording-label tabular-nums">{label}</span>
+    </button>
+  </>} />
 }

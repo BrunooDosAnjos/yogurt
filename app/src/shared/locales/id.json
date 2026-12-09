@@ -918,16 +918,13 @@
   "These meetings do not have summaries yet.": "Rapat ini belum memiliki ringkasan.",
   "There are too many meetings in this period. Try a shorter period.": "Terlalu banyak rapat dalam periode ini. Coba periode yang lebih singkat.",
   "Remind, join and record": "Ingatkan, gabung dan rekam",
-  "Cancel automatic recording": "Batalkan perekaman otomatis",
   "Connect a calendar to get advance reminders.": "Hubungkan kalender untuk mendapat pengingat lebih awal.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Bergabunglah ke {meeting} sekarang dan perekaman akan dimulai otomatis saat panggilan dimulai.",
   "Meeting reminders": "Pengingat rapat",
-  "Recording could not start automatically.": "Perekaman tidak dapat dimulai otomatis.",
   "Recording won’t start automatically.": "Perekaman tidak akan dimulai otomatis.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Mengingatkan 3 menit sebelumnya, memungkinkan Anda bergabung dengan sekali klik dan merekam otomatis saat panggilan dimulai.",
   "Start and finish recordings yourself.": "Mulai dan akhiri perekaman sendiri.",
   "Start now": "Mulai sekarang",
-  "The calendar event changed, so recording is waiting.": "Acara kalender berubah, jadi perekaman menunggu.",
   "Turn on Meeting reminders in Notifications to use this.": "Aktifkan Pengingat rapat di Notifikasi untuk menggunakan ini.",
   "When a call starts": "Saat panggilan dimulai",
   "Join your meeting and record": "Bergabung ke rapat dan rekam",
@@ -983,5 +980,10 @@
   "Allow Accessibility to paste into other apps.": "Izinkan Aksesibilitas untuk menempel ke aplikasi lain.",
   "Restore clipboard": "Pulihkan papan klip",
   "After pasting, put back what was on the clipboard.": "Setelah menempel, kembalikan isi papan klip sebelumnya.",
-  "Summary starts after the transcript": "Ringkasan mulai dibuat setelah transkrip selesai"
+  "Summary starts after the transcript": "Ringkasan mulai dibuat setelah transkrip selesai",
+  "Starts in {time}": "Mulai dalam {time}",
+  "Starts with call": "Mulai bersama panggilan",
+  "Don't start automatically": "Jangan mulai otomatis",
+  "Calendar changed. Start manually.": "Acara berubah. Mulai manual.",
+  "Couldn't start automatically.": "Gagal mulai otomatis."
 }

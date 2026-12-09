@@ -975,16 +975,13 @@
   "These meetings do not have summaries yet.": "Dessa möten har inga sammanfattningar ännu.",
   "There are too many meetings in this period. Try a shorter period.": "Det är för många möten under perioden. Prova en kortare period.",
   "Remind, join and record": "Påminn, anslut och spela in",
-  "Cancel automatic recording": "Avbryt automatisk inspelning",
   "Connect a calendar to get advance reminders.": "Anslut en kalender för att få påminnelser i förväg.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Anslut till {meeting} nu så börjar inspelningen automatiskt när samtalet börjar.",
   "Meeting reminders": "Mötespåminnelser",
-  "Recording could not start automatically.": "Inspelningen kunde inte starta automatiskt.",
   "Recording won’t start automatically.": "Inspelningen startar inte automatiskt.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Påminner dig 3 minuter innan, låter dig ansluta med ett klick och spelar in automatiskt när samtalet börjar.",
   "Start and finish recordings yourself.": "Starta och avsluta inspelningar själv.",
   "Start now": "Starta nu",
-  "The calendar event changed, so recording is waiting.": "Kalenderhändelsen har ändrats, så inspelningen väntar.",
   "Turn on Meeting reminders in Notifications to use this.": "Aktivera Mötespåminnelser under Notiser för att använda detta.",
   "When a call starts": "När ett samtal börjar",
   "Join your meeting and record": "Anslut till ditt möte och spela in",
@@ -1040,5 +1037,10 @@
   "Allow Accessibility to paste into other apps.": "Tillåt Hjälpmedel för att klistra in i andra appar.",
   "Restore clipboard": "Återställ urklipp",
   "After pasting, put back what was on the clipboard.": "Återställ det tidigare innehållet i urklipp efter inklistring.",
-  "Summary starts after the transcript": "Sammanfattningen börjar när transkriberingen är klar"
+  "Summary starts after the transcript": "Sammanfattningen börjar när transkriberingen är klar",
+  "Starts in {time}": "Startar om {time}",
+  "Starts with call": "Startar med samtalet",
+  "Don't start automatically": "Starta inte automatiskt",
+  "Calendar changed. Start manually.": "Händelsen ändrades. Starta manuellt.",
+  "Couldn't start automatically.": "Automatisk start misslyckades."
 }

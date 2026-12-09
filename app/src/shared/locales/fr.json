@@ -993,16 +993,13 @@
   "These meetings do not have summaries yet.": "Ces réunions n’ont pas encore de résumé.",
   "There are too many meetings in this period. Try a shorter period.": "Il y a trop de réunions sur cette période. Essayez une période plus courte.",
   "Remind, join and record": "Rappeler, rejoindre et enregistrer",
-  "Cancel automatic recording": "Annuler l’enregistrement automatique",
   "Connect a calendar to get advance reminders.": "Connectez un calendrier pour recevoir des rappels à l’avance.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Rejoignez {meeting} maintenant et l’enregistrement démarrera automatiquement au début de l’appel.",
   "Meeting reminders": "Rappels de réunion",
-  "Recording could not start automatically.": "L’enregistrement n’a pas pu démarrer automatiquement.",
   "Recording won’t start automatically.": "L’enregistrement ne démarrera pas automatiquement.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Vous prévient 3 minutes avant, permet de rejoindre en un clic et enregistre automatiquement dès le début de l’appel.",
   "Start and finish recordings yourself.": "Démarrez et arrêtez les enregistrements vous-même.",
   "Start now": "Démarrer",
-  "The calendar event changed, so recording is waiting.": "L’événement a changé, l’enregistrement est donc en attente.",
   "Turn on Meeting reminders in Notifications to use this.": "Activez les rappels de réunion dans Notifications pour utiliser cette option.",
   "When a call starts": "Au début d’un appel",
   "Join your meeting and record": "Rejoignez votre réunion et enregistrez-la",
@@ -1058,5 +1055,10 @@
   "Allow Accessibility to paste into other apps.": "Autorisez l’accessibilité pour coller dans d’autres apps.",
   "Restore clipboard": "Restaurer le presse-papiers",
   "After pasting, put back what was on the clipboard.": "Après le collage, remet le contenu précédent du presse-papiers.",
-  "Summary starts after the transcript": "Le résumé commence une fois la transcription terminée"
+  "Summary starts after the transcript": "Le résumé commence une fois la transcription terminée",
+  "Starts in {time}": "Démarre dans {time}",
+  "Starts with call": "Démarre avec l’appel",
+  "Don't start automatically": "Ne pas démarrer automatiquement",
+  "Calendar changed. Start manually.": "Événement modifié. Démarrez manuellement.",
+  "Couldn't start automatically.": "Échec du démarrage automatique."
 }

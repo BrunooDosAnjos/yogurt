@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MeetingReminderSetting } from '../src/renderer/src/components/MeetingReminderSetting'
-import { PreCallStatus, PreparedRecording } from '../src/renderer/src/components/PreparedRecording'
+import { PreparedRecording } from '../src/renderer/src/components/PreparedRecording'
 import { LOCALES, setLanguage } from '../src/shared/i18n'
 import { preCallCopy, type PreCallState } from '../src/shared/preCall'
 
@@ -10,18 +10,26 @@ const state: PreCallState = { meetingId: 'note', start: 180_000, phase: 'countdo
 vi.mock('react', async original => ({ ...await original<typeof import('react')>(), useContext: () => ({ view: null, recording: false }), useLayoutEffect: vi.fn() }))
 vi.mock('react-dom', () => ({ createPortal: (children: unknown) => children }))
 vi.mock('../src/renderer/src/components/TrashToast', () => ({ toasts: { add: vi.fn(), close: vi.fn() } }))
-beforeEach(() => vi.stubGlobal('document', { getElementById: () => ({ nodeType: 1 }) }))
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(60_000); vi.stubGlobal('document', { getElementById: () => ({ nodeType: 1 }) }) })
 afterEach(() => { setLanguage('en'); vi.useRealTimers(); vi.unstubAllGlobals() })
 const render = (state: PreCallState | null, starting = false) => renderToStaticMarkup(createElement(PreparedRecording, { state, starting, onStart() {}, onCancel() {} }))
-  + (state ? renderToStaticMarkup(createElement(PreCallStatus, { state })) : '')
 
-it.each(['countdown', 'waiting'] as const)('keeps start and cancel without routine %s status or an empty copy block', phase => {
+it.each(['countdown', 'waiting'] as const)('shows %s in the split button, with no separate cancellation X or status paragraph', phase => {
   const html = render({ ...state, phase })
   expect(html).not.toMatch(/pre-call-status|pre-call-copy|role="timer"|Meeting starts in|Waiting for your call|Recording can start early|Recording waits for/)
-  expect(html).toContain('Cancel automatic recording')
+  expect(html).not.toContain('Cancel automatic recording')
   expect(html).toContain('Start now')
   expect(html).toContain('recording-split')
-  expect(html).toContain('More for “Start now”')
+  expect(html).toContain(`More for “${phase === 'countdown' ? 'Starts in 2:00' : 'Starts with call'}”`)
+})
+
+it.each([
+  ['en', 120_000, 'Starts in 2:00'], ['en', 10_000, 'Starts in 0:10'], ['en', 1, 'Starts in 0:01'],
+  ['en', 0, 'Starts with call'], ['en', -1000, 'Starts with call'],
+  ['de', 120_000, 'Startet in 2:00'], ['de', 10_000, 'Startet in 0:10'], ['de', 0, 'Startet mit Anruf'],
+] as const)('renders the %s countdown with %s ms left as %s', (locale, remaining, label) => {
+  setLanguage(locale)
+  expect(render({ ...state, start: Date.now() + remaining })).toContain(`>${label}</span>`)
 })
 
 it('keeps the normal prepared note action without the duplicate microphone picker or early-start guidance', () => {
@@ -33,15 +41,32 @@ it('keeps the normal prepared note action without the duplicate microphone picke
   expect(render({ ...state, phase: 'cancelled' })).not.toContain('Cancel automatic recording')
 })
 
-it.each([
-  ['failed', 'Recording could not start automatically.'],
-  ['changed', 'The calendar event changed, so recording is waiting.'],
-  ['cancelled', 'Recording won’t start automatically.'],
-] as const)('keeps the useful %s feedback', (phase, copy) => {
-  const html = render({ ...state, phase })
-  expect(html).toContain(copy)
-  expect(html).toContain('role="status" aria-live="polite"')
+it('keeps a cancelled note quiet with a plain start action', () => {
+  const html = render({ ...state, phase: 'cancelled' })
+  expect(html).toContain('Start recording')
+  expect(html).not.toMatch(/pre-call-status|pre-call-copy|Recording won’t|calendar event changed|role="status"/)
   expect(html).not.toContain('Cancel automatic recording')
+})
+
+it.each([
+  ['en', 'changed', 'Calendar changed. Start manually.'],
+  ['de', 'changed', 'Termin geändert. Manuell starten.'],
+  ['en', 'failed', "Couldn't start automatically."],
+  ['de', 'failed', 'Autostart fehlgeschlagen.'],
+] as const)('keeps %s %s feedback beside a complete Start recording action', (locale, phase, reason) => {
+  setLanguage(locale)
+  const html = render({ ...state, phase })
+  const button = html.match(/<button[^>]*data-testid="note-start"[^>]*>[\s\S]*?<\/button>/)![0]
+  const action = locale === 'en' ? 'Start recording' : 'Aufnahme starten'
+  const encodedReason = reason.replaceAll("'", '&#x27;')
+  expect(button).toContain(`>${action}</span>`)
+  expect(button).toContain(`aria-label="${action}"`)
+  expect(button).not.toContain('role="status"')
+  expect(html).toContain(encodedReason)
+  expect(html).toMatch(new RegExp(`class="recording-split[^>]*>[\\s\\S]*data-testid="pre-call-${phase}"[\\s\\S]*data-testid="note-start"`))
+  expect(html).toContain('role="status" aria-live="polite"')
+  expect(html).toMatch(new RegExp(`<button(?=[^>]*class="[^"]*pre-call-warning)(?=[^>]*aria-label="${encodedReason}")[^>]*>`))
+  expect(html).not.toMatch(/pre-call-copy|<p\b|disabled=""|Starts in|Starts with call/)
 })
 
 it('disables both parts of the split button while Starting', () => {

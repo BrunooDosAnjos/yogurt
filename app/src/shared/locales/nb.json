@@ -975,16 +975,13 @@
   "These meetings do not have summaries yet.": "Disse møtene har ikke sammendrag ennå.",
   "There are too many meetings in this period. Try a shorter period.": "Det er for mange møter i denne perioden. Prøv en kortere periode.",
   "Remind, join and record": "Påminn, bli med og ta opp",
-  "Cancel automatic recording": "Avbryt automatisk opptak",
   "Connect a calendar to get advance reminders.": "Koble til en kalender for å få påminnelser på forhånd.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Bli med i {meeting} nå, så starter opptaket automatisk når samtalen begynner.",
   "Meeting reminders": "Møtepåminnelser",
-  "Recording could not start automatically.": "Opptaket kunne ikke starte automatisk.",
   "Recording won’t start automatically.": "Opptaket starter ikke automatisk.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Minner deg på møtet 3 minutter før, lar deg bli med med ett klikk og tar opp automatisk når samtalen starter.",
   "Start and finish recordings yourself.": "Start og avslutt opptak selv.",
   "Start now": "Start nå",
-  "The calendar event changed, so recording is waiting.": "Kalenderhendelsen er endret, så opptaket venter.",
   "Turn on Meeting reminders in Notifications to use this.": "Slå på Møtepåminnelser under Varsler for å bruke dette.",
   "When a call starts": "Når en samtale starter",
   "Join your meeting and record": "Bli med i møtet og ta det opp",
@@ -1040,5 +1037,10 @@
   "Allow Accessibility to paste into other apps.": "Tillat Tilgjengelighet for å lime inn i andre apper.",
   "Restore clipboard": "Gjenopprett utklippstavlen",
   "After pasting, put back what was on the clipboard.": "Sett tilbake det forrige innholdet på utklippstavlen etter innliming.",
-  "Summary starts after the transcript": "Oppsummeringen starter når transkripsjonen er ferdig"
+  "Summary starts after the transcript": "Oppsummeringen starter når transkripsjonen er ferdig",
+  "Starts in {time}": "Starter om {time}",
+  "Starts with call": "Starter med samtalen",
+  "Don't start automatically": "Ikke start automatisk",
+  "Calendar changed. Start manually.": "Avtalen er endret. Start manuelt.",
+  "Couldn't start automatically.": "Automatisk start mislyktes."
 }

@@ -993,16 +993,13 @@
   "These meetings do not have summaries yet.": "Estas reuniões ainda não têm resumos.",
   "There are too many meetings in this period. Try a shorter period.": "Há reuniões demais neste período. Tente um período mais curto.",
   "Remind, join and record": "Lembrar, entrar e gravar",
-  "Cancel automatic recording": "Cancelar gravação automática",
   "Connect a calendar to get advance reminders.": "Conecte um calendário para receber lembretes antecipados.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Entre em {meeting} agora e a gravação começará automaticamente quando a chamada começar.",
   "Meeting reminders": "Lembretes de reuniões",
-  "Recording could not start automatically.": "Não foi possível iniciar a gravação automaticamente.",
   "Recording won’t start automatically.": "A gravação não começará automaticamente.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Avisa 3 minutos antes, permite entrar com um clique e grava automaticamente quando a chamada começa.",
   "Start and finish recordings yourself.": "Inicie e termine as gravações manualmente.",
   "Start now": "Iniciar agora",
-  "The calendar event changed, so recording is waiting.": "O evento mudou, então a gravação está aguardando.",
   "Turn on Meeting reminders in Notifications to use this.": "Ative Lembretes de reuniões em Notificações para usar esta opção.",
   "When a call starts": "Quando uma chamada começa",
   "Join your meeting and record": "Entre na reunião e grave",
@@ -1058,5 +1055,10 @@
   "Allow Accessibility to paste into other apps.": "Permita a Acessibilidade para colar em outros apps.",
   "Restore clipboard": "Restaurar área de transferência",
   "After pasting, put back what was on the clipboard.": "Após colar, restaura o conteúdo anterior da área de transferência.",
-  "Summary starts after the transcript": "O resumo começa após a transcrição"
+  "Summary starts after the transcript": "O resumo começa após a transcrição",
+  "Starts in {time}": "Começa em {time}",
+  "Starts with call": "Começa com a chamada",
+  "Don't start automatically": "Não iniciar automaticamente",
+  "Calendar changed. Start manually.": "O evento mudou. Inicie manualmente.",
+  "Couldn't start automatically.": "Falha no início automático."
 }

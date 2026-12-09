@@ -1013,16 +1013,13 @@
   "These meetings do not have summaries yet.": "Ці зустрічі ще не мають підсумків.",
   "There are too many meetings in this period. Try a shorter period.": "У цьому періоді забагато зустрічей. Спробуйте коротший період.",
   "Remind, join and record": "Нагадати, приєднатися й записати",
-  "Cancel automatic recording": "Скасувати автоматичний запис",
   "Connect a calendar to get advance reminders.": "Підключіть календар для завчасних нагадувань.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Приєднайтеся до {meeting} зараз, і запис почнеться автоматично з початком дзвінка.",
   "Meeting reminders": "Нагадування про зустрічі",
-  "Recording could not start automatically.": "Не вдалося почати запис автоматично.",
   "Recording won’t start automatically.": "Запис не почнеться автоматично.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Нагадує за 3 хвилини, дає змогу приєднатися одним натисканням і автоматично записує з початку дзвінка.",
   "Start and finish recordings yourself.": "Починайте й завершуйте запис самостійно.",
   "Start now": "Почати зараз",
-  "The calendar event changed, so recording is waiting.": "Подія в календарі змінилася, тому запис очікує.",
   "Turn on Meeting reminders in Notifications to use this.": "Увімкніть нагадування про зустрічі в сповіщеннях для цієї функції.",
   "When a call starts": "Коли починається дзвінок",
   "Join your meeting and record": "Приєднайтеся до зустрічі й запишіть її",
@@ -1078,5 +1075,10 @@
   "Allow Accessibility to paste into other apps.": "Надайте дозвіл на доступність для вставлення в інші програми.",
   "Restore clipboard": "Відновлювати буфер обміну",
   "After pasting, put back what was on the clipboard.": "Після вставлення повертає попередній вміст буфера обміну.",
-  "Summary starts after the transcript": "Підсумок почне створюватися після розшифрування"
+  "Summary starts after the transcript": "Підсумок почне створюватися після розшифрування",
+  "Starts in {time}": "Почнеться через {time}",
+  "Starts with call": "Почнеться з викликом",
+  "Don't start automatically": "Не починати автоматично",
+  "Calendar changed. Start manually.": "Подія змінилася. Почніть вручну.",
+  "Couldn't start automatically.": "Не вдалося почати автоматично."
 }

@@ -918,16 +918,13 @@
   "These meetings do not have summaries yet.": "這些會議還沒有摘要。",
   "There are too many meetings in this period. Try a shorter period.": "這段期間的會議太多。請嘗試較短的時間範圍。",
   "Remind, join and record": "提醒、加入並錄音",
-  "Cancel automatic recording": "取消自動錄音",
   "Connect a calendar to get advance reminders.": "連結行事曆以接收提前提醒。",
   "Join {meeting} now and recording will start automatically when the call begins.": "立即加入{meeting}，通話開始時將自動開始錄音。",
   "Meeting reminders": "會議提醒",
-  "Recording could not start automatically.": "無法自動開始錄音。",
   "Recording won’t start automatically.": "錄音不會自動開始。",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "提前3分鐘提醒，一鍵加入，通話開始時自動錄音。",
   "Start and finish recordings yourself.": "自行開始和結束錄音。",
   "Start now": "立即開始",
-  "The calendar event changed, so recording is waiting.": "行事曆活動已變更，錄音正在等待。",
   "Turn on Meeting reminders in Notifications to use this.": "在通知中開啟會議提醒以使用此功能。",
   "When a call starts": "通話開始時",
   "Join your meeting and record": "加入會議並錄音",
@@ -983,5 +980,10 @@
   "Allow Accessibility to paste into other apps.": "允許輔助使用權限，以便貼上到其他 App。",
   "Restore clipboard": "還原剪貼簿",
   "After pasting, put back what was on the clipboard.": "貼上後，還原剪貼簿原本的內容。",
-  "Summary starts after the transcript": "逐字稿完成後開始產生摘要"
+  "Summary starts after the transcript": "逐字稿完成後開始產生摘要",
+  "Starts in {time}": "{time}後開始",
+  "Starts with call": "隨通話開始",
+  "Don't start automatically": "不要自動開始",
+  "Calendar changed. Start manually.": "行程已變更，請手動開始。",
+  "Couldn't start automatically.": "自動開始失敗。"
 }

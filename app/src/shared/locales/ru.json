@@ -1013,16 +1013,13 @@
   "These meetings do not have summaries yet.": "У этих встреч пока нет сводок.",
   "There are too many meetings in this period. Try a shorter period.": "В этом периоде слишком много встреч. Попробуйте более короткий период.",
   "Remind, join and record": "Напомнить, присоединиться и записать",
-  "Cancel automatic recording": "Отменить автоматическую запись",
   "Connect a calendar to get advance reminders.": "Подключите календарь для заблаговременных напоминаний.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Присоединитесь к {meeting} сейчас, и запись начнётся автоматически с началом звонка.",
   "Meeting reminders": "Напоминания о встречах",
-  "Recording could not start automatically.": "Не удалось начать запись автоматически.",
   "Recording won’t start automatically.": "Запись не начнётся автоматически.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Напоминает за 3 минуты, позволяет присоединиться одним нажатием и автоматически записывает с начала звонка.",
   "Start and finish recordings yourself.": "Начинайте и завершайте запись самостоятельно.",
   "Start now": "Начать сейчас",
-  "The calendar event changed, so recording is waiting.": "Событие в календаре изменилось, поэтому запись ожидает.",
   "Turn on Meeting reminders in Notifications to use this.": "Включите напоминания о встречах в уведомлениях для этой функции.",
   "When a call starts": "Когда начинается звонок",
   "Join your meeting and record": "Присоединитесь к встрече и запишите её",
@@ -1078,5 +1075,10 @@
   "Allow Accessibility to paste into other apps.": "Разрешите универсальный доступ для вставки в другие приложения.",
   "Restore clipboard": "Восстанавливать буфер обмена",
   "After pasting, put back what was on the clipboard.": "После вставки возвращает прежнее содержимое буфера обмена.",
-  "Summary starts after the transcript": "Создание сводки начнётся после расшифровки"
+  "Summary starts after the transcript": "Создание сводки начнётся после расшифровки",
+  "Starts in {time}": "Начнётся через {time}",
+  "Starts with call": "Начнётся со звонком",
+  "Don't start automatically": "Не начинать автоматически",
+  "Calendar changed. Start manually.": "Событие изменилось. Начните вручную.",
+  "Couldn't start automatically.": "Не удалось начать автоматически."
 }

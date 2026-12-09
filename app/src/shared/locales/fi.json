@@ -981,16 +981,13 @@
   "These meetings do not have summaries yet.": "Näillä kokouksilla ei ole vielä yhteenvetoja.",
   "There are too many meetings in this period. Try a shorter period.": "Tällä ajanjaksolla on liikaa kokouksia. Kokeile lyhyempää ajanjaksoa.",
   "Remind, join and record": "Muistuta, liity ja tallenna",
-  "Cancel automatic recording": "Peru automaattinen tallennus",
   "Connect a calendar to get advance reminders.": "Yhdistä kalenteri saadaksesi muistutuksia etukäteen.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Liity nyt kokoukseen {meeting}, niin tallennus alkaa automaattisesti puhelun alkaessa.",
   "Meeting reminders": "Kokousmuistutukset",
-  "Recording could not start automatically.": "Tallennus ei voinut alkaa automaattisesti.",
   "Recording won’t start automatically.": "Tallennus ei ala automaattisesti.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Muistuttaa 3 minuuttia etukäteen, antaa liittyä yhdellä napsautuksella ja tallentaa automaattisesti puhelun alkaessa.",
   "Start and finish recordings yourself.": "Aloita ja lopeta tallennukset itse.",
   "Start now": "Aloita nyt",
-  "The calendar event changed, so recording is waiting.": "Kalenteritapahtuma muuttui, joten tallennus odottaa.",
   "Turn on Meeting reminders in Notifications to use this.": "Ota Kokousmuistutukset käyttöön Ilmoituksissa käyttääksesi tätä.",
   "When a call starts": "Puhelun alkaessa",
   "Join your meeting and record": "Liity kokoukseesi ja tallenna se",
@@ -1046,5 +1043,10 @@
   "Allow Accessibility to paste into other apps.": "Salli Käyttöapu, jotta voit liittää muihin appeihin.",
   "Restore clipboard": "Palauta leikepöytä",
   "After pasting, put back what was on the clipboard.": "Palauta leikepöydän aiempi sisältö liittämisen jälkeen.",
-  "Summary starts after the transcript": "Yhteenvedon teko alkaa litteroinnin jälkeen"
+  "Summary starts after the transcript": "Yhteenvedon teko alkaa litteroinnin jälkeen",
+  "Starts in {time}": "Alkaa {time} kuluttua",
+  "Starts with call": "Alkaa puhelun alkaessa",
+  "Don't start automatically": "Älä aloita automaattisesti",
+  "Calendar changed. Start manually.": "Tapahtuma muuttui. Aloita itse.",
+  "Couldn't start automatically.": "Automaattinen aloitus epäonnistui."
 }

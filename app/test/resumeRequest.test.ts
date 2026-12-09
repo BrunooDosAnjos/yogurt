@@ -6,6 +6,7 @@ import { NoteMenu } from '../src/renderer/src/components/NoteMenu'
 import { Note, ManualSummary } from '../src/renderer/src/screens/Note'
 import { TranscriptionControl } from '../src/renderer/src/components/Transcription'
 import { SpokenMenu } from '../src/renderer/src/components/SpokenMenu'
+import { toasts } from '../src/renderer/src/components/TrashToast'
 import type { MeetingView, NoteView, SetupState, WidgetView } from '../src/shared/types'
 
 // Run the note's effects and handlers without mounting editors, a browser, or capture.
@@ -89,7 +90,40 @@ beforeEach(() => {
     preCall: { state: async () => null, onChange: () => vi.fn(), cancel: vi.fn() },
   } })
 })
-afterEach(() => { unmount(); vi.useRealTimers(); vi.unstubAllGlobals() })
+afterEach(() => { unmount(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+it('confirms only an explicit successful automatic-recording cancellation with the existing toast', async () => {
+  meeting.state = 'prepared'; notes.status = 'idle'
+  const toast = vi.spyOn(toasts, 'add').mockReturnValue('cancelled')
+  let done!: () => void
+  vi.mocked(window.yogurt.preCall.cancel).mockImplementation(() => new Promise(resolve => { done = resolve }))
+  await render(); await render()
+  ;(find(tree, 'PreparedRecording')!.props.onCancel as () => void)()
+  expect(toast).not.toHaveBeenCalled()
+  done(); await render(); await render()
+  expect(toast).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Recording won’t start automatically.' }))
+  expect(find(tree, 'PreCallStatus')).toBeUndefined()
+})
+
+it.each(['cancelled', 'changed', 'failed'] as const)('does not replay a toast or a details paragraph when opening a %s note', async phase => {
+  meeting.state = 'prepared'; notes.status = 'idle'
+  const toast = vi.spyOn(toasts, 'add').mockReturnValue('notice')
+  window.yogurt.preCall.state = async () => ({ meetingId: meeting.id, start: Date.now(), earlyStart: true, phase })
+  await render(); await render()
+  expect(toast).not.toHaveBeenCalled()
+  expect(find(tree, 'PreCallStatus')).toBeUndefined()
+  expect(find(tree, 'PreparedRecording')!.props.state).toMatchObject({ phase })
+})
+
+it('reports a rejected cancellation as a failed action without claiming recording was cancelled', async () => {
+  meeting.state = 'prepared'; notes.status = 'idle'
+  const toast = vi.spyOn(toasts, 'add').mockReturnValue('error')
+  vi.mocked(window.yogurt.preCall.cancel).mockRejectedValue(new Error('IPC unavailable'))
+  await render(); await render()
+  ;(find(tree, 'PreparedRecording')!.props.onCancel as () => void)()
+  await render(); await render()
+  expect(toast).toHaveBeenCalledExactlyOnceWith({ title: "Yogurt couldn't make that change. Try again." })
+})
 
 it('waits for the recording note to be visible before mounting the Ask dialog into it', async () => {
   meeting.state = 'recording'; requested = undefined

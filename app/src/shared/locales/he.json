@@ -987,16 +987,13 @@
   "These meetings do not have summaries yet.": "לפגישות האלה עדיין אין סיכומים.",
   "There are too many meetings in this period. Try a shorter period.": "יש יותר מדי פגישות בתקופה הזו. נסו תקופה קצרה יותר.",
   "Remind, join and record": "תזכורת, הצטרפות והקלטה",
-  "Cancel automatic recording": "ביטול הקלטה אוטומטית",
   "Connect a calendar to get advance reminders.": "חברו יומן כדי לקבל תזכורות מראש.",
   "Join {meeting} now and recording will start automatically when the call begins.": "הצטרפו עכשיו אל {meeting} וההקלטה תתחיל אוטומטית כשהשיחה תתחיל.",
   "Meeting reminders": "תזכורות לפגישות",
-  "Recording could not start automatically.": "לא ניתן היה להתחיל את ההקלטה אוטומטית.",
   "Recording won’t start automatically.": "ההקלטה לא תתחיל אוטומטית.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "מזכיר 3 דקות לפני הפגישה, מאפשר הצטרפות בלחיצה אחת ומקליט אוטומטית כשהשיחה מתחילה.",
   "Start and finish recordings yourself.": "התחילו וסיימו הקלטות בעצמכם.",
   "Start now": "התחלה עכשיו",
-  "The calendar event changed, so recording is waiting.": "האירוע ביומן השתנה ולכן ההקלטה ממתינה.",
   "Turn on Meeting reminders in Notifications to use this.": "הפעילו תזכורות לפגישות בהתראות כדי להשתמש באפשרות זו.",
   "When a call starts": "כששיחה מתחילה",
   "Join your meeting and record": "הצטרפו לפגישה והקליטו אותה",
@@ -1052,5 +1049,10 @@
   "Allow Accessibility to paste into other apps.": "יש לאפשר נגישות כדי להדביק באפליקציות אחרות.",
   "Restore clipboard": "שחזור לוח ההעתקה",
   "After pasting, put back what was on the clipboard.": "לאחר ההדבקה, החזרת התוכן הקודם של לוח ההעתקה.",
-  "Summary starts after the transcript": "הסיכום מתחיל לאחר השלמת התמלול"
+  "Summary starts after the transcript": "הסיכום מתחיל לאחר השלמת התמלול",
+  "Starts in {time}": "מתחיל בעוד {time}",
+  "Starts with call": "מתחיל עם השיחה",
+  "Don't start automatically": "לא להתחיל אוטומטית",
+  "Calendar changed. Start manually.": "האירוע השתנה. יש להתחיל ידנית.",
+  "Couldn't start automatically.": "ההתחלה האוטומטית נכשלה."
 }

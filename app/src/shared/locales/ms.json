@@ -918,16 +918,13 @@
   "These meetings do not have summaries yet.": "Mesyuarat ini belum mempunyai ringkasan.",
   "There are too many meetings in this period. Try a shorter period.": "Terlalu banyak mesyuarat dalam tempoh ini. Cuba tempoh yang lebih singkat.",
   "Remind, join and record": "Ingatkan, sertai dan rakam",
-  "Cancel automatic recording": "Batalkan rakaman automatik",
   "Connect a calendar to get advance reminders.": "Sambungkan kalendar untuk mendapat peringatan awal.",
   "Join {meeting} now and recording will start automatically when the call begins.": "Sertai {meeting} sekarang dan rakaman akan bermula secara automatik apabila panggilan bermula.",
   "Meeting reminders": "Peringatan mesyuarat",
-  "Recording could not start automatically.": "Rakaman tidak dapat dimulakan secara automatik.",
   "Recording won’t start automatically.": "Rakaman tidak akan bermula secara automatik.",
   "Reminds you 3 minutes before, joins with one click and records automatically when the call starts.": "Mengingatkan anda 3 minit awal, membolehkan anda menyertai dengan satu klik dan merakam secara automatik apabila panggilan bermula.",
   "Start and finish recordings yourself.": "Mulakan dan tamatkan rakaman sendiri.",
   "Start now": "Mula sekarang",
-  "The calendar event changed, so recording is waiting.": "Acara kalendar berubah, jadi rakaman sedang menunggu.",
   "Turn on Meeting reminders in Notifications to use this.": "Hidupkan Peringatan mesyuarat dalam Pemberitahuan untuk menggunakan ini.",
   "When a call starts": "Apabila panggilan bermula",
   "Join your meeting and record": "Sertai mesyuarat anda dan rakam",
@@ -983,5 +980,10 @@
   "Allow Accessibility to paste into other apps.": "Benarkan Kebolehcapaian untuk menampal ke dalam app lain.",
   "Restore clipboard": "Pulihkan papan klip",
   "After pasting, put back what was on the clipboard.": "Selepas menampal, pulihkan kandungan papan klip sebelumnya.",
-  "Summary starts after the transcript": "Ringkasan mula dibuat selepas transkrip selesai"
+  "Summary starts after the transcript": "Ringkasan mula dibuat selepas transkrip selesai",
+  "Starts in {time}": "Bermula dalam {time}",
+  "Starts with call": "Bermula bersama panggilan",
+  "Don't start automatically": "Jangan mula secara automatik",
+  "Calendar changed. Start manually.": "Acara berubah. Mula secara manual.",
+  "Couldn't start automatically.": "Mula automatik gagal."
 }

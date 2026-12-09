@@ -1287,7 +1287,6 @@ button.primary:disabled { background:var(--control);border-color:transparent;box
 /* Settings → Beta: the line that says what the section is, above its switches */
 .settings-beta-intro { padding-inline:2px;margin-block-end:10px; }
 
-.pre-call-copy { min-width:0;margin-top:16px;font-size:13px;line-height:20px;overflow-wrap:anywhere; }
 
 /* Settings → Dictation */
 .dictation-shortcut { flex:none;display:inline-flex;min-height:30px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--ink); }
