@@ -3,7 +3,7 @@ import type { Segment } from '../store'
 import type { Track, TranscribeWarn } from '../capture'
 import type { TranscriptPartial } from '../../shared/types'
 import { afterFinal, joinWords, replaceWords, wordsOf, type Heard, type LiveWord } from '../../shared/liveWords'
-import { chunker, type Chunk } from './chunker'
+import { chunker, PARTIAL_GAP_MS, SLOW_PARTIAL_MS, type Chunk } from './chunker'
 import { echoConfidence, isVerbatimCopy, type EchoCheck } from './echo'
 import { EchoDetector } from './echoDetect'
 import { createEchoCancel, type Canceller } from './aec'
@@ -187,10 +187,8 @@ export function createPipeline(p: {
   /** whisper's own quick readings, per track; off on a track where Apple's speech gives the live words */
   const quickReads: Record<Track, boolean> = { me: !!p.emitPartial, them: !!p.emitPartial }
   /** a quick reading slower than this means the server is loaded: the next one is skipped */
-  const SLOW_PARTIAL_MS = 800
   let lastPartialMs = 0
   /** at most one quick reading per this much of a track's audio: the pace the slow-reading skip ended up at anyway */
-  const PARTIAL_GAP_MS = 1600
   const lastPartialEnd: Record<Track, number> = { me: -Infinity, them: -Infinity }
   /**
    * A chunk still being spoken: read it quickly, but never in the way of a final on either track (finals always come

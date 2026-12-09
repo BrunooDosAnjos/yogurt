@@ -157,13 +157,16 @@ export function meetingLanguage(id: string): string | null {
 /** How long whisper-server stays up after the last meeting's transcript is done: back-to-back meetings skip the load */
 /** what hookTranscription was given: dictation reads with the same models and servers */
 let dictationDeps: Pick<Parameters<typeof hookTranscription>[0], 'modelPath' | 'parakeet' | 'pidFile' | 'server'> | undefined
+let dictationPreview: AbortController | undefined
+let dictationFinals = 0
 
 /**
  * Dictation (main/dictation): reads a short clip with the engine a meeting would use. Parakeet where it covers the
  * spoken language (about 0.3 s for 10 s of speech on an M-series Mac), whisper otherwise, prompted with the person's
  * own words. The servers are shared with meetings and let go after the same idle time.
  */
-export async function readDictation(samples: Float32Array, o: { signal?: AbortSignal; words: string[] }): Promise<string> {
+export async function readDictation(samples: Float32Array, o: { signal?: AbortSignal; words: string[]; partial?: boolean }): Promise<string> {
+  if (o.partial && (sessions.size || dictationFinals || dictationPreview || o.signal?.aborted)) return ''
   if (isFake()) return (await import('./fake')).fakeDictation(samples)
   const p = dictationDeps
   const model = p?.modelPath()
@@ -175,22 +178,34 @@ export async function readDictation(samples: Float32Array, o: { signal?: AbortSi
   // the meeting's server (one that moved to a smaller model when the computer fell behind), and restarting one after a
   // slow read would cut the meeting's own requests short.
   const meeting = sessions.size > 0
-  const borrow = (slot: Slot, make: () => WhisperServer) => (meeting && servers.get(slot)?.srv) || make()
-  const recover = (srv: WhisperServer) => meeting ? async () => false : (reason: 'gone' | 'timeout', used?: string) => recoverer(srv)(reason, used)
+  const borrow = (slot: Slot, make: () => WhisperServer) => ((meeting || o.partial) && servers.get(slot)?.srv) || make()
+  const recover = (srv: WhisperServer) => meeting || o.partial ? async () => false : (reason: 'gone' | 'timeout', used?: string) => recoverer(srv)(reason, used)
+  const preview = o.partial ? new AbortController() : undefined
+  if (preview) dictationPreview = preview
+  else { dictationFinals++; dictationPreview?.abort() }
+  const signal = preview ? AbortSignal.any([preview.signal, ...(o.signal ? [o.signal] : [])]) : o.signal
   try {
     if (pk && (!told || parakeetCovers(told))) {
+      // Previews only borrow a ready server. They never load, switch or recover a model.
+      if (o.partial && !servers.get('parakeet')?.srv.ready) return ''
       const srv = borrow('parakeet', () => serverFor(pk.model, pidBeside('parakeet-server.pid'), p.server, { slot: 'parakeet' }))
-      const read = createParakeetReader({ url: () => srv.url(), recover: recover(srv) }, { signal: o.signal })
-      const r = await read({ track: 'me', startMs: 0, samples })
+      const read = createParakeetReader({ url: () => srv.url(), recover: recover(srv) }, { signal })
+      const r = await read({ track: 'me', startMs: 0, samples }, { partial: o.partial })
       // Multi-language and it sounds like a language Parakeet doesn't know: whisper reads it
       // silence or a word or two says nothing about the language: whisper (a much bigger model) isn't started for it
-      if (!(r.flagged && !told && r.text.trim().split(/\s+/).length > 3)) return r.said || r.text
+      if (!(r.flagged && !told && r.text.trim().split(/\s+/).length > 3)) return signal?.aborted ? '' : r.said || r.text
     }
+    if (o.partial && !servers.get('whisper')?.srv.ready) return ''
     const srv = borrow('whisper', () => serverFor(model, p.pidFile, p.server))
-    const read = createTranscriber({ url: () => srv.url(), recover: recover(srv), signal: o.signal,
+    const read = createTranscriber({ url: () => srv.url(), recover: recover(srv), signal,
       prompt: () => whisperPrompt({ title: '', names: [], companies: [], jargon: o.words }), language: () => told })
-    return (await read({ track: 'me', startMs: 0, samples })).map((l) => l.text.trim()).filter(Boolean).join(' ')
-  } finally { armServerIdle() }
+    const lines = await read({ track: 'me', startMs: 0, samples }, { partial: o.partial })
+    return signal?.aborted ? '' : lines.map((l) => l.text.trim()).filter(Boolean).join(' ')
+  } finally {
+    if (preview) { if (dictationPreview === preview) dictationPreview = undefined }
+    else dictationFinals--
+    armServerIdle()
+  }
 }
 
 /**
@@ -325,6 +340,7 @@ export function hookTranscription(p: {
   } else { speechDeps = undefined; speechLocales = { available: false, supported: [], installed: [] } }
   /** later: the saved recording of a meeting that was waiting for the speech model (transcribeRecorded) */
   const open = (id: string, later = false, options?: RecordedOptions): Session => {
+    dictationPreview?.abort()
     const have = sessions.get(id)
     if (have) return have
     const ready = later ? undefined : p.beforeLoad?.()

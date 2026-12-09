@@ -1028,5 +1028,6 @@
   "Clean": "Tiszta",
   "Verbatim": "Szó szerinti",
   "Leaves out filler words and repeats": "Kihagyja a töltelékszavakat és az ismétléseket",
-  "Every word, as it was heard": "Minden szó, ahogy elhangzott"
+  "Every word, as it was heard": "Minden szó, ahogy elhangzott",
+  "Show words as you talk": "Szavak megjelenítése beszéd közben"
 }

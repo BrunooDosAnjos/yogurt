@@ -50,6 +50,8 @@ const GAP_MS = 200
  */
 const PARTIAL_EVERY_WINS = 8
 const PARTIAL_MIN_VOICED_WINS = 8
+export const PARTIAL_GAP_MS = 1600
+export const SLOW_PARTIAL_MS = 800
 
 type Win = { samples: Float32Array; rms: number; voiced: boolean; clear: boolean; level: number }
 type State = {

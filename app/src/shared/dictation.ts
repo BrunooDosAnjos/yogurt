@@ -7,12 +7,14 @@ export class MissingDictationModel extends Error {}
 export type DictationProblem = 'microphone-blocked' | 'microphone-device' | 'model' | 'read' | 'clipboard'
 
 export type DictationView =
-  | { state: 'hidden' | 'loading' | 'listening' | 'finishing' | 'pasting' }
+  | { state: 'hidden' | 'loading' | 'finishing' | 'pasting' }
+  | { state: 'listening'; text?: string }
   | { state: 'error'; problem: DictationProblem; /** available width on the active display, in CSS pixels */ maxWidth?: number }
 
 export type DictationSettings = {
   on: boolean
   playSounds: boolean
+  showWords: boolean
   pasteAutomatically: boolean
   restoreClipboard: boolean
   /** An Electron accelerator, standalone Mac Fn, or the empty string for an explicitly cleared binding. */
@@ -28,6 +30,7 @@ export type DictationSettings = {
 }
 
 export const DEFAULT_SHORTCUT = 'CommandOrControl+Shift+Space'
+export const DICTATION_WORDS_WIDTH = 360
 
 export const DICTATION_SHORTCUTS: Readonly<Record<string, readonly string[]>> = {
   darwin: ['Fn', 'RightOption', 'RightCommand', DEFAULT_SHORTCUT],

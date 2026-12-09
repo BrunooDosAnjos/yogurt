@@ -4,6 +4,7 @@ import type { DictationDelivery } from './clipboard'
 import { spellWords } from './words'
 import { duckPurr, findPurr, outsidePurr } from './purr'
 import { removeStartCue } from './startCue'
+import { createDictationPreview } from './preview'
 
 export type { DictationView }
 
@@ -27,6 +28,8 @@ export function createDictation(d: {
   hasSpeech(samples: Float32Array, signal: AbortSignal): Promise<boolean>
   /** Reads the final 16 kHz mono recording. */
   read(samples: Float32Array, signal: AbortSignal): Promise<string>
+  showWords?(): boolean
+  partial?(samples: Float32Array, signal: AbortSignal): Promise<string>
   /** the person's own words, spelled as typed (Settings → Language) */
   words(): string[]
   /** puts the text into the app in front */
@@ -47,6 +50,7 @@ export function createDictation(d: {
     startCueRequestedAt?: number
     floor: number[]; speech: SpeechAnchor; abort: AbortController
     escapeAt: number; finishing: boolean
+    loading?: boolean; preview?: ReturnType<typeof createDictationPreview>
     /** when the next take started while this one was still being read */
     replacedAt?: number
     /** its start cue came back through the microphone: the cue is muted in a password field, so it didn't start in one */
@@ -57,6 +61,18 @@ export function createDictation(d: {
   let holding = false, pressedAt = 0
   /** when any take's words last started going into the app */
   let typedAt = 0
+
+  const previewChanged = () => {
+    const r = run
+    if (!r || r.finishing) return
+    r.preview?.stop()
+    r.preview = d.showWords?.() && d.partial ? createDictationPreview({
+      ready: () => run === r && !r.finishing && !r.loading && !!d.showWords?.(),
+      read: d.partial,
+      send: text => d.send({ state: 'listening', text }),
+    }) : undefined
+    d.send({ state: r.loading ? 'loading' : 'listening' })
+  }
 
   const read = async (r: Run) => {
     const samples = new Float32Array(r.length)
@@ -73,6 +89,7 @@ export function createDictation(d: {
     return d.read(samples, r.abort.signal)
   }
   const end = (r: Run) => {
+    r.preview?.stop(); r.preview = undefined
     r.abort.abort()
     // a finishing one stopped the microphone already
     if (!r.finishing) d.stopListening()
@@ -90,6 +107,7 @@ export function createDictation(d: {
   const finish = async (r: Run) => {
     d.stopListening()
     r.finishing = true
+    r.preview?.stop(); r.preview = undefined
     const ms = Math.round(r.length / 16)
     if (r.length < TOO_SHORT) { end(r); d.hide(); return }
     d.send({ state: 'finishing' })
@@ -139,6 +157,7 @@ export function createDictation(d: {
   }
   return {
     cancel,
+    previewChanged,
     /**
      * The shortcut went down: start, or finish the one going (the keys repeat while held: those presses don't count until
      * release). One still being read goes on reading while the next starts: see finish for where its words go.
@@ -160,8 +179,9 @@ export function createDictation(d: {
       d.active?.(true)
       // the speech model loads while the person talks (it took 14 s cold, 12-08); the pill shows it's loading meanwhile
       const warming = d.warm?.()
-      d.send({ state: warming ? 'loading' : 'listening' })
-      warming?.then(() => { if (run === r && !r.finishing) d.send({ state: 'listening' }) }, () => { /* the read says what went wrong */ })
+      r.loading = !!warming
+      previewChanged()
+      warming?.then(() => { r.loading = false; if (run === r && !r.finishing) d.send({ state: 'listening' }) }, () => { /* the read says what went wrong */ })
       d.show()
       d.listen(r.abort.signal)
       return r.abort.signal
@@ -190,6 +210,11 @@ export function createDictation(d: {
       const levels = { me: cue !== undefined && end > cue && startedAt < cue + START_CUE_MS ? 0 : pcmLevel(samples), them: 0 }
       run.speech = speechSample(run.speech, levels, performance.timeOrigin + performance.now(), micFloor(run.floor, levels))
       d.level({ ...levels, speech: run.speech })
+      // The optional preview ignores the start cue; the final recording above keeps every sample.
+      if (run.preview) {
+        const skip = cue === undefined ? 0 : Math.min(samples.length, Math.max(0, Math.ceil((cue + START_CUE_MS - startedAt) * 16)))
+        if (skip < samples.length) run.preview.push((run.length - samples.length + skip) / 16, samples.subarray(skip))
+      }
     },
     escape() {
       const r = run

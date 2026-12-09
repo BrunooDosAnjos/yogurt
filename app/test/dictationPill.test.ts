@@ -15,6 +15,20 @@ it('shows the live wave while listening and clears the contents when hidden', ()
   expect(pill({ state: 'hidden' })).toBe('')
 })
 
+it('adds escaped provisional words and the existing dots only while listening', () => {
+  const text = 'Let’s meet <script>fictional</script> at ten.'
+  const html = pill({ state: 'listening', text })
+  expect(html).toContain('dictation-wave')
+  expect(html).toContain('data-words="true"')
+  expect(html).toContain('dir="auto" role="status"')
+  expect(html).toContain('class="dictation-live" aria-hidden="true"')
+  expect(html).toContain('&lt;script&gt;fictional&lt;/script&gt;')
+  expect(html).toContain('class="live-dots"')
+  expect(html.match(/<i>/g)).toHaveLength(3)
+  expect(pill({ state: 'listening', text: '  ' })).toBe(pill({ state: 'listening' }))
+  expect(pill({ state: 'finishing' })).not.toContain('dictation-words')
+})
+
 it('cross-fades the live meter to the reduced-motion-aware setup spinner through delivery', () => {
   for (const state of ['finishing', 'pasting'] as const) {
     const html = pill({ state })

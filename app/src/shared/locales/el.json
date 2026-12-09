@@ -1055,5 +1055,6 @@
   "Clean": "Καθαρό",
   "Verbatim": "Αυτολεξεί",
   "Leaves out filler words and repeats": "Παραλείπει λέξεις-γεμίσματα και επαναλήψεις",
-  "Every word, as it was heard": "Κάθε λέξη, όπως ακούστηκε"
+  "Every word, as it was heard": "Κάθε λέξη, όπως ακούστηκε",
+  "Show words as you talk": "Εμφάνιση λέξεων καθώς μιλάτε"
 }

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { DictationView } from '../../../shared/dictation'
+import { DICTATION_WORDS_WIDTH, type DictationView } from '../../../shared/dictation'
 import { t } from '../../../shared/i18n'
 import { LoaderCircle } from '../components/Icons'
 import { LevelBars } from '../components/LevelBars'
@@ -51,6 +51,34 @@ export function Dictation() {
 
 export function DictationPill({ view }: { view: DictationView }) {
   const stage = useRef<HTMLDivElement>(null)
+  const capsule = useRef<HTMLDivElement>(null)
+  const line = useRef<HTMLSpanElement>(null), track = useRef<HTMLSpanElement>(null)
+  const text = view.state === 'listening' ? view.text?.trim() : undefined
+  useLayoutEffect(() => {
+    const pill = capsule.current, viewport = line.current, words = track.current
+    if (!pill) return
+    if (!text || !viewport || !words) { pill.style.removeProperty('width'); return }
+    const follow = () => {
+      // Keep the phrase's beginning while growing; scroll only once the capsule reaches its available cap.
+      const atCap = pill.getBoundingClientRect().width >= Math.min(DICTATION_WORDS_WIDTH, window.innerWidth - 8) - 1
+      const overflow = atCap && viewport.scrollWidth > viewport.clientWidth
+      viewport.scrollLeft = !overflow ? 0 : getComputedStyle(viewport).direction === 'rtl' ? -viewport.scrollWidth : viewport.scrollWidth
+      viewport.dataset.overflow = String(overflow)
+    }
+    const fit = () => {
+      // Meter, padding, gap and dots take 78 px; only the words grow the capsule.
+      const width = `${Math.min(DICTATION_WORDS_WIDTH, 78 + words.getBoundingClientRect().width)}px`
+      if (pill.style.width !== width) pill.style.width = width
+      follow()
+    }
+    fit()
+    const observer = new ResizeObserver(entries => {
+      if (entries.some(entry => entry.target === words)) fit()
+      else follow()
+    })
+    observer.observe(words); observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [text])
   useLayoutEffect(() => {
     if (view.state !== 'error' || !stage.current) return
     const el = stage.current
@@ -70,7 +98,7 @@ export function DictationPill({ view }: { view: DictationView }) {
     read: t("Couldn't hear that. Try again."),
   }[view.problem] : undefined
   return <div className="dictation-stage" ref={stage} style={view.state === 'error' ? { maxWidth: view.maxWidth } : undefined}>
-    <div className="widget-pill dictation-capsule" data-testid="dictation-pill" data-state={view.state} role="status"
+    <div ref={capsule} className="widget-pill dictation-capsule" data-testid="dictation-pill" data-state={view.state} data-words={text ? true : undefined} dir={text ? 'auto' : undefined} role="status"
       aria-label={note ? undefined : view.state === 'loading' ? t('Loading…') : view.state === 'listening' ? t('Listening…') : t('Finishing…')}>
       {note
         ? <p className="dictation-note" data-testid="dictation-note">{note}</p>
@@ -79,6 +107,10 @@ export function DictationPill({ view }: { view: DictationView }) {
             {view.state !== 'loading' && <LevelBars testId="dictation-wave" source="dictation" height={16} />}
             {view.state !== 'listening' && <LoaderCircle size={14} data-testid={view.state === 'loading' ? 'dictation-loading' : undefined} className="animate-spin motion-reduce:animate-none" />}
           </span>}
+      {text && <span className="dictation-live" aria-hidden="true">
+        <span ref={line} className="dictation-line"><span ref={track} className="dictation-words" data-testid="dictation-words">{text}</span></span>
+        <span className="live-dots"><i /><i /><i /></span>
+      </span>}
       {view.state === 'error' && view.problem === 'microphone-blocked' && <button className="dictation-pill-action" onClick={() => { void window.yogurt.permissions.open('mic') }}>{t('Open Settings')}</button>}
       {view.state === 'error' && view.problem === 'model' && <button className="dictation-pill-action" onClick={() => window.yogurt.nav.go('')}>{t('Open Yogurt')}</button>}
     </div>

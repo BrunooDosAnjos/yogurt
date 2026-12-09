@@ -1090,5 +1090,6 @@
   "Clean": "Чистая",
   "Verbatim": "Дословная",
   "Leaves out filler words and repeats": "Убирает слова-паразиты и повторы",
-  "Every word, as it was heard": "Каждое слово, как оно прозвучало"
+  "Every word, as it was heard": "Каждое слово, как оно прозвучало",
+  "Show words as you talk": "Показывать слова во время речи"
 }

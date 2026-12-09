@@ -995,5 +995,6 @@
   "Clean": "เรียบร้อย",
   "Verbatim": "ตามจริงทุกคำ",
   "Leaves out filler words and repeats": "ตัดคำเติมและคำซ้ำออก",
-  "Every word, as it was heard": "ทุกคำตามที่ได้ยิน"
+  "Every word, as it was heard": "ทุกคำตามที่ได้ยิน",
+  "Show words as you talk": "แสดงคำขณะพูด"
 }

@@ -1090,5 +1090,6 @@
   "Clean": "Чиста",
   "Verbatim": "Дослівна",
   "Leaves out filler words and repeats": "Прибирає слова-паразити й повтори",
-  "Every word, as it was heard": "Кожне слово, як його почули"
+  "Every word, as it was heard": "Кожне слово, як його почули",
+  "Show words as you talk": "Показувати слова під час мовлення"
 }

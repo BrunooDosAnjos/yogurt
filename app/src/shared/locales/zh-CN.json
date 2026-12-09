@@ -995,5 +995,6 @@
   "Clean": "精简",
   "Verbatim": "逐字",
   "Leaves out filler words and repeats": "去掉口头语和重复",
-  "Every word, as it was heard": "每个字都按听到的样子"
+  "Every word, as it was heard": "每个字都按听到的样子",
+  "Show words as you talk": "说话时显示文字"
 }

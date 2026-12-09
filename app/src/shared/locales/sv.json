@@ -1052,5 +1052,6 @@
   "Clean": "Ren",
   "Verbatim": "Ordagrann",
   "Leaves out filler words and repeats": "Utelämnar utfyllnadsord och upprepningar",
-  "Every word, as it was heard": "Varje ord, som det hördes"
+  "Every word, as it was heard": "Varje ord, som det hördes",
+  "Show words as you talk": "Visa ord medan du pratar"
 }

@@ -123,7 +123,7 @@ it('explains the missing permission in the automatic paste row', () => {
 })
 
 function dictationHost(platform = 'darwin', shortcut = DEFAULT_SHORTCUT, on = true, history: Dictation[] = []) {
-  let saved = { on, shortcut, playSounds: true, pasteAutomatically: true, restoreClipboard: false, available: platform !== 'linux', canPaste: true, taken: false }
+  let saved = { on, shortcut, playSounds: true, showWords: false, pasteAutomatically: true, restoreClipboard: false, available: platform !== 'linux', canPaste: true, taken: false }
   const set = vi.fn(async patch => (saved = { ...saved, ...patch }))
   const clear = vi.fn(async () => []), remove = vi.fn(async () => [])
   vi.stubGlobal('window', { yogurt: { platform, dictation: { set, clear, remove } } })
@@ -154,6 +154,21 @@ it('leaves Linux unavailable without a shortcut menu', () => {
   expect(DICTATION_SHORTCUTS.linux).toBeUndefined()
   expect(ui.find('dictation-unavailable')).toBeDefined()
   expect(ui.find('dictation-shortcut')).toBeUndefined()
+})
+
+it.each(['darwin', 'win32'])('labels and saves the live words preference independently on %s', async platform => {
+  const ui = dictationHost(platform)
+  const toggle = host(() => SettingsToggle(ui.find('dictation-show-words').props as any))
+  expect(toggle().props).toMatchObject({ role: 'switch', 'aria-checked': false, disabled: false })
+  expect(ui.nodes().find(e => e.props.id === toggle().props['aria-labelledby'])?.props.children).toBe('Show words as you talk')
+  await toggle().props.onClick()
+  expect(ui.set).toHaveBeenCalledExactlyOnceWith({ showWords: true })
+  expect(toggle().props['aria-checked']).toBe(true)
+  const off = dictationHost(platform, DEFAULT_SHORTCUT, false)
+  const disabled = host(() => SettingsToggle(off.find('dictation-show-words').props as any))
+  expect(disabled().props.disabled).toBe(true)
+  await disabled().props.onClick()
+  expect(off.set).not.toHaveBeenCalled()
 })
 
 it.each(DICTATION_SHORTCUTS.darwin)('saves the %s preset through the existing settings API and returns focus', async shortcut => {

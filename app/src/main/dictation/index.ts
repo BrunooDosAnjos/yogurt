@@ -1,6 +1,6 @@
 import { BrowserWindow, globalShortcut, ipcMain, powerMonitor, screen, systemPreferences } from 'electron'
 import { join } from 'node:path'
-import { DEFAULT_SHORTCUT, dictationAvailable, heldKeys, soloKeyOf, type DictationSettings, type DictationView } from '../../shared/dictation'
+import { DEFAULT_SHORTCUT, DICTATION_WORDS_WIDTH, dictationAvailable, heldKeys, soloKeyOf, type DictationSettings, type DictationView } from '../../shared/dictation'
 import { floatingType, floatOverFullScreen } from '../float'
 import { loadSettings, updateSettings } from '../settings'
 import { isFake } from '../paths'
@@ -20,6 +20,7 @@ const RECOVERY_W = 520, RECOVERY_H = 132
  * Dictation (Settings → Dictation, off until turned on): a shortcut starts capture and a level meter, and the next press types the final words. Mac and Windows; never Linux.
  */
 export function hookDictation(d: { settingsFile: string; profile: string; canPaste(): Promise<boolean>; allowPaste(): Promise<void>; read(samples: Float32Array, signal: AbortSignal, words: string[]): Promise<string>; words(): string[]
+  partial?(samples: Float32Array, signal: AbortSignal, words: string[]): Promise<string>
   /** a dictation started or ended */
   active?(on: boolean): void
   /** starts the speech model on a press (settles once it's loaded; undefined: it is) */
@@ -44,7 +45,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
     const s = loadSettings(d.settingsFile)
     return { on: available && s.dictation?.on === true, shortcut: s.dictation?.shortcut ?? DEFAULT_SHORTCUT,
       playSounds: s.dictation?.playSounds !== false, pasteAutomatically: s.dictation?.pasteAutomatically !== false,
-      restoreClipboard: s.dictation?.restoreClipboard === true }
+      restoreClipboard: s.dictation?.restoreClipboard === true, showWords: s.dictation?.showWords === true }
   }
   const settings = async (): Promise<DictationSettings> => ({ ...conf(), taken, available, fnStatus,
     canPaste: process.platform !== 'darwin' || await d.canPaste(),
@@ -93,6 +94,8 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   const session = createDictation({
     hasSpeech: (samples, signal) => isFake() ? Promise.resolve(true) : hasDictationSpeech(samples, signal),
     read: (samples, signal) => d.read(samples, signal, d.words()),
+    showWords: () => conf().showWords,
+    partial: d.partial && ((samples, signal) => d.partial!(samples, signal, d.words())),
     words: d.words,
     active: d.active,
     warm: d.warm,
@@ -145,7 +148,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
         if (view.state === 'error' && workArea) {
           fit(RECOVERY_W, RECOVERY_H)
           view = { ...view, maxWidth: Math.min(RECOVERY_W, Math.floor(workArea.width / win.webContents.getZoomFactor())) }
-        }
+        } else fit(view.state === 'listening' && view.text ? DICTATION_WORDS_WIDTH + 8 : W, H)
         const hasAction = view.state === 'error' && (view.problem === 'microphone-blocked' || view.problem === 'model')
         win.setIgnoreMouseEvents(!hasAction)
       }
@@ -232,7 +235,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
   })
   ipcMain.handle('dictation:settings', () => settings())
   ipcMain.handle('dictation:set', (_e, patch: unknown) => {
-    const p = (patch ?? {}) as { on?: unknown; shortcut?: unknown; playSounds?: unknown; pasteAutomatically?: unknown; restoreClipboard?: unknown }
+    const p = (patch ?? {}) as { on?: unknown; shortcut?: unknown; playSounds?: unknown; pasteAutomatically?: unknown; restoreClipboard?: unknown; showWords?: unknown }
     const now = loadSettings(d.settingsFile).dictation ?? {}
     if (typeof p.shortcut === 'string' && p.shortcut !== conf().shortcut && session.active()) session.cancel()
     updateSettings(d.settingsFile, { dictation: {
@@ -242,9 +245,11 @@ export function hookDictation(d: { settingsFile: string; profile: string; canPas
       ...(typeof p.playSounds === 'boolean' ? { playSounds: p.playSounds } : {}),
       ...(typeof p.pasteAutomatically === 'boolean' ? { pasteAutomatically: p.pasteAutomatically } : {}),
       ...(typeof p.restoreClipboard === 'boolean' ? { restoreClipboard: p.restoreClipboard } : {}),
+      ...(typeof p.showWords === 'boolean' ? { showWords: p.showWords } : {}),
       ...(typeof p.shortcut === 'string' && p.shortcut.length < 60 ? { shortcut: p.shortcut } : {}),
     } })
     if (p.playSounds === false || p.on === false) cue?.abort()
+    if (typeof p.showWords === 'boolean' && p.showWords !== now.showWords) session.previewChanged()
     apply()
     return settings()
   })

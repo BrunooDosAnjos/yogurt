@@ -192,6 +192,15 @@ export function DictationSettings() {
       </div>
       <div className="settings-row">
         <div className="settings-row-copy">
+          <p className="settings-label" id="dictation-words-label">{t('Show words as you talk')}</p>
+        </div>
+        <SettingsToggle data-testid="dictation-show-words" disabled={!s.on} role="switch" aria-checked={s.showWords} aria-labelledby="dictation-words-label" className="settings-toggle"
+          onClick={() => window.yogurt.dictation.set({ showWords: !s.showWords }).then(setS)}>
+          <span className="settings-toggle-knob" />
+        </SettingsToggle>
+      </div>
+      <div className="settings-row">
+        <div className="settings-row-copy">
           <p className="settings-label" id="dictation-paste-label">{t('Paste automatically')}</p>
           <p className="settings-description" id="dictation-paste-description">{mac() && !s.canPaste
             ? t('Allow Accessibility to paste into other apps.') : t("Put your words in the field you're typing in.")}</p>

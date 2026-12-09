@@ -844,7 +844,8 @@ app.whenReady().then(() => {
     canPaste: async () => (await permissions.status()).accessibility === 'granted',
     allowPaste: () => permissions.openSettings('accessibility'),
     words: () => cleanJargon(loadSettings(settingsFile).jargon),
-    read: (samples, signal, words) => readDictation(samples, { signal, words }), warm: warmDictation })
+    read: (samples, signal, words) => readDictation(samples, { signal, words }),
+    partial: (samples, signal, words) => readDictation(samples, { signal, words, partial: true }), warm: warmDictation })
   app.on('will-quit', () => dictation.stop())
   // names from the call: the call app is read while a meeting records, and each line of the other side gets the name talking then
   const callNames = hookCallNames({

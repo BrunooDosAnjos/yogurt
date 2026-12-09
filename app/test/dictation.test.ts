@@ -61,11 +61,13 @@ describe('dictation history', () => {
 describe('a dictation', () => {
   const second = (s = 1) => new Float32Array(16000 * s).fill(0.1)
   let views: DictationView[]
-  const make = (o: { hasSpeech?: (samples: Float32Array, signal: AbortSignal) => Promise<boolean>; read?: (samples: Float32Array, signal: AbortSignal) => Promise<string>; paste?: () => Promise<DictationDelivery> } = {}) => {
+  const make = (o: { showWords?: boolean; partial?: (samples: Float32Array, signal: AbortSignal) => Promise<string>; hasSpeech?: (samples: Float32Array, signal: AbortSignal) => Promise<boolean>; read?: (samples: Float32Array, signal: AbortSignal) => Promise<string>; paste?: () => Promise<DictationDelivery> } = {}) => {
     views = []
     const d = {
       hasSpeech: vi.fn(o.hasSpeech ?? (async () => true)),
       read: vi.fn(o.read ?? (async (s: Float32Array) => `heard ${Math.round(s.length / 16000)} s of frigade`)),
+      showWords: () => o.showWords === true,
+      partial: vi.fn(o.partial ?? (async () => 'provisional frigade')),
       words: () => ['Frigade'],
       type: vi.fn(async (_text: string, _signal: AbortSignal, beforePaste: () => void) => {
         beforePaste()
@@ -102,7 +104,7 @@ describe('a dictation', () => {
     expect(d.type).toHaveBeenCalled()
   })
 
-  it('shows the meter while listening, then types the complete dictation with the chosen spelling', async () => {
+  it('with live words off, shows only the meter and reads only the complete dictation', async () => {
     const { d, s } = make()
     s.press(); s.release()
     expect(d.show).toHaveBeenCalled(); expect(d.listen).toHaveBeenCalled()
@@ -110,6 +112,7 @@ describe('a dictation', () => {
     await vi.advanceTimersByTimeAsync(1000)
     expect(views).toEqual([{ state: 'listening' }])
     expect(d.read).not.toHaveBeenCalled()
+    expect(d.partial).not.toHaveBeenCalled()
     expect(d.level).toHaveBeenCalledOnce()
     s.audio(second(1))
     s.press()
@@ -153,7 +156,7 @@ describe('a dictation', () => {
     expect(s.active()).toBe(false)
   })
 
-  it('keeps every sample through a long silence and recognizes it only on release', async () => {
+  it('with live words off, keeps every sample through silence and recognizes only on release', async () => {
     const { d, s } = make()
     s.press(); s.release(); s.audio(second())
     for (let n = 0; n < 24; n++) {
@@ -163,11 +166,42 @@ describe('a dictation', () => {
     s.audio(second())
     expect(d.read).not.toHaveBeenCalled()
     expect(d.hasSpeech).not.toHaveBeenCalled()
+    expect(d.partial).not.toHaveBeenCalled()
     expect(views).toEqual([{ state: 'listening' }])
     s.press(); await vi.runAllTimersAsync()
     expect(d.read).toHaveBeenCalledOnce()
     expect(d.read.mock.calls[0][0].length).toBe(26 * 16000)
     expect(d.type).toHaveBeenCalledWith('heard 26 s of Frigade', expect.any(AbortSignal), expect.any(Function))
+  })
+
+  it('shows provisional words only in the pill; the complete final read alone is delivered and saved', async () => {
+    const { d, s } = make({ showWords: true })
+    s.press(); s.release(); s.audio(second(2))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(views.at(-1)).toEqual({ state: 'listening', text: 'provisional frigade' })
+    expect(d.read).not.toHaveBeenCalled()
+    expect(d.type).not.toHaveBeenCalled(); expect(d.save).not.toHaveBeenCalled()
+    s.press(); await vi.advanceTimersByTimeAsync(0)
+    expect(d.read.mock.calls[0][0]).toEqual(second(2))
+    expect(d.type).toHaveBeenCalledExactlyOnceWith('heard 2 s of Frigade', expect.any(AbortSignal), expect.any(Function))
+    expect(d.save).toHaveBeenCalledExactlyOnceWith('heard 2 s of Frigade', 2000)
+  })
+
+  it.each(['finish', 'cancel', 'off'] as const)('aborts a pending preview on %s and ignores its late words', async action => {
+    let resolve!: (text: string) => void
+    const pending = new Promise<string>(done => { resolve = done })
+    const options = { showWords: true, partial: () => pending }
+    const { d, s } = make(options)
+    s.press(); s.release(); s.audio(second())
+    const signal = d.partial.mock.calls[0][1]
+    if (action === 'finish') s.press()
+    else if (action === 'cancel') s.cancel()
+    else { options.showWords = false; s.previewChanged() }
+    expect(signal.aborted).toBe(true)
+    resolve('stale preview'); await vi.advanceTimersByTimeAsync(0)
+    expect(views.some(v => v.state === 'listening' && v.text)).toBe(false)
+    expect(d.save).toHaveBeenCalledTimes(action === 'finish' ? 1 : 0)
+    if (action === 'off') { s.audio(second(3)); expect(d.partial).toHaveBeenCalledOnce() }
   })
 
   it('dismisses processing as soon as a fast final read lands', async () => {

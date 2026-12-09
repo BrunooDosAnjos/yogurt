@@ -1067,5 +1067,6 @@
   "Clean": "Limpia",
   "Verbatim": "Literal",
   "Leaves out filler words and repeats": "Quita muletillas y repeticiones",
-  "Every word, as it was heard": "Cada palabra, tal como se oyó"
+  "Every word, as it was heard": "Cada palabra, tal como se oyó",
+  "Show words as you talk": "Mostrar palabras mientras hablas"
 }
