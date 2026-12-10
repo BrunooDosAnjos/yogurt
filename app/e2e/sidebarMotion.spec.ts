@@ -95,6 +95,12 @@ for (const colorScheme of ['light', 'dark'] as const) test(`the ${colorScheme} s
       expect(box.y).toBe(bar.y)
       if (phase === 'sliding') expect(box.x).toBeLessThan(pinned.x)
       else expect(box).toEqual(pinned)
+      for (const id of ['nav-back', 'nav-forward', ...(phase === 'open' ? ['search-open', 'corner-menu-button'] : [])]) {
+        expect(await page.getByTestId(id).evaluate(el => {
+          const r = el.getBoundingClientRect()
+          return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        }), id).toBe(true)
+      }
       const clip = { x: Math.floor(box.x + box.width) - 48, y: box.y, width: 96, height: 64 }
       for (const transparency of ['no-preference', 'reduce']) {
         await cdp.send('Emulation.setEmulatedMedia', { features: [

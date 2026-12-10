@@ -41,8 +41,10 @@
 .workspace:has(>.workspace-sidebar-gap[data-resizing])::after { content:"";position:absolute;inset:0;z-index:60;cursor:col-resize;user-select:none;-webkit-app-region:no-drag; }
 .workspace:has(>.workspace-sidebar-gap[data-resizing]) .drag { -webkit-app-region:no-drag; }
 .workspace[data-peeking=true] .workspace-sidebar-inner { box-shadow:var(--shadow); }
-.sidebar-collapsed .workspace-sidebar { z-index:4;inset-block-start:52px; }
-.sidebar-collapsed .workspace-sidebar-inner { padding-top:0;background-color:var(--chrome);border-end-end-radius:8px; }
+/* The peek fills the corner while its empty top strip lets history buttons receive clicks. */
+.sidebar-collapsed .workspace-sidebar { z-index:4;pointer-events:none; }
+.sidebar-collapsed .workspace-sidebar-inner { background-color:var(--chrome);border-end-end-radius:8px; }
+.sidebar-collapsed .workspace-sidebar:not([inert]) .workspace-sidebar-inner>* { pointer-events:auto; }
 @media (prefers-reduced-motion:no-preference) {
   .workspace-sidebar::after { transition:background-color 150ms ease-out; }
   .workspace-sidebar-gap:not([data-resizing]) .workspace-sidebar:has(>.workspace-sidebar-resize:hover)::after { transition-delay:100ms; }

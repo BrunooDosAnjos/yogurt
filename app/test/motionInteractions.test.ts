@@ -341,7 +341,7 @@ it.each([
   const render = renderer(() => Workspace({ route: '', go() {}, search() {}, shortcuts() {}, dismissDialogs() {}, collapsed: true, sidebarMotion: true, toggleSidebar() {}, children: null }))
   const props = (name: string) => find(render(), name).props
   const move = (clientX: number, clientY: number) => props('workspace').onPointerMoveCapture({ clientX, clientY })
-  props('workspace-sidebar').ref.current = { offsetLeft: dir === 'rtl' ? 512 : 0, offsetWidth: 208, offsetTop: 52, contains: () => false }
+  props('workspace-sidebar').ref.current = { offsetLeft: dir === 'rtl' ? 512 : 0, offsetWidth: 208, offsetTop: 0, contains: () => false }
   props('sidebar-expand').ref.current = { getBoundingClientRect: () => ({ left: 88, right: 116 }) }
   props('sidebar-expand').onPointerEnter({ pointerType: 'mouse', buttons: 0 })
   vi.advanceTimersByTime(180)
