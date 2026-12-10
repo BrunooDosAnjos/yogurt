@@ -11,8 +11,8 @@ import { SidebarToggle } from './Icons'
 import { toasts } from './TrashToast'
 
 /** One calendar and one saved open state for the lifetime of the workspace. */
-export function WorkspaceAgenda({ open, agendaJump, makeRoomForAgenda, revision = 0, children }: {
-  open: (id: string) => void; agendaJump?: { at: number }; makeRoomForAgenda?: () => () => void; revision?: number; children: ReactNode
+export function WorkspaceAgenda({ open, agendaJump, makeRoomForAgenda, revision = 0, offered = true, children }: {
+  open: (id: string) => void; agendaJump?: { at: number }; makeRoomForAgenda?: () => () => void; revision?: number; offered?: boolean; children: ReactNode
 }) {
   const recorder = useContext(RecorderContext)
   const view = recorder?.recording && recorder.view?.kind === 'recording' ? recorder.view : undefined
@@ -35,7 +35,7 @@ export function WorkspaceAgenda({ open, agendaJump, makeRoomForAgenda, revision 
     if (r.error === 'gone') setCalendarRevision((revision) => revision + 1)
     toasts.add({ id: 'home-message', data: { testId: 'home-message' }, title: r.error === 'gone' ? t('That meeting is no longer on your calendar.') : t("Yogurt couldn't start the notes. Try again in a moment.") })
   }
-  const calendar = window.yogurt.capabilities.calendar
+  const calendar = offered && window.yogurt.capabilities.calendar
   const [agendaOpen, setAgendaOpen] = useState(readAgendaOpen)
   const [agendaMotion, setAgendaMotion] = useState(false)
   const [toolbar, setToolbar] = useState<HTMLElement | null>(null)
@@ -65,8 +65,10 @@ export function WorkspaceAgenda({ open, agendaJump, makeRoomForAgenda, revision 
   useLayoutEffect(() => () => releaseSidebar(), [])
   useLayoutEffect(() => { setToolbar(document.getElementById('workspace-agenda-actions')) }, [])
   useLayoutEffect(() => {
+    // Settings borrows the full width without closing Agenda or replaying its toggle motion.
+    if (!calendar) { setAgendaMotion(false); return }
     const workspace = panel.current?.closest<HTMLElement>('.workspace-content')
-    if (!calendar || !workspace || !agendaOpen) return
+    if (!workspace || !agendaOpen) return
     const resize = () => {
       if (hasAgendaRoom()) return
       if (panel.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true })
@@ -98,7 +100,7 @@ export function WorkspaceAgenda({ open, agendaJump, makeRoomForAgenda, revision 
     saveAgendaOpen(!agendaOpen)
   }
   const label = agendaOpen ? t('Hide Agenda') : t('Show Agenda')
-  return <div className="workspace-agenda" data-agenda-open={calendar && agendaOpen} data-agenda-motion={agendaMotion}>
+  return <div className="workspace-agenda" data-agenda-open={calendar && agendaOpen} data-agenda-motion={calendar && agendaMotion}>
     {calendar && toolbar && createPortal(<button ref={toggle} id="home-agenda-toggle" className="ghost-btn workspace-icon agenda-toggle no-drag"
       aria-label={label} aria-expanded={agendaOpen} aria-controls="home-agenda" aria-keyshortcuts={onMac() ? 'Control+Meta+A' : 'Control+Shift+A'}
       title={`${label} (${keys('⌃⌘A')})`} data-agenda-motion={agendaMotion} onClick={e => toggleAgenda(e.detail > 0)}>

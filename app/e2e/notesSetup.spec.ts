@@ -364,7 +364,6 @@ test('Settings shows restore progress without a title-bar download and keeps the
     const row = page.getByTestId('settings-notes-model')
     const action = page.getByTestId('settings-notes-model-action')
     for (const fail of [true, false]) {
-      if (!fail) await page.getByRole('button', { name: 'Hide Agenda' }).click()
       await action.click()
       for (const [fraction, eta, detail] of [
         [0, undefined, '0.0 of 5.2 GB'],
@@ -380,15 +379,11 @@ test('Settings shows restore progress without a title-bar download and keeps the
         ])
         for (const line of await descriptions.all()) {
           await expect(line).toHaveCSS('text-wrap', 'pretty')
-          const text = await line.evaluate(el => {
+          expect(await line.evaluate(el => {
             const range = document.createRange()
             range.selectNodeContents(el)
-            const box = el.getBoundingClientRect(), lines = [...range.getClientRects()]
-            return { lines: lines.length, fits: el.scrollWidth <= el.clientWidth && lines.every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1) }
-          })
-          expect(text.fits).toBe(true)
-          // The calendar can wrap the copy; closing it restores the original one-line width.
-          if (!fail) expect(text.lines).toBe(1)
+            return range.getClientRects().length === 1 && el.scrollWidth <= el.clientWidth
+          })).toBe(true)
         }
         await expect(action).toBeDisabled()
         await expect(action).toHaveText('Removing…')

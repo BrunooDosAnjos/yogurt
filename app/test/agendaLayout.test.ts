@@ -21,7 +21,7 @@ vi.mock('react-dom', () => ({ createPortal: (children: unknown) => children }))
 vi.mock('../src/renderer/src/components/TrashToast', () => ({ toasts: { add: vi.fn(), close: vi.fn() } }))
 
 let page = 'Meetings'
-let tree: ReactElement<any>, jump: { at: number } | undefined, collapsed: boolean, downloading: boolean
+let tree: ReactElement<any>, jump: { at: number } | undefined, collapsed: boolean, downloading: boolean, offered: boolean
 const download = {}
 const toolbar = { querySelector: () => downloading ? download : null }
 const style = { direction: 'ltr', paddingInlineStart: '24px', paddingInlineEnd: '16px', right: '0px', columnGap: '12px' }
@@ -42,8 +42,9 @@ function find(node: ReactNode, id: string): ReactElement<any> | undefined {
 }
 function render() {
   hooks.state = 0; hooks.ref = 0; hooks.effect = 0
-  tree = WorkspaceAgenda({ open() {}, children: page, agendaJump: jump, makeRoomForAgenda })
-  find(tree, 'home-agenda')!.props.ref.current = panel
+  tree = WorkspaceAgenda({ open() {}, children: page, agendaJump: jump, makeRoomForAgenda, offered })
+  const agenda = find(tree, 'home-agenda')
+  if (agenda) agenda.props.ref.current = panel
   const toggle = find(tree, 'home-agenda-toggle')
   if (toggle) toggle.props.ref.current = { focus }
   for (const effect of hooks.effects) if (effect.pending) { effect.cleanup?.(); effect.cleanup = effect.run() || undefined; effect.pending = false }
@@ -55,7 +56,7 @@ beforeEach(() => {
   hooks.values = []; hooks.refs = []; hooks.effects = []; observers.clear(); mutations.clear(); vi.clearAllMocks()
   stored.clear(); stored.set('home.agendaOpen', 'true'); jump = undefined; collapsed = false; workspace.clientWidth = 620
   Object.assign(style, { direction: 'ltr', paddingInlineStart: '24px', paddingInlineEnd: '16px', right: '0px' })
-  downloading = false
+  downloading = false; offered = true
   vi.stubGlobal('getComputedStyle', (element: unknown) => element === download ? { minWidth: '50px' } : style)
   vi.stubGlobal('document', { getElementById: () => ({}), activeElement: null })
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }), yogurt: { capabilities: { calendar: true } },
@@ -156,6 +157,54 @@ it('keeps one open state and sidebar reservation while every page changes inside
     expect(tree.props['data-agenda-open']).toBe(false)
     expect(stored.get('home.agendaOpen')).toBe('false')
   }
+})
+
+it.each([true, false])('hides Agenda for Settings without changing the saved open state (%s)', open => {
+  stored.set('home.agendaOpen', String(open))
+  const save = vi.spyOn(window.localStorage, 'setItem')
+  render(); render()
+  expect(tree.props['data-agenda-open']).toBe(open)
+  offered = false; render(); render()
+  expect(tree.props['data-agenda-open']).toBe(false)
+  expect(find(tree, 'home-agenda')).toBeUndefined()
+  expect(find(tree, 'home-agenda-toggle')).toBeUndefined()
+  expect(observers.size).toBe(0)
+  expect(mutations.size).toBe(0)
+  workspace.clientWidth = 480; render(); render()
+  workspace.clientWidth = 620; offered = true; render(); render()
+  expect(tree.props['data-agenda-open']).toBe(open)
+  expect(tree.props['data-agenda-motion']).toBe(false)
+  expect(find(tree, 'home-agenda-toggle')!.props['aria-expanded']).toBe(open)
+  expect(stored.get('home.agendaOpen')).toBe(String(open))
+  expect(save).not.toHaveBeenCalled()
+  expect(makeRoomForAgenda).not.toHaveBeenCalled()
+})
+
+it('returns from Settings without replaying a pointer toggle still in motion', () => {
+  stored.set('home.agendaOpen', 'false')
+  render(); render(); click()
+  expect(tree.props['data-agenda-open']).toBe(true)
+  expect(tree.props['data-agenda-motion']).toBe(true)
+  offered = false; render(); render()
+  expect(tree.props['data-agenda-motion']).toBe(false)
+  offered = true; render(); render()
+  expect(tree.props['data-agenda-open']).toBe(true)
+  expect(tree.props['data-agenda-motion']).toBe(false)
+})
+
+it('preserves a temporary open state and sidebar reservation across Settings', () => {
+  stored.set('home.agendaOpen', 'false')
+  workspace.clientWidth = 480; render(); render()
+  jump = { at: Date.now() }; render(); render()
+  expect(tree.props['data-agenda-open']).toBe(true)
+  expect(makeRoomForAgenda).toHaveBeenCalledOnce()
+  offered = false; jump = undefined; render(); render()
+  offered = true; render(); render()
+  expect(tree.props['data-agenda-open']).toBe(true)
+  expect(tree.props['data-agenda-motion']).toBe(false)
+  expect(stored.get('home.agendaOpen')).toBe('false')
+  expect(makeRoomForAgenda).toHaveBeenCalledOnce()
+  expect(restore).not.toHaveBeenCalled()
 })
 
 it.each([false, true])('slides pointer toggles only when motion is allowed (reduced: %s)', reduced => {

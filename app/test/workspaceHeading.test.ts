@@ -7,8 +7,8 @@ import { Workspace } from '../src/renderer/src/components/Workspace'
 afterEach(() => vi.unstubAllGlobals())
 
 const folders = [{ id: 's1', name: 'Acme & co', createdAt: 1, count: 2, icon: 'folder' as const, color: 'default' as const }]
-function workspace(route: string, meeting?: { id: string; title: string }) {
-  vi.stubGlobal('window', { yogurt: { capabilities: { calendar: false } }, matchMedia: () => ({ matches: false }), innerWidth: 1200, addEventListener() {}, removeEventListener() {} })
+function workspace(route: string, meeting?: { id: string; title: string }, calendar = false) {
+  vi.stubGlobal('window', { yogurt: { capabilities: { calendar } }, matchMedia: () => ({ matches: false }), innerWidth: 1200, addEventListener() {}, removeEventListener() {} })
   vi.stubGlobal('document', { getElementById: () => null })
   return renderToStaticMarkup(createElement(Workspace, { route, meeting, folders, go() {}, search() {}, shortcuts() {}, dismissDialogs() {}, collapsed: false, sidebarMotion: false, toggleSidebar() {}, children: null }))
 }
@@ -69,5 +69,19 @@ it('keeps the calendar controller around every workspace page, independent of th
   for (const route of ['', '/meetings', '/note/a', '/chat', '/chat/a', '/folder/s1', '/search', '/settings', '/trash']) {
     expect(workspace(route)).toContain('class="workspace-agenda"')
     expect(workspace(route)).toContain('class="workspace-page"')
+  }
+})
+
+it('offers the calendar on every main page except Settings and its sections', () => {
+  for (const route of ['', '/meetings', '/note/a', '/chat', '/chat/a', '/folder/s1', '/search', '/trash']) {
+    const html = workspace(route, undefined, true)
+    expect(html).toContain('data-agenda-open="true"')
+    expect(html).toContain('id="home-agenda"')
+  }
+  for (const route of ['/settings', '/settings/recording', '/settings/notes-model']) {
+    const html = workspace(route, undefined, true)
+    expect(html).toContain('data-agenda-open="false"')
+    expect(html).not.toContain('id="home-agenda"')
+    expect(html).toContain('class="workspace-page"')
   }
 })
