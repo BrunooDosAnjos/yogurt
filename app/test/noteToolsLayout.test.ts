@@ -33,3 +33,21 @@ it('keeps separate language and search hit targets when two side panels leave a 
   expect(narrow).toContain('clip-path:inset(50%)')
   expect(css).toContain('width:min(376px,var(--note-tools-width,calc(100vw - 60px)))')
 })
+
+it('reveals transcript search inside its final bounds without translating a hidden field past the page edge', () => {
+  const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
+  const field = css.match(/\.transcript-find-clip \{[^}]*\}/g)!.find(rule => rule.includes('position:absolute'))!
+  expect(field).toContain('clip-path:inset(0 0 0 calc(100% - 32px))')
+  expect(field).toContain('transition:clip-path var(--dur-micro) var(--ease-out)')
+  expect(field).not.toContain('transform:')
+  expect(css).toContain('.transcript-find:dir(rtl) .transcript-find-clip { clip-path:inset(0 calc(100% - 32px) 0 0); }')
+  expect(css).toContain('.transcript-find[data-open=true] .transcript-find-clip { opacity:1;pointer-events:auto;clip-path:inset(0);')
+})
+
+it('disables only horizontal overscroll on the root and every main page scroll surface', () => {
+  const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
+  expect(css).toContain('html.main-window, .main-window body, .main-window #root { overscroll-behavior-x:none; }')
+  const rule = css.match(/\.main-window :is\([^}]*\) \{ overscroll-behavior-x:none; \}/)![0]
+  for (const selector of ['.workspace-sidebar-body', '.native-library', '.note-page-scroll', '[data-testid=transcript]', '.ask-page', '.ask-thread', '.chat-history', 'textarea', '.settings-scroll', '.settings-nav-list', '.agenda-scroll', '.agenda-inspector-scroll', '.native-agenda']) expect(rule).toContain(selector)
+  expect(rule).not.toMatch(/overscroll-behavior:|overscroll-behavior-y:|overflow:/)
+})

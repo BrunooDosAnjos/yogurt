@@ -865,10 +865,10 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 .transcript-find { position:relative;width:32px;height:32px;z-index:2;clip-path:inset(-4px -4px -4px -600px); }
 .ghost-btn.transcript-find-trigger { width:32px;height:32px;justify-content:center;padding:0;opacity:1;transition:opacity var(--dur-micro) var(--ease-out) var(--dur-micro); }
 .transcript-find[data-open=true] .transcript-find-trigger { opacity:0;pointer-events:none;transition-delay:0s; }
-.transcript-find-clip { position:absolute;inset-inline-end:0;top:0;width:min(376px,calc(100vw - 48px));height:32px;overflow:hidden;border-radius:6px;opacity:0;pointer-events:none;transform:translateX(calc(100% - 32px));transition:transform var(--dur-micro) var(--ease-out),opacity var(--dur-micro) var(--ease-out); }
-.transcript-search-field { display:flex;align-items:center;gap:8px;height:32px;padding-inline:10px 4px;background:var(--control);border-radius:6px;transform:translateX(calc(32px - 100%));transition:transform var(--dur-micro) var(--ease-out); }
-.transcript-find[data-open=true] .transcript-find-clip { opacity:1;pointer-events:auto;transform:none;transition-duration:var(--dur-base); }
-.transcript-find[data-open=true] .transcript-search-field { transform:none;transition-duration:var(--dur-base); }
+/* Clip the stationary field as it opens; an off-screen transform enlarges the reading viewport. */
+.transcript-find-clip { position:absolute;inset-inline-end:0;top:0;width:min(376px,calc(100vw - 48px));height:32px;overflow:hidden;border-radius:6px;opacity:0;pointer-events:none;clip-path:inset(0 0 0 calc(100% - 32px));transition:clip-path var(--dur-micro) var(--ease-out),opacity var(--dur-micro) var(--ease-out); }
+.transcript-search-field { display:flex;align-items:center;gap:8px;height:32px;padding-inline:10px 4px;background:var(--control);border-radius:6px; }
+.transcript-find[data-open=true] .transcript-find-clip { opacity:1;pointer-events:auto;clip-path:inset(0);transition-duration:var(--dur-base); }
 .transcript-search-field:focus-within { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent); }
 [data-testid="transcript-search"] { flex:1;min-width:0;width:0;height:100%;padding:0;border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:400;line-height:20px;text-align:start; }
 [data-testid="transcript-search"]::placeholder { color:var(--muted); }
@@ -887,9 +887,8 @@ input::selection, textarea::selection, .note-prose ::selection { background: var
 ::highlight(transcript-find) { background:var(--accent-soft);color:var(--ink); }
 ::highlight(transcript-find-current) { background:var(--primary);color:var(--primary-ink); }
 .transcript-find:dir(rtl) { clip-path:inset(-4px -600px -4px -4px); }
-.transcript-find:dir(rtl) .transcript-find-clip { transform:translateX(calc(32px - 100%)); }
-.transcript-find:dir(rtl) .transcript-search-field { transform:translateX(calc(100% - 32px)); }
-.transcript-find:dir(rtl)[data-open=true] :is(.transcript-find-clip,.transcript-search-field) { transform:none; }
+.transcript-find:dir(rtl) .transcript-find-clip { clip-path:inset(0 calc(100% - 32px) 0 0); }
+.transcript-find:dir(rtl)[data-open=true] .transcript-find-clip { clip-path:inset(0); }
 .note-primary-tools [data-find-below=true] .transcript-find { clip-path:inset(-4px -4px -48px -600px); }
 .note-primary-tools [data-find-below=true] .transcript-find:dir(rtl) { clip-path:inset(-4px -600px -48px -4px); }
 .note-primary-tools [data-find-below=true] .transcript-find-clip { top:40px;width:min(376px,var(--note-tools-width,calc(100vw - 60px))); }
@@ -1323,3 +1322,7 @@ button.primary:disabled { background:var(--control);border-color:transparent;box
   .note-primary-tools [data-testid=spoken-chip] { width:20px;padding-inline:2px; }
   .note-primary-tools [data-testid=spoken-chip]>span { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
 }
+
+/* Horizontal swipes stay put; every surface keeps its existing vertical scrolling and bounce. */
+html.main-window, .main-window body, .main-window #root { overscroll-behavior-x:none; }
+.main-window :is(.workspace-sidebar-body,.native-library,.note-page-scroll,[data-testid=transcript],.ask-page,.ask-thread,.chat-history,textarea,.settings-scroll,.settings-nav-list,.agenda-scroll,.agenda-inspector-scroll,.native-agenda) { overscroll-behavior-x:none; }
