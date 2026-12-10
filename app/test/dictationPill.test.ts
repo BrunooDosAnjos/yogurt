@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
@@ -5,6 +6,10 @@ import type { DictationView } from '../src/shared/dictation'
 import { DictationPill } from '../src/renderer/src/windows/Dictation'
 
 const pill = (view: DictationView) => renderToStaticMarkup(createElement(DictationPill, { view }))
+const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
+/** the states a pill rule (styles.css) leaves out: `.dictation-capsule:not([data-state=…],…) <rule>` */
+const leftOut = (rule: string) => [...css.match(new RegExp(`^\\.dictation-capsule:not\\(([^)]*)\\) ${rule.replace(/[.*{}>]/g, '\\$&')}`, 'm'))![1]
+  .matchAll(/data-state=(\w+)/g)].map(m => m[1]).sort()
 
 it('shows the live wave while listening and clears the contents when hidden', () => {
   const html = pill({ state: 'listening' })
@@ -15,14 +20,18 @@ it('shows the live wave while listening and clears the contents when hidden', ()
   expect(pill({ state: 'hidden' })).toBe('')
 })
 
-it('is an empty capsule the size of the listening one while the start sound plays: on screen, but not ready yet', () => {
+// an empty black capsule while the start sound played, then the bars came in: it looked half drawn (12-09)
+it('shows its bars at rest from the first frame while the start sound plays, the same as listening: it just doesn\'t say it listens yet', () => {
   const html = pill({ state: 'starting' })
   expect(html).toContain('widget-pill dictation-capsule')
-  expect(html).toContain('data-state="starting"') // the bars stay out of sight until it listens (styles.css)
+  expect(html).toContain('data-state="starting"')
   expect(html).toContain('dictation-wave')
   expect(html).not.toContain('data-icon="LoaderCircle"')
   expect(html).not.toContain('aria-label')
   expect(html.replace(/<[^>]*>/g, '')).toBe('')
+  // the bars are hidden, and fade, in every state but these two: none while it starts, none into listening
+  expect(leftOut('.recording-wave { opacity:0; }')).toEqual(['listening', 'starting'])
+  expect(leftOut('.dictation-meter > * { transition:opacity')).toEqual(['listening', 'starting'])
 })
 
 it('cross-fades the live meter to the reduced-motion-aware setup spinner through delivery', () => {

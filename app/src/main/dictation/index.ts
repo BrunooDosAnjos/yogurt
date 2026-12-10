@@ -112,7 +112,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
     },
     show() {
       const w = pill()
-      // An empty capsule until the start sound is over (send), whatever the pill said last. The sound waits for its first
+      // Resting bars until the start sound is over (send), whatever the pill said last. The sound waits for its first
       // frame: played at once, it was over before the pill was seen (12-09).
       cueing = true
       painted() // the last press's wait, if its frame never came: that sound was called off
@@ -143,7 +143,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
         if (!granted) { session.fail('microphone-blocked'); return }
         listening = true
         send('dictation:listen')
-        void play('start', process.platform === 'darwin' ? at => session.startCueRequested(at, signal) : undefined, onScreen).then(() => {
+        void play('start', at => session.startCueRequested(at, signal, process.platform === 'darwin'), onScreen).then(() => {
           if (micRequest !== signal || !cueing) return
           cueing = false
           if (latest) send('dictation:view', latest)

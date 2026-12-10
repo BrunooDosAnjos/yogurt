@@ -167,8 +167,9 @@ html.dictation #root { display:grid;grid-template-columns:minmax(0,1fr);place-it
 .dictation-capsule { display:flex;align-items:center;justify-content:center;gap:12px;min-height:30px;padding:5px 12px;border-radius:9999px;color:var(--pill-ink); }
 .dictation-meter { display:grid;place-items:center;color:var(--pill-accent); }
 .dictation-meter > * { grid-area:1/1; }
-.dictation-capsule:not([data-state=listening]) .dictation-meter > * { transition:opacity var(--default-transition-duration) linear; }
-.dictation-capsule:not([data-state=listening]) .recording-wave { opacity:0; }
+/* the bars are there from the pill's first frame, at rest while the start sound plays (the meter ignores it) */
+.dictation-capsule:not([data-state=listening],[data-state=starting]) .dictation-meter > * { transition:opacity var(--default-transition-duration) linear; }
+.dictation-capsule:not([data-state=listening],[data-state=starting]) .recording-wave { opacity:0; }
 @starting-style { .dictation-meter [data-icon=LoaderCircle] { opacity:0; } }
 .settings-row.dictation-permission { flex-flow:column nowrap;align-items:stretch;gap:10px; }
 .dictation-permission .settings-row-copy { flex:none; }

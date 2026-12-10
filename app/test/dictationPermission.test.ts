@@ -238,7 +238,7 @@ it('says it is listening only once the start sound is over, with the microphone 
 })
 
 // the start sound played while the pill showed nothing: the beep came before the pill (12-09)
-it('puts a blank pill on screen first and plays the start sound once it is painted, with the microphone open from the press', async () => {
+it('puts the pill on screen first and plays the start sound once it is painted, with the microphone open from the press', async () => {
   const { service, call, press, audio, read } = soundFixture()
   ipc.show.mockImplementationOnce(() => {}) // its first frame hasn't come yet
   ipc.paste.mockResolvedValue('pasted')

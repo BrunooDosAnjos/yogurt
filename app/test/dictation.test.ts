@@ -406,12 +406,15 @@ describe('a dictation', () => {
     expect(active.mock.calls).toEqual([[true], [false], [true], [false]])
   })
 
-  it('the meter stays flat for as long as Yogurt\'s own start sound plays, and moves again right after it', () => {
+  // the pill shows its bars while the sound plays, also on Windows, where the read doesn't take the sound out (12-09)
+  it.each([true, false])('the meter stays flat for as long as Yogurt\'s own start sound plays, and moves again right after it (the read takes it out: %s)', async removable => {
     const length = vi.spyOn(startCue, 'startCueMs').mockReturnValue(250)
+    const remove = vi.spyOn(startCue, 'removeStartCue')
     try {
       const { d, s } = make()
       const signal = s.press()!
-      s.startCueRequested(5000, signal)
+      s.release()
+      s.startCueRequested(5000, signal, removable)
       const loud = () => new Float32Array(1600).fill(0.4)
       s.audio(loud(), 5100)
       expect(d.level.mock.lastCall![0].me).toBe(0)
@@ -420,8 +423,10 @@ describe('a dictation', () => {
       expect(d.level.mock.lastCall![0].me).toBe(0)
       s.audio(loud(), 5260)
       expect(d.level.mock.lastCall![0].me).toBeGreaterThan(0)
-      s.cancel()
-    } finally { length.mockRestore() }
+      s.audio(second(), 5360); s.press(); await vi.runAllTimersAsync()
+      expect(d.read).toHaveBeenCalledOnce()
+      expect(remove).toHaveBeenCalledTimes(removable ? 1 : 0)
+    } finally { length.mockRestore(); remove.mockRestore() }
   })
 
   it('aligns the fallback Purr to the microphone and gives Silero and transcription their own audio', async () => {
