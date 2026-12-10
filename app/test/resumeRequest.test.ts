@@ -367,6 +367,26 @@ it('asks before replacing an edited summary even while it is writing', async () 
   expect(resume).toHaveBeenCalledExactlyOnceWith(meeting.id)
 })
 
+it.each(['body', 'recorder', 'tabs', 'menu', 'other'])('the Summary handoff after Stop respects focus in %s', async target => {
+  vi.useFakeTimers(); motionMode.reduced = false
+  meeting.state = 'recording'; notes = { ...notes, status: 'idle' }
+  await render(); await render()
+  session.stop(meeting.id, true)
+  meeting = { ...meeting, state: 'stopped' }; meetingChanged()
+  notesChanged({ ...notes, status: 'writing' })
+  await render(); await render()
+  const focus = vi.fn(), body = {}, active = target === 'body' ? body : { closest: (selector: string) => target === 'recorder' && selector === '#workspace-actions' ? {} : null }
+  Object.assign(document, { body, activeElement: active })
+  const tabs = find(tree, 'note-primary-tabs')!.props.ref as { current: unknown }
+  tabs.current = { contains: () => target === 'tabs' }
+  ;(find(tree, 'note-summary-tab')!.props.ref as { current: unknown }).current = { focus }
+  vi.advanceTimersByTime(120)
+  expect(focus).toHaveBeenCalledTimes(['body', 'recorder', 'tabs'].includes(target) ? 1 : 0)
+  tabs.current = null
+  await render()
+  expect(find(tree, 'note-summary-tab')!.props['aria-selected']).toBe(true)
+})
+
 it('after Stop the page moves once, to Summary; Transcribing… then Summarizing… change in place', async () => {
   meeting.state = 'recording'; notes = { ...notes, status: 'idle', mine: '- ship Tuesday' }; requested = undefined
   await render(); await render()

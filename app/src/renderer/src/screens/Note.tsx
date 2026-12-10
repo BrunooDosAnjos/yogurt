@@ -244,7 +244,9 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     if (!finishRequested || !hasEnhanced || waitingForTranscript) return
     const enter = () => {
       pickTab('notes', 'enhanced', true)
-      summaryButton.current?.focus({ preventScroll: true })
+      // A delayed summary must leave an open menu or another control's focus alone.
+      const active = document.activeElement
+      if (active === document.body || active?.closest('#workspace-actions') || primaryTabs.current?.contains(active)) summaryButton.current?.focus({ preventScroll: true })
     }
     if (reducedMotion) { enter(); return }
     const timer = setTimeout(enter, motion.micro)
