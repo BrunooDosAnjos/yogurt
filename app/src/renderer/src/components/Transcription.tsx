@@ -24,12 +24,23 @@ export type TranscriptNotice =
   | { kind: 'after-call' }
   | { kind: 'manual-call' }
   | { kind: 'waiting'; state: 'waiting-model' | 'waiting-recording' }
-  | { kind: 'transcribe'; state?: 'manual' | 'stopped' | 'error'; run: () => void; disabled: boolean }
+  | { kind: 'transcribe'; state: 'manual' | 'stopped' | 'error'; run: () => void; disabled: boolean }
   | { kind: 'upload'; run: () => void }
 
 export function transcriptionNotice(state: TranscriptionState | null | undefined, run: () => void, disabled: boolean): TranscriptNotice | undefined {
   if (state === 'waiting-model' || state === 'waiting-recording') return { kind: 'waiting', state }
-  if (!state || state === 'manual' || state === 'stopped' || state === 'error') return { kind: 'transcribe', state: state ?? undefined, run, disabled }
+  // only where the person has to act: with no job state the live transcript is still being finished, or a cut-off one
+  // is picked up again at launch, so Yogurt is on it
+  if (state === 'manual' || state === 'stopped' || state === 'error') return { kind: 'transcribe', state, run, disabled }
+}
+
+/** what the Transcript tab of a note says about its transcription, if anything */
+export function noteTranscriptNotice(m: { transcriptionState?: TranscriptionState | null; transcriptionPending?: boolean; transcriptionDeferred?: boolean; stopSavePending?: boolean },
+  o: { recording: boolean; hasAudio: boolean; hasTranscript: boolean; run: () => void; upload: () => void }): TranscriptNotice | undefined {
+  if (o.recording && m.transcriptionDeferred && m.transcriptionPending) return { kind: m.transcriptionState === 'manual' ? 'manual-call' : 'after-call' }
+  if (o.hasAudio && (m.transcriptionPending || !o.hasTranscript) || m.transcriptionState === 'waiting-model' || m.transcriptionState === 'waiting-recording')
+    return transcriptionNotice(m.transcriptionState, o.run, o.recording || !!m.stopSavePending)
+  if (!o.hasAudio && m.transcriptionState === 'error') return { kind: 'upload', run: o.upload }
 }
 
 export function TranscriptionNotice({ notice, centered, hasLines }: { notice: TranscriptNotice; centered: boolean; hasLines: boolean }) {
@@ -37,7 +48,7 @@ export function TranscriptionNotice({ notice, centered, hasLines }: { notice: Tr
 
   const upload = notice.kind === 'upload'
   const message = upload ? t("Yogurt couldn't read this audio file.") : notice.state === 'manual' ? t('You can transcribe this call when you are ready.') : transcriptionLabel(notice.state)
-  const label = upload ? t('Upload a file') : hasLines ? t('Continue transcription') : t('Transcribe')
+  const label = upload ? t('Upload a file') : notice.state === 'error' ? t('Try again') : notice.state === 'stopped' && hasLines ? t('Continue transcription') : t('Transcribe')
   const button = <button type="button" data-testid={upload ? undefined : 'transcription-continue'} disabled={!upload && notice.disabled} onClick={notice.run}
     className={centered || upload ? `workspace-button${!upload && notice.state === 'manual' ? ' primary' : ''}` : 'summary-generate flex items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm whitespace-nowrap text-ink hover:bg-[var(--line)] focus-visible:bg-[var(--line)] disabled:opacity-50'}>
     {!centered && !upload && <AudioLines size={15} className="text-muted" aria-hidden="true" />}{label}

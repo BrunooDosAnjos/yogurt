@@ -730,7 +730,8 @@ export class Store {
     this.db.prepare('UPDATE meetings SET dismissed_attendees = ? WHERE id = ?').run(people, meetingId)
   }
 
-  /** Resume managed jobs; legacy partial recordings wait for an explicit Continue. */
+  /** Resume managed jobs. A live transcript cut short (lines, no job) is not one: launch queues it if it is recent
+   * (markInterrupted), and one still being finished is the live transcriber's own. */
   untranscribedMeetings(): Meeting[] {
     return (this.db.prepare(`SELECT * FROM meetings m WHERE state IN ('stopped', 'done') AND trashed_at IS NULL AND transcription_pending = 1
       AND (transcription_state IS NULL OR transcription_state NOT IN ('manual','stopped','error','preparing')) AND (transcription_state IS NOT NULL OR transcription_deferred=1 OR source='audio-file' OR NOT EXISTS (SELECT 1 FROM segments s WHERE s.meeting_id=m.id)) ORDER BY started_at`).all() as Row[]).map(r => this.readMeeting(r))
@@ -996,9 +997,19 @@ export class Store {
   }
 
   /** After a crash or quit mid-recording: those meetings are stopped, not still recording. */
-  markInterrupted(): number {
+  markInterrupted(now = Date.now()): number {
+    // a transcript cut off by the quit or crash (no job of its own) is queued like any other if the meeting started in the
+    // last week, so its summary waits for the whole of it and the note says Transcribing… from launch. An older
+    // cut-off live transcript (lines, no job) is stopped instead, for the person to continue by hand.
+    // Either way it then keeps that state; one the person stopped stays stopped.
+    this.db.prepare("UPDATE meetings SET transcription_state = 'queued' WHERE transcription_pending = 1 AND transcription_state IS NULL AND started_at >= ?").run(now - RESUME_WITHIN_MS)
+    this.db.prepare(`UPDATE meetings SET transcription_state = 'stopped' WHERE transcription_pending = 1 AND transcription_state IS NULL AND transcription_deferred = 0
+      AND source IS NOT 'audio-file' AND EXISTS (SELECT 1 FROM segments s WHERE s.meeting_id = meetings.id)`).run()
     return Number(this.db.prepare("UPDATE meetings SET state = 'stopped' WHERE state = 'recording'").run().changes)
   }
 }
+
+/** how recent a meeting must be for launch to finish its cut-off transcript on its own (markInterrupted) */
+const RESUME_WITHIN_MS = 7 * 86_400_000
 
 export function openStore(file: string): Store { return new Store(file) }

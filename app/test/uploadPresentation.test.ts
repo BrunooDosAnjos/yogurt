@@ -65,7 +65,7 @@ it('puts a failed file and its working retry in one empty row', () => {
   const html = renderToStaticMarkup(list[0])
   expect(html).toContain('empty-tile')
   expect(html).toContain('couldn&#x27;t transcribe this file.')
-  expect(html).toContain('>Transcribe</button>')
+  expect(html).toContain('>Try again</button>')
   expect(html).not.toContain('Nothing heard yet.')
   const view = elements(list[0]).find(e => e.type === TranscriptionNotice)!
   const retry = elements(TranscriptionNotice(view.props)).find(e => e.type === 'button')!
@@ -83,6 +83,21 @@ it('keeps the notice above retained lines and offers Continue transcription', ()
   expect(html).toContain('disabled=""')
   expect(html).toContain('>Continue transcription</button>')
   expect(html).not.toContain('empty-tile')
+})
+
+it.each([
+  ['stopped', true, 'Transcription stopped.', 'Continue transcription'],
+  ['error', true, 'couldn&#x27;t transcribe this file.', 'Try again'],
+  ['manual', false, 'You can transcribe this call when you are ready.', 'Transcribe'],
+] as const)('a %s transcription says why above its one action', (state, hasLines, message, action) => {
+  const html = renderToStaticMarkup(TranscriptionNotice({ notice: transcriptionNotice(state, () => {}, false)!, centered: !hasLines, hasLines }))
+  expect(html).toContain(message)
+  expect(html.match(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>/)?.[1]).toBe(action)
+})
+
+it('offers nothing while Yogurt finishes a transcript on its own (no job state)', () => {
+  expect(transcriptionNotice(undefined, () => {}, false)).toBeUndefined()
+  expect(transcriptionNotice(null, () => {}, false)).toBeUndefined()
 })
 
 it('keeps the silent empty state even when a completed job has audio and no notice', () => {
