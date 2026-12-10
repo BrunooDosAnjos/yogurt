@@ -8,7 +8,7 @@ import type { LibrarySource } from '../../../shared/types'
 import { createPortal, flushSync } from 'react-dom'
 import { Loading } from '../components/Loading'
 import { LoadingContent } from '../components/LoadingContent'
-import { motion, usePopoverPresence, useReducedMotion } from '../motion'
+import { glide, motion, usePopoverPresence, useReducedMotion } from '../motion'
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useBoundaryTime } from '../dates'
 import { resumesNote } from '../../../shared/agendaNote'
@@ -146,8 +146,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const [tabPointer, setTabPointer] = useState(false)
   const panels = useRef<HTMLDivElement & { startViewTransition?: (update: () => void) => ViewTransition }>(null)
   const panelTransition = useRef<ViewTransition | null>(null)
-  const tabRequest = useRef(0)
-  useEffect(() => () => { tabRequest.current++; panelTransition.current?.skipTransition() }, [id])
+  const tabRequest = useRef(0), tabScroll = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => () => { tabRequest.current++; tabScroll.current?.(); panelTransition.current?.skipTransition() }, [id])
   const primaryTabs = useRef<HTMLDivElement>(null)
   const transcriptButton = useRef<HTMLButtonElement>(null)
   const notesButton = useRef<HTMLButtonElement>(null)
@@ -352,27 +352,37 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const pickTab = (next: 'transcript' | 'notes', side?: 'mine' | 'enhanced', pointer = false) => {
     requestFinish(false)
     const request = ++tabRequest.current
+    tabScroll.current?.()
     panelTransition.current?.skipTransition()
     const switching = next !== primary || !!side && side !== shown
     const deep = switching && panels.current && primaryTabs.current && panels.current.getBoundingClientRect().top < primaryTabs.current.getBoundingClientRect().bottom - 1
-    if (deep) forgetScroll(next === 'transcript' ? `transcript/${id}` : `note/${id}/${side ?? shown}`)
-    const update = () => {
+    const show = () => {
       if (request !== tabRequest.current) return
-      pickPrimary(next, pointer)
-      if (side) pick(side)
-      if (deep) requestAnimationFrame(() => {
-        if (request === tabRequest.current) panels.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-      })
+      if (deep) forgetScroll(next === 'transcript' ? `transcript/${id}` : `note/${id}/${side ?? shown}`)
+      const update = () => {
+        if (request !== tabRequest.current) return
+        pickPrimary(next, pointer)
+        if (side) pick(side)
+      }
+      const root = panels.current
+      if (!switching || !root?.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        update()
+        return
+      }
+      // Snapshot just the reading panels; the live editor, header and Ask keep their own state.
+      panelTransition.current = root.startViewTransition(() => flushSync(update))
+      void panelTransition.current.ready.catch(() => {}) // A newer click or navigation skips this snapshot.
     }
-    const root = panels.current
-    if ((next === primary && (!side || side === shown)) || !root?.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      update()
-      return
-    }
-    // Snapshot just the reading panels; the live editor, header and Ask keep their own state.
-    panelTransition.current = root.startViewTransition(() => flushSync(update))
-    void panelTransition.current.ready.catch(() => {}) // A newer click or navigation skips this snapshot.
+    const scroll = readingScroll.current
+    if (!deep || !scroll) { show(); return }
+    // Scroll before replacing a long panel; a shorter one would clamp the viewport immediately.
+    const listeners = new AbortController()
+    const stop = glide(scroll, 0, () => { listeners.abort(); tabScroll.current = undefined; show() })
+    const cancel = () => { listeners.abort(); stop() }
+    tabScroll.current = cancel
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) scroll.addEventListener(event, cancel, { passive: true, signal: listeners.signal })
   }
+
   const primaryKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
     e.preventDefault()
