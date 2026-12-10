@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { recorderSnapshot, swapRecorder, observeToolbar, useRecorderSwap } from '../src/renderer/src/useRecorderSwap'
+import { recorderSnapshot, swapRecorderLabel, swapRecorder, observeToolbar, useRecorderSwap } from '../src/renderer/src/useRecorderSwap'
 import { motion } from '../src/renderer/src/motion'
 
 const hooks = vi.hoisted(() => ({ reduced: false, effect: () => undefined as void | (() => void) }))
@@ -13,7 +13,7 @@ function part(width: number, children: any[] = []): any {
   return { computed: { color: 'rgb(255, 255, 255)', borderColor: 'rgba(255, 255, 255, 0.15)', opacity: '1' },
     style: { setProperty: vi.fn(), removeProperty: vi.fn(), inlineSize: '', opacity: '', transition: '' },
     classList: { add: vi.fn() }, dataset: {}, inert: false,
-    getBoundingClientRect: () => ({ width }), querySelectorAll: () => children,
+    getBoundingClientRect: () => ({ width }), querySelectorAll: () => children, querySelector: () => null, children,
     removeAttribute: vi.fn(), setAttribute: vi.fn(), remove: vi.fn(),
     animate: vi.fn(() => ({ cancel: vi.fn() })),
   }
@@ -34,7 +34,7 @@ beforeEach(() => {
 })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
-it('hands over glyphs at 90 and 60+120 ms, retaining one inert, unnamed picture only during the swap', () => {
+it('crossfades the distinct live control immediately over 180 ms, retaining one inert, unnamed picture only during the swap', () => {
   const { slot, snapshot, current, picture, glyph, copyGlyph } = setup()
   const cleanup = swapRecorder(slot, snapshot)
   expect(slot.dataset.recorderSwap).toBe('in')
@@ -43,9 +43,9 @@ it('hands over glyphs at 90 and 60+120 ms, retaining one inert, unnamed picture 
   expect(picture.inert).toBe(true)
   expect(picture.setAttribute).toHaveBeenCalledWith('aria-hidden', 'true')
   for (const element of [picture, copyGlyph]) for (const attribute of ['id', 'data-testid']) expect(element.removeAttribute).toHaveBeenCalledWith(attribute)
-  expect(picture.animate).toHaveBeenCalledWith([{ color: 'rgb(255, 255, 255)' }, { color: 'transparent' }], { duration: 90, easing: motion.ease, fill: 'forwards' })
+  expect(picture.animate).toHaveBeenCalledWith([{ color: 'rgb(255, 255, 255)' }, { color: 'transparent' }], { duration: 180, easing: motion.ease, fill: 'forwards' })
   expect(copyGlyph.animate.mock.calls[0][0][1]).toEqual({ color: 'transparent', borderColor: 'transparent' })
-  expect(current.animate).toHaveBeenCalledWith([{ color: 'transparent' }, { color: 'rgb(255, 255, 255)' }], { delay: 60, duration: 120, easing: motion.ease, fill: 'backwards' })
+  expect(current.animate).toHaveBeenCalledWith([{ color: 'transparent' }, { color: 'rgb(255, 255, 255)' }], { duration: 180, easing: motion.ease, fill: 'backwards' })
   vi.advanceTimersByTime(179); expect(picture.remove).not.toHaveBeenCalled()
   vi.advanceTimersByTime(1); expect(picture.remove).toHaveBeenCalledOnce()
   expect(slot.dataset.recorderSwap).toBeUndefined()
@@ -73,10 +73,10 @@ it('a reversal takes the drawn width, opacity and partial glyphs instead of flas
   expect(picture.remove).toHaveBeenCalledOnce()
 })
 
-it('waits for both toolbar slots to make room before revealing the new glyphs', () => {
+it('never delays incoming live glyphs while the recorder makes room', () => {
   const { slot, snapshot, current } = setup(111, 220)
-  const cleanup = swapRecorder(slot, snapshot, true)
-  expect(current.animate.mock.calls[0][1]).toEqual({ delay: 90, duration: 90, easing: motion.ease, fill: 'backwards' })
+  const cleanup = swapRecorder(slot, snapshot)
+  expect(current.animate.mock.calls[0][1]).toEqual({ duration: 180, easing: motion.ease, fill: 'backwards' })
   vi.advanceTimersByTime(180)
   expect(slot.dataset.recorderSwap).toBeUndefined()
   cleanup()
@@ -100,7 +100,7 @@ function toolbar() {
     if (current) {
       current.busy = busy
       current.matches = () => label === 'live'
-      current.querySelector = () => ({ textContent: label })
+      current.querySelector = (selector: string) => selector.includes(':not') ? { textContent: label } : null
       current.cloneNode = () => ({ ...part(width), wasBusy: busy })
     }
     update?.()
@@ -115,13 +115,13 @@ it('starts only on a changed populated toolbar, not first paint, delayed portal 
   expect(slot.append).not.toHaveBeenCalled()
   set('Take notes · Planning', 220)
   expect(slot.append).not.toHaveBeenCalled()
-  set(null); set('Record', 110)
+  set(null); set('live', 110)
   expect(slot.append).toHaveBeenCalledOnce()
   expect(widthsRead).toContain('220px') // Start at the previous label's width, before the portal replaced it.
   vi.advanceTimersByTime(180)
-  set('live', 198)
+  set('Record', 198)
   expect(slot.append).toHaveBeenCalledTimes(2)
-  set('live', 198)
+  set('Record', 198)
   expect(slot.append).toHaveBeenCalledTimes(2)
   cleanup()
   expect(observer.disconnect).toHaveBeenCalledOnce()
@@ -146,19 +146,24 @@ it('keeps the ready label through the brief disabled Start or Resume state', () 
   cleanup()
 })
 
-it('a fast label reversal retires the interrupted copy and finishes cleanly', () => {
-  const { slot, set } = toolbar()
-  set('Record', 110)
-  const cleanup = observeToolbar(slot)
-  set('Resume recording', 173)
-  const first = slot.append.mock.calls[0][0]
-  vi.advanceTimersByTime(30)
-  set('Record', 110)
-  expect(first.remove).toHaveBeenCalledOnce()
+it('crossfades only the label and cancels cleanly, leaving the button, mic and chevron untouched', () => {
+  const oldText = part(40), newText = part(90), label = part(90, [newText])
+  const mic = part(14), chevron = part(13), button = part(150, [mic, label]), slot = part(178, [button, chevron])
+  label.querySelector = () => newText; label.append = vi.fn()
+  slot.querySelector = () => label
+  const stop = swapRecorderLabel(slot, { width: 40, parts: [{ picture: oldText, opacity: '1' }] })!
+  expect(label.animate).toHaveBeenCalledWith([{ inlineSize: '40px' }, { inlineSize: '90px' }], { duration: 180, easing: motion.ease, fill: 'both' })
+  expect(oldText.animate).toHaveBeenCalledWith([{ opacity: '1' }, { opacity: 0 }], { duration: 180, easing: motion.ease, fill: 'both' })
+  expect(newText.animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: motion.ease, fill: 'both' })
+  for (const element of [slot, button, mic, chevron]) {
+    expect(element.animate).not.toHaveBeenCalled()
+    expect(element.remove).not.toHaveBeenCalled()
+  }
+  expect(oldText.setAttribute).toHaveBeenCalledWith('aria-hidden', 'true')
   vi.advanceTimersByTime(180)
-  expect(slot.append.mock.calls[1][0].remove).toHaveBeenCalledOnce()
-  expect(slot.dataset.recorderSwap).toBeUndefined()
-  cleanup()
+  expect(oldText.remove).toHaveBeenCalledOnce()
+  expect(slot.dataset.labelSwap).toBeUndefined()
+  stop()
 })
 
 it.each([false, true])('follows the recorder width through Pause, Resume, Stop and Resume recording (reduced=%s)', reduced => {

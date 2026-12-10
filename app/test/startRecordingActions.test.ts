@@ -4,7 +4,7 @@ import { createElement, isValidElement, type ReactElement, type ReactNode } from
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Menu } from '@base-ui/react/menu'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
-import { StartRecording } from '../src/renderer/src/components/StartRecording'
+import { StartRecording, RecordingButton } from '../src/renderer/src/components/StartRecording'
 import { PreparedRecording } from '../src/renderer/src/components/PreparedRecording'
 import { MicrophoneSubmenu } from '../src/renderer/src/components/MicMenu'
 import { recordingChoices } from '../src/renderer/src/agenda'
@@ -44,7 +44,7 @@ let cleanups: (() => void)[]
 const flush = async () => { await Promise.resolve(); await Promise.resolve() }
 const render = (emptyActions?: HTMLElement, folderId?: string, resume?: { busy: boolean; run(): void }, primary?: Partial<Parameters<typeof StartRecording>[0]>) => {
   hooks.state = 0; hooks.ref = 0; hooks.effects = []; hooks.layout = []
-  return StartRecording({ folderId, onUploaded: uploaded, onGone: gone, emptyActions, primaryBusy: resume?.busy, primaryLabel: resume && 'Resume recording', primary: resume && createElement('button', { 'data-testid': 'note-resume', disabled: resume.busy, onClick: resume.run }, 'Resume recording'), ...primary }) as ReactElement<Record<string, unknown>> | null
+  return RecordingButton({ folderId, onUploaded: uploaded, onGone: gone, emptyActions, primaryBusy: resume?.busy, primaryLabel: resume && 'Resume recording', testId: resume ? 'note-resume' : undefined, onPrimary: resume?.run, ...primary }) as ReactElement<Record<string, unknown>> | null
 }
 const run = (effect: () => (() => void) | void) => { const cleanup = effect(); if (cleanup) cleanups.push(cleanup) }
 type Element = ReactElement<Record<string, unknown>>
@@ -72,7 +72,7 @@ beforeEach(async () => {
     calendar: { day, onChange: (cb: () => void) => { calendarChanged = cb; return vi.fn() } },
     meetings: { start, onChange: (cb: () => void) => { meetingsChanged = cb; return vi.fn() } },
   } })
-  render(); run(hooks.layout[0]); await flush()
+  render(); await flush()
 })
 afterEach(() => { cleanups.reverse().forEach(cleanup => cleanup()); setLanguage('en'); vi.useRealTimers(); vi.unstubAllGlobals() })
 
@@ -114,13 +114,12 @@ it('saves a microphone picked from the home Record menu through the same audio s
   expect(start).not.toHaveBeenCalled()
 })
 
-it('still acquires the toolbar after a whole Workspace mounts', () => {
+it('renders the shared control without looking up a page-owned portal', () => {
   hooks.values = []; hooks.refs = []
-  const getElementById = vi.fn().mockReturnValueOnce(null).mockReturnValue({ nodeType: 1 })
+  const getElementById = vi.fn(() => null)
   vi.stubGlobal('document', { getElementById })
-  expect(render()).toBeNull()
-  run(hooks.layout[0])
   expect(find(render(), 'start-recording')).toBeDefined()
+  expect(getElementById).not.toHaveBeenCalled()
 })
 
 it('keeps the microphone choice controlled, reports a rejected change and stops refreshing when the menu closes', async () => {
@@ -226,7 +225,7 @@ it('starts an unattached recording from the empty library even during a calendar
 it('starts a new meeting from an old note even when a live calendar event has a resumable note', async () => {
   await calendar([{ ...event('live'), note: { id: 'existing-note', state: 'stopped' } }])
   const tree = render(undefined, undefined, undefined, { newNote: true })
-  expect(label(tree)).toContain('<span class="recording-label">Record</span>')
+  expect(label(tree)).toContain('<span class="recording-label-text">Record</span>')
   expect(find(tree, 'start-recording').props.title).toBe('Record')
   expect(find(tree, 'recording-choices').props['aria-label']).toBe('More for “Record”')
   await click(find(tree, 'start-recording'))
@@ -243,7 +242,7 @@ it('labels the primary action from the meeting state and names an uploaded note 
     [[{ ...event('live'), note: { id: 'note', state: 'done', source: 'audio-file' } }], 'Open note', 'Open Planning live'],
   ] satisfies [AgendaEvent[], string, string][]) {
     const tree = await calendar(events)
-    expect(label(tree)).toContain(`<span class="recording-label">${text}</span>`)
+    expect(label(tree)).toContain(`<span class="recording-label-text">${text}</span>`)
     expect(find(tree, 'start-recording').props.title).toBe(tooltip)
   }
 })

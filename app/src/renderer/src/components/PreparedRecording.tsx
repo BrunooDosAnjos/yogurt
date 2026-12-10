@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { t } from '../../../shared/i18n'
 import type { PreCallState } from '../../../shared/preCall'
-import { Loader, Mic, TriangleAlert } from './Icons'
+import { TriangleAlert } from './Icons'
 import { StartRecording } from './StartRecording'
 import { RecordingAction } from './RecordingAction'
 
@@ -35,15 +35,10 @@ export function PreparedRecording({ state, starting, onStart, onCancel }: {
     ? state.phase === 'waiting' || seconds === 0 ? t('Starts with call') : t('Starts in {time}', { time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` })
     : t('Start recording')
   const action = pending && !starting ? `${label}. ${t('Start now')}` : label
-  return <StartRecording primaryBusy={starting} primaryLabel={label} onCancelAutomatic={pending ? onCancel : undefined} primary={<>
-    {reason && <span data-testid={`pre-call-${state?.phase}`} role="status" aria-live="polite" className="pre-call-notice">
+  return <StartRecording testId="note-start" primaryBusy={starting} primaryLabel={label} primaryAccessibleLabel={action}
+    primaryTitle={pending && !starting ? t('Start now') : action} onPrimary={onStart} onCancelAutomatic={pending ? onCancel : undefined}
+    notice={reason && <span data-testid={`pre-call-${state?.phase}`} role="status" aria-live="polite" className="pre-call-notice">
       <span className="pre-call-notice-copy">{reason}</span>
       <RecordingAction className="ghost-btn workspace-icon pre-call-warning" label={reason}><TriangleAlert size={14} aria-hidden="true" /></RecordingAction>
-    </span>}
-    <button data-testid="note-start" type="button" disabled={starting} aria-busy={starting || undefined}
-      aria-label={action} title={pending && !starting ? t('Start now') : action} onClick={onStart} className="workspace-button primary recording-main no-drag">
-      {starting ? <Loader size={14} aria-hidden="true" /> : <Mic className="flex-none" size={14} aria-hidden="true" />}
-      <span className="recording-label tabular-nums">{label}</span>
-    </button>
-  </>} />
+    </span>} />
 }

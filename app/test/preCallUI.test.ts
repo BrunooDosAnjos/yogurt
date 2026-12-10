@@ -8,6 +8,10 @@ import { preCallCopy, type PreCallState } from '../src/shared/preCall'
 
 const state: PreCallState = { meetingId: 'note', start: 180_000, phase: 'countdown', earlyStart: true }
 vi.mock('react', async original => ({ ...await original<typeof import('react')>(), useContext: () => ({ view: null, recording: false }), useLayoutEffect: vi.fn() }))
+vi.mock('../src/renderer/src/components/StartRecording', async original => {
+  const actual = await original<typeof import('../src/renderer/src/components/StartRecording')>()
+  return { ...actual, StartRecording: actual.RecordingButton }
+})
 vi.mock('react-dom', () => ({ createPortal: (children: unknown) => children }))
 vi.mock('../src/renderer/src/components/TrashToast', () => ({ toasts: { add: vi.fn(), close: vi.fn() } }))
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(60_000); vi.stubGlobal('document', { getElementById: () => ({ nodeType: 1 }) }) })

@@ -1,9 +1,9 @@
 import { openAudioUpload } from './AudioUpload'
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Menu } from '@base-ui/react/menu'
 import { DirectionProvider } from '@base-ui/react/direction-provider'
-import { ChevronDown, Upload, Mic, Loader, X } from './Icons'
+import { ChevronDown, Upload, Mic, X } from './Icons'
 import { toasts } from './TrashToast'
 import { dirOf, language, t } from '../../../shared/i18n'
 import { resumesNote } from '../../../shared/agendaNote'
@@ -14,9 +14,29 @@ import { personName } from './People'
 import { MicrophoneSubmenu } from './MicMenu'
 import { RecorderContext } from '../recorder'
 
-/** Start or resume from a library destination; main resolves the event's note. */
-export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', newNote = false, primary, primaryLabel, primaryBusy = false, onCancelAutomatic }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; newNote?: boolean; primary?: ReactNode; primaryLabel?: string; primaryBusy?: boolean; onCancelAutomatic?: () => void }) {
-  const [actions, setActions] = useState<HTMLElement | null>(() => document.getElementById('workspace-actions'))
+type RecordingConfig = { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; newNote?: boolean; onPrimary?: () => void; primaryLabel?: string; primaryBusy?: boolean; primaryTitle?: string; primaryAccessibleLabel?: string; notice?: ReactNode; onCancelAutomatic?: () => void }
+const RecordingConfig = createContext<RecordingConfig>({})
+const PublishRecording = createContext<(config: RecordingConfig) => void>(() => {})
+
+export function RecordingProvider({ children }: { children: ReactNode }) {
+  const [config, publish] = useState<RecordingConfig>({})
+  return <PublishRecording value={publish}><RecordingConfig value={config}>{children}</RecordingConfig></PublishRecording>
+}
+
+/** A page publishes its action; unmounting keeps it until the next page is ready. */
+export function StartRecording(config: RecordingConfig) {
+  const publish = useContext(PublishRecording)
+  const { folderId, emptyActions, onUploaded, onGone, testId, newNote, onPrimary, primaryLabel, primaryBusy, primaryTitle, primaryAccessibleLabel, notice, onCancelAutomatic } = config
+  useLayoutEffect(() => { publish(config) }, [publish, folderId, emptyActions, onUploaded, onGone, testId, newNote, onPrimary, primaryLabel, primaryBusy, primaryTitle, primaryAccessibleLabel, notice, onCancelAutomatic])
+  return null
+}
+
+export function WorkspaceRecorder() {
+  return <RecordingButton {...useContext(RecordingConfig)} />
+}
+
+/** Mounted once by Workspace; main resolves the event's note for the current page. */
+export function RecordingButton({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', newNote = false, onPrimary, primaryLabel, primaryBusy = false, primaryTitle, primaryAccessibleLabel, notice, onCancelAutomatic }: RecordingConfig) {
   const recorder = useContext(RecorderContext)
   const recording = recorder?.view === undefined ? undefined : recorder.recording
   const [starting, setStarting] = useState(false)
@@ -51,9 +71,6 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
     const timer = setTimeout(() => setNow(Date.now()), next - at)
     return () => clearTimeout(timer)
   }, [events, now])
-  useLayoutEffect(() => {
-    setActions(document.getElementById('workspace-actions'))
-  }, [])
   const start = async (eventId: string | null) => {
     if (starting || primaryBusy || recording !== false) return
     setStarting(true); setOpen(false); toasts.close('start-recording-message')
@@ -69,7 +86,7 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   }
   const choices = recordingChoices(events, now)
   useEffect(() => { if (recording !== false) setOpen(false) }, [recording])
-  if (recording !== false || !actions) return null
+  if (recording !== false) return null
   const live = choices.filter(event => eventPhase(event, now) === 'live')
   const event = !newNote && live.length === 1 ? live[0] : undefined
   const title = event?.title || t('Meeting')
@@ -79,14 +96,15 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
     : event ? t('Take notes · {title}', { title })
     : t('Record'))
   const busy = starting || primaryBusy
-  const content = <>{busy ? <Loader size={14} aria-hidden="true" /> : <Mic className="flex-none" size={14} aria-hidden="true" />}<span className="recording-label">{label}</span></>
-  const button = { 'data-testid': testId, disabled: busy, 'aria-busy': busy || undefined, title: uploaded ? t('Open {title}', { title }) : label, className: 'workspace-button primary recording-main no-drag' }
-  return createPortal(<DirectionProvider direction={dirOf(language())}><Menu.Root modal={false} open={open} onOpenChange={setOpen}>
+  const content = <><Mic className="flex-none" size={14} aria-hidden="true" /><span className="recording-label"><span className="recording-label-text">{label}</span></span></>
+  const button = { 'data-testid': testId, disabled: busy, 'aria-busy': busy || undefined, 'aria-label': primaryAccessibleLabel ?? label, title: primaryTitle ?? (uploaded ? t('Open {title}', { title }) : label), className: 'workspace-button primary recording-main no-drag' }
+  return <DirectionProvider direction={dirOf(language())}><Menu.Root modal={false} open={open} onOpenChange={setOpen}>
     {emptyActions && createPortal(<button type="button" disabled={busy} data-testid="empty-start-recording" className="workspace-button" onClick={() => void start(null)}>
       <Mic className="flex-none" size={14} aria-hidden="true" />{t('Record')}
     </button>, emptyActions)}
     <div ref={root} className="recording-split no-drag" data-split={true}>
-      {primary ?? <button {...button} onClick={() => void start(event?.id ?? null)}>{content}</button>}
+      {notice}
+      <button {...button} type="button" onClick={() => { if (!busy) { if (onPrimary) onPrimary(); else void start(event?.id ?? null) } }}>{content}</button>
       <Menu.Trigger data-testid="recording-choices" disabled={busy} className="workspace-button primary recording-chevron no-drag" aria-label={t('More for “{name}”', { name: label })} title={t('More')}><ChevronDown size={13} aria-hidden="true" /></Menu.Trigger>
     </div>
     <Menu.Portal>
@@ -110,5 +128,5 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>
-  </Menu.Root></DirectionProvider>, actions)
+  </Menu.Root></DirectionProvider>
 }

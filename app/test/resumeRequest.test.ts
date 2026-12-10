@@ -146,7 +146,7 @@ it('leaves the recorder in Workspace and has no page-local recording controls', 
   expect(find(tree, 'note-wave')).toBeUndefined()
   expect(find(tree, 'note-pause')).toBeUndefined()
   expect(find(tree, 'note-stop')).toBeUndefined()
-  expect(find(tree, 'StartRecording')).toBeUndefined()
+  expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
   expect(find(tree, NoteMenu)?.props.recordingActions).toBeUndefined()
 })
 
@@ -168,7 +168,7 @@ it('keeps a trashed prepared note restorable without start or microphone control
   meeting = { ...meeting, state: 'prepared', trashedAt: Date.now() }; notes.status = 'idle'
   await render(); await render()
   expect(find(tree, 'PreparedRecording')).toBeUndefined()
-  expect(find(tree, 'StartRecording')).toBeUndefined()
+  expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
   expect(find(tree, 'MicMenu')).toBeUndefined()
   expect(find(tree, 'PreCallStatus')).toBeUndefined()
   expect(find(tree, 'note-restore')).toBeDefined()
@@ -188,17 +188,17 @@ it.each([false, true])('keeps Resume in the toolbar through Stop, saving and tra
     meetingChanged(); await render(); await render(); await render()
     const button = find(tree, 'note-resume')!
     expect(button).toBeDefined()
-    expect(button.props.disabled).toBe(true)
+    expect(button.props.primaryBusy).toBe(true)
     expect(find(tree, 'StartRecording')?.props.primaryBusy).toBe(true)
     expect(find(tree, TranscriptionControl)?.props.state).toBe('transcribing')
     expect(find(tree, TranscriptionControl)?.props.leaving).toBe(false)
-    ;(button.props.onClick as () => void)(); await render()
+    ;(button.props.onPrimary as () => void)(); await render()
     expect(resume).not.toHaveBeenCalled()
   }
   meeting = { ...meeting, stopSavePending: undefined, transcriptionState: 'transcribing' }
   notes = { ...notes, status: 'waiting', step: 'transcribing' }
   meetingChanged(); notesChanged(notes); await render(); await render()
-  expect(find(tree, 'note-resume')?.props.disabled).toBe(false)
+  expect(find(tree, 'note-resume')?.props.primaryBusy).toBe(false)
   expect(find(tree, TranscriptionControl)?.props.state).toBe('transcribing')
 })
 
@@ -256,7 +256,7 @@ it.each(['note-notes-tab', 'note-transcript-toggle', 'note-summary-tab'])('prese
   resume.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ id: meeting.id }) }))
   await render(); await render()
   ;(find(tree, tab)!.props.onClick as (e: { detail: number }) => void)({ detail: 0 }); await render()
-  ;(find(tree, 'note-resume')!.props.onClick as () => void)()
+  ;(find(tree, 'note-resume')!.props.onPrimary as () => void)()
   await render()
   meeting = { ...meeting, state: 'recording', endedAt: null }; session.stopped = undefined; meetingChanged()
   await render(); await render()
@@ -276,7 +276,7 @@ it.each([undefined, 2 * 60_000, 30 * 60_000])('moves Resume at the later of Stop
   requested = undefined; notes.status = 'done'; notes.edited = true
   await render(); await render()
   vi.advanceTimersByTime(Math.max(10 * 60_000, eventLength ?? 0) - 1); await render()
-  expect(find(tree, 'note-resume')?.props['aria-label']).toBe('Resume recording')
+  expect(find(tree, 'note-resume')?.props.primaryLabel).toBe('Resume recording')
   expect(find(tree, 'StartRecording')?.props.primaryLabel).toBe('Resume recording')
   expect(find(tree, 'StartRecording')?.props.newNote).toBeUndefined()
   expect(find(tree, NoteMenu)?.props.onResume).toBeUndefined()
@@ -304,8 +304,7 @@ it('keeps the status beside Share and retains the old-note Resume menu and data 
     meeting = { ...saved, ...patch }; meetingChanged(); await render(); await render()
     expect(find(tree, NoteMenu)?.props.onResume).toBeUndefined()
     expect(find(tree, 'note-resume')).toBeUndefined()
-    if ('trashedAt' in patch) expect(find(tree, 'StartRecording')).toBeUndefined()
-    else expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
+    expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
   }
 })
 
@@ -349,7 +348,7 @@ it.each([false, true])('resumes the tab selected before navigation, with the Sum
 it('drops a queued transcription resume when navigation unmounts the note', async () => {
   meeting.transcriptionState = 'transcribing'
   await render(); await render()
-  ;(find(tree, 'note-resume')!.props.onClick as () => void)(); await render(); await render()
+  ;(find(tree, 'note-resume')!.props.onPrimary as () => void)(); await render(); await render()
   expect(resume).not.toHaveBeenCalled()
   unmount(); meeting.transcriptionState = 'done'
   await render(); await render()
@@ -382,7 +381,7 @@ it('after Stop the page moves once, to Summary; Transcribing… then Summarizing
   await step({ status: 'waiting', step: 'transcribing' })
   expect(selected()).toBe('note-summary-tab')
   // The recorder's header keeps Resume separate from the meeting's processing control beside Share.
-  expect(find(tree, 'note-resume')!.props['aria-label']).toBe('Resume recording')
+  expect(find(tree, 'note-resume')!.props.primaryLabel).toBe('Resume recording')
   expect(find(find(tree, 'note-topbar'), TranscriptionControl)).toBe(find(tree, TranscriptionControl))
   expect(html(TranscriptionControl)).toContain('Transcribing…')
   expect(html(TranscriptionControl)).toContain('summary-stop-square')
@@ -403,7 +402,7 @@ it('after Stop the page moves once, to Summary; Transcribing… then Summarizing
   expect(find(tree, TranscriptionControl)?.props.summarizing).toBe(true)
   expect(find(find(tree, 'note-topbar'), TranscriptionControl)).toBe(find(tree, TranscriptionControl))
   expect(html(TranscriptionControl)).toContain('Summarizing…')
-  expect(find(tree, 'note-resume')!.props['aria-label']).toBe('Resume recording')
+  expect(find(tree, 'note-resume')!.props.primaryLabel).toBe('Resume recording')
   expect(html('note-summary-tab')).toContain('summary-writing-mark')
   expect(find(tree, 'note-summary-phase')!.props.children).toBe('Summarizing…')
   expect(find(tree, 'Enhanced')!.props.presentation).toBe('waiting')
@@ -509,9 +508,9 @@ it.each(['saved-transcript', 'finishing-transcript', 'summary'])('the %s status 
 it('queues Resume during saved transcription and resumes exactly once when it settles', async () => {
   meeting.transcriptionState = 'transcribing'
   await render(); await render()
-  ;(find(tree, 'note-resume')!.props.onClick as () => void)(); await render(); await render()
-  expect(find(tree, 'note-resume')!.props['aria-busy']).toBe(true)
-  expect(renderToStaticMarkup(find(tree, 'note-resume')!)).toContain('data-icon="Loader"')
+  ;(find(tree, 'note-resume')!.props.onPrimary as () => void)(); await render(); await render()
+  expect(find(tree, 'note-resume')!.props.primaryBusy).toBe(true)
+  expect(find(tree, 'note-resume')!.props.onPrimary).toBeTypeOf('function')
   expect(resume).not.toHaveBeenCalled()
   meeting = { ...meeting, transcriptionState: 'done' }; meetingChanged()
   await render(); await render(); await render()
@@ -523,15 +522,9 @@ it.each(['waiting', 'writing', 'failed', 'empty', 'stopped', 'done'] as const)('
   await render(); await render()
   const busy = status === 'waiting' || status === 'writing'
   const button = find(tree, 'note-resume')!
-  expect(button.props.disabled).toBe(false)
-  expect(button.props['aria-label']).toBe('Resume recording')
-  expect(button.props['aria-busy']).toBeUndefined()
-  expect(button.props.className).toBe('workspace-button primary recording-main')
-  expect(button.props.title).toBe('Resume recording in this note')
-  const buttonHtml = renderToStaticMarkup(button)
-  expect(buttonHtml.includes('data-icon="Loader"')).toBe(false)
-  expect(buttonHtml.includes('class="summary-stop-square"')).toBe(false)
-  expect(buttonHtml.includes('data-icon="Mic"')).toBe(true)
+  expect(button.props.primaryBusy).toBe(false)
+  expect(button.props.primaryLabel).toBe('Resume recording')
+  expect(button.props.primaryTitle).toBe('Resume recording in this note')
   expect(!!find(tree, TranscriptionControl)).toBe(busy)
   const summary = find(tree, 'note-summary-tab')!
   expect(summary.props['aria-label']).toBeUndefined()
@@ -541,7 +534,7 @@ it.each(['waiting', 'writing', 'failed', 'empty', 'stopped', 'done'] as const)('
   expect(phase?.props.hidden).toBe(busy ? true : undefined)
   expect(phase?.props.children).toBe(busy ? 'Summarizing…' : undefined)
   expect(renderToStaticMarkup(summary).includes('summary-writing-mark')).toBe(busy)
-  ;(button.props.onClick as () => void)()
+  ;(button.props.onPrimary as () => void)()
   await render(); await render()
   await render()
   expect(resume).toHaveBeenCalledExactlyOnceWith(meeting.id)

@@ -178,7 +178,10 @@ button.workspace-search:active,.workspace-folder-toggle:active { background:var(
 .recording-split { display:flex;min-width:0;max-width:min(100%,276px); }
 .recording-main { flex:0 1 auto;min-width:0; }
 .recording-main>svg { flex:none; }
-.recording-label { min-width:0;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.recording-label { position:relative;display:grid;min-width:0;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums; }
+.recording-label-text { overflow:hidden;text-overflow:ellipsis; }
+.recording-label-leaving { position:absolute;inset-inline-start:0;inset-block-start:.5em;max-width:100%;pointer-events:none; }
+#workspace-actions[data-label-swap] .recording-label-text { inline-size:max-content;max-width:200px; }
 .pre-call-notice { display:flex;align-items:center;flex:none;width:104px;margin-inline-end:8px;color:var(--muted);font-size:11px;line-height:14px;white-space:normal; }
 .pre-call-warning { display:none; }
 .recording-split:has(.pre-call-notice) .recording-main { flex:none; }
@@ -231,7 +234,7 @@ button.workspace-search:active,.workspace-folder-toggle:active { background:var(
 #workspace-agenda-actions { display:flex;width:28px;position:absolute;top:calc(var(--titlebar-center) - 14px);right:17px;z-index:60;height:28px; }
 #workspace-agenda-actions:empty { display:none; }
 .workspace:dir(rtl).sidebar-collapsed .workspace-toolbar:has(+ #workspace-agenda-actions:not(:empty)) { padding-right:56px; }
-/* Stop and Start keep the right edge fixed and one solid ground while the glyphs hand over. */
+/* Only entering/leaving the distinct live recorder uses a whole-control handoff. */
 #workspace-actions { position:relative;isolation:isolate; }
 #workspace-actions>.recorder-leaving { position:absolute;inset-block-start:0;inset-inline-end:0;z-index:-1;max-width:none;pointer-events:none; }
 #workspace-actions[data-recorder-swap] { justify-content:flex-end;transition:inline-size var(--dur-base) var(--ease-out);animation:recorder-cut var(--dur-base); }
@@ -266,9 +269,9 @@ button.workspace-search:active,.workspace-folder-toggle:active { background:var(
 .workspace-toolbar .meeting-status[data-leaving] { opacity:0; }
 @media (prefers-reduced-motion:reduce) { .workspace-toolbar .meeting-status { transition:none; } }
 #workspace-note-actions { position:relative; }
-#workspace-note-actions[data-toolbar-swap] { flex:none;overflow:clip;transition:inline-size var(--dur-micro) var(--ease-out) 60ms,margin-inline-start var(--dur-micro) var(--ease-out) 60ms; }
+#workspace-note-actions[data-toolbar-swap] { flex:none;justify-content:flex-end;overflow:clip;transition:inline-size var(--dur-micro) var(--ease-out) 60ms,margin-inline-start var(--dur-micro) var(--ease-out) 60ms; }
 #workspace-note-actions[data-toolbar-swap]>.note-header-actions { flex:none; }
-#workspace-note-actions>.toolbar-leaving { pointer-events:none; }
+#workspace-note-actions>.toolbar-leaving { position:absolute;inset-inline-end:0;pointer-events:none; }
 #workspace-note-actions .note-header-actions { flex-wrap:nowrap;gap:8px; }
 #workspace-note-actions:has(>[data-testid=trash-empty]) { flex:0 1 auto;min-width:44px; }
 #workspace-note-actions>[data-testid=trash-empty] { flex:0 1 auto;min-width:44px; }

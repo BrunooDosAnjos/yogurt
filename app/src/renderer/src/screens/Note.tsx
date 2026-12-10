@@ -13,7 +13,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type
 import { useBoundaryTime } from '../dates'
 import { resumesNote } from '../../../shared/agendaNote'
 import { forgetScroll, useScrollMemory } from '../useScrollMemory'
-import { RotateCcw, Trash2, Mic, Loader, X, FileText } from '../components/Icons'
+import { RotateCcw, Trash2, X, FileText } from '../components/Icons'
 import { attendeeMembership } from '../../../shared/people'
 import type { MeetingView, NoteSaveResult, NoteSide, NoteView, SetupState } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
@@ -81,10 +81,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const session = useContext(RecorderContext)
-  const [toolbar, setToolbar] = useState<HTMLElement | null>(null)
   const [pageActions, setPageActions] = useState<HTMLElement | null>(null)
   useLayoutEffect(() => {
-    setToolbar(document.getElementById('workspace-actions'))
     setPageActions(document.getElementById('workspace-note-actions'))
   }, [])
   const preCall = usePreCall(id)
@@ -336,7 +334,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
     statusShown.current = !!processing
   }
   const readFailed = meetingReadFailed || notesReadFailed
-  if (!m || !notes) return readFailed ? <ReadError testId="note-read-error" retry={retryRead} /> : <LoadingContent pending skeleton={<Loading layout="note" />} className="loading-note-frame" />
+  if (!m || !notes) return readFailed ? <><StartRecording newNote /><ReadError testId="note-read-error" retry={retryRead} /></> : <LoadingContent pending skeleton={<Loading layout="note" />} className="loading-note-frame" />
   /** in the Trash: it can be read and restored, not recorded into */
   const trashed = m.trashedAt != null
   const shown = hasEnhanced ? view : 'mine'
@@ -448,16 +446,11 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
       </div>, pageActions)}
-      {headerResume ? <StartRecording primaryBusy={resumeBusy} primaryLabel={t('Resume recording')} primary={
-        <button data-testid="note-resume" type="button" disabled={resumeBusy} aria-busy={resumeBusy || undefined} aria-label={t('Resume recording')}
-          title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
-          {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
-        </button>
-      } /> : finished && <StartRecording newNote />}
-      {toolbar && !session?.recording && createPortal(<>
-        {m.state === 'prepared' && !trashed && <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
-          onCancel={() => { void window.yogurt.preCall.cancel(id).then(() => toasts.add({ title: t('Recording won’t start automatically.'), data: { testId: 'pre-call-cancelled' } })).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") })) }} />}
-      </>, toolbar)}
+      {headerResume ? <StartRecording testId="note-resume" primaryBusy={resumeBusy} primaryLabel={t('Resume recording')}
+        primaryTitle={t('Resume recording in this note')} onPrimary={() => { void resumeRecording() }} />
+        : m.state === 'prepared' && !trashed ? <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
+        onCancel={() => { void window.yogurt.preCall.cancel(id).then(() => toasts.add({ title: t('Recording won’t start automatically.'), data: { testId: 'pre-call-cancelled' } })).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") })) }} />
+        : <StartRecording newNote />}
       <div data-testid="note-state" data-state={m.state} data-paused={!!m.paused} className="note-layout relative flex min-w-0 flex-1 flex-col" data-tab-pointer={tabPointer}>
         <div ref={readingArea} className="note-reading-area">
         <div ref={readingScroll} className="note-page-scroll" data-testid="note-page-scroll">

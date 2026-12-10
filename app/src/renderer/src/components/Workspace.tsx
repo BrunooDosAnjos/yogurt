@@ -14,7 +14,7 @@ import type { MeetingView, Folder } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
 import { command, keys, onMac } from '../keys'
 import { RecordingReturn } from './RecordingReturn'
-import { StartRecording } from './StartRecording'
+import { RecordingProvider, StartRecording, WorkspaceRecorder } from './StartRecording'
 import { RecorderContext, useRecorder } from '../recorder'
 import { useSwapGuard } from '../useSwapGuard'
 import { useRecorderSwap } from '../useRecorderSwap'
@@ -98,8 +98,7 @@ export function Workspace({ agendaJump, makeRoomForAgenda, calendarRevision, rou
     <link.Icon size={16} aria-hidden="true" /><span>{link.label}</span>
   </button>
 
-  // Portal events follow their React owners; guard the shared parent, limited to the recorder slot.
-  return <RecorderContext value={recorder}><div className={`workspace ${collapsed ? 'sidebar-collapsed' : ''}`} data-testid="workspace" {...peek.buttonPathHandlers} data-sidebar-motion={sidebarMotion} data-peeking={peek.open} data-peek-motion={peek.pointerMotion}
+  return <RecordingProvider><RecorderContext value={recorder}><div className={`workspace ${collapsed ? 'sidebar-collapsed' : ''}`} data-testid="workspace" {...peek.buttonPathHandlers} data-sidebar-motion={sidebarMotion} data-peeking={peek.open} data-peek-motion={peek.pointerMotion}
     onClickCapture={e => { if (actions.current?.contains(e.target as Node)) guard.onClickCapture(e) }}
     onKeyDownCapture={e => { if (actions.current?.contains(e.target as Node)) guard.onKeyDownCapture(e) }}>
     <Sidebar.Gap className="workspace-sidebar-gap" transition={sidebarTransition} ref={sidebar.gap} style={{ '--sidebar-width': `${sidebar.width}px` } as CSSProperties}>
@@ -148,6 +147,7 @@ export function Workspace({ agendaJump, makeRoomForAgenda, calendarRevision, rou
       <NotesSetup go={go} />
       <div id="workspace-note-actions" className="workspace-toolbar-actions" />
       <div ref={actions} id="workspace-actions" className="workspace-toolbar-actions">
+        <WorkspaceRecorder />
         {recording && <RecordingReturn view={recording} go={go} here={route === `/note/${recording.meetingId}`} stop={recorder.stop} />}
       </div>
       </header>
@@ -159,5 +159,5 @@ export function Workspace({ agendaJump, makeRoomForAgenda, calendarRevision, rou
       <AudioUploadHost />
 
     </div>
-  </div></RecorderContext>
+  </div></RecorderContext></RecordingProvider>
 }
