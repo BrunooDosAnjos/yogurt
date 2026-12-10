@@ -2156,6 +2156,23 @@ it('keeps single-choice pickers unfiltered and closes after choosing', () => {
   expect(find(draw(), 'result-filter-trigger').props.children[0].props.children).toBe('Last 7 days')
 })
 
+it.each([null, 'saved-thread'])('puts Recent conversations in the top bar for Ask %s, returning focus to its trigger', id => {
+  const actions = {}, getElementById = vi.fn(() => actions)
+  vi.stubGlobal('document', { getElementById })
+  const draw = renderer(() => ChatPage({ id, go() {}, openSource() {} }))
+  draw()
+  vi.mocked(useLayoutEffect).mock.calls[0][0]()
+  const tree = draw(), trigger = find(tree, 'chat-recent')
+  expect(getElementById).toHaveBeenCalledWith('workspace-note-actions')
+  expect(trigger.props.className).toBe('ghost-btn workspace-icon')
+  expect(trigger.props['aria-label']).toBe('Recent conversations')
+  expect(find(tree, 'ActionTooltipPopup').props.label).toBe('Recent conversations')
+  expect(find(tree, 'chat-recent-list').props.finalFocus).toBe(trigger.props.ref)
+  expect(find(tree, 'StartRecording')).toBeDefined()
+  if (id) expect(find(tree, 'BackButton').props.label).toBe('Ask')
+  else expect(() => find(tree, 'ask-page-toolbar')).toThrow('Missing')
+})
+
 it('uses the shared Ask pill for Back and Ask destinations', async () => {
   const go = vi.fn(), back = vi.fn()
   vi.stubGlobal('window', { yogurt: { conversations: { current: async () => 'home', get: async () => ({ id: 'home', turns: [] }) } } })
