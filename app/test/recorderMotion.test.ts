@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { recorderSnapshot, swapRecorder, useRecorderSwap } from '../src/renderer/src/useRecorderSwap'
+import { recorderSnapshot, swapRecorder, observeToolbar, useRecorderSwap } from '../src/renderer/src/useRecorderSwap'
 import { motion } from '../src/renderer/src/motion'
 
-const hooks = vi.hoisted(() => ({ refs: [] as { current: any }[], index: 0, reduced: false, effect: () => undefined as void | (() => void) }))
+const hooks = vi.hoisted(() => ({ reduced: false, effect: () => undefined as void | (() => void) }))
 vi.mock('react', async original => ({ ...await original<typeof import('react')>(),
-  useRef: (current: unknown) => hooks.refs[hooks.index++] ?? (hooks.refs[hooks.index - 1] = { current }),
   useLayoutEffect: (effect: typeof hooks.effect) => { hooks.effect = effect },
 }))
 vi.mock('../src/renderer/src/motion', async original => ({ ...await original<typeof import('../src/renderer/src/motion')>(), useReducedMotion: () => hooks.reduced }))
@@ -26,16 +25,16 @@ function setup(from = 198, to = 145) {
   const slot = part(from)
   slot.querySelector = (selector: string) => selector.includes(':not') ? old : null
   const snapshot = recorderSnapshot(slot)!
-  slot.getBoundingClientRect = () => ({ width: to }); slot.firstElementChild = current; slot.append = vi.fn()
+  slot.getBoundingClientRect = () => ({ width: to }); slot.querySelector = () => current; slot.append = vi.fn()
   return { slot, snapshot, old, current, picture, glyph, copyGlyph }
 }
 beforeEach(() => {
-  vi.useFakeTimers(); hooks.refs = []; hooks.index = 0; hooks.reduced = false
+  vi.useFakeTimers(); hooks.reduced = false
   vi.stubGlobal('getComputedStyle', (element: any) => element.computed)
 })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
-it('hands over glyphs at 90 and 60+180 ms, retaining one inert, unnamed picture only during the swap', () => {
+it('hands over glyphs at 90 and 60+120 ms, retaining one inert, unnamed picture only during the swap', () => {
   const { slot, snapshot, current, picture, glyph, copyGlyph } = setup()
   const cleanup = swapRecorder(slot, snapshot)
   expect(slot.dataset.recorderSwap).toBe('in')
@@ -46,8 +45,8 @@ it('hands over glyphs at 90 and 60+180 ms, retaining one inert, unnamed picture 
   for (const element of [picture, copyGlyph]) for (const attribute of ['id', 'data-testid']) expect(element.removeAttribute).toHaveBeenCalledWith(attribute)
   expect(picture.animate).toHaveBeenCalledWith([{ color: 'rgb(255, 255, 255)' }, { color: 'transparent' }], { duration: 90, easing: motion.ease, fill: 'forwards' })
   expect(copyGlyph.animate.mock.calls[0][0][1]).toEqual({ color: 'transparent', borderColor: 'transparent' })
-  expect(current.animate).toHaveBeenCalledWith([{ color: 'transparent' }, { color: 'rgb(255, 255, 255)' }], { delay: 60, duration: 180, easing: motion.ease, fill: 'backwards' })
-  vi.advanceTimersByTime(299); expect(picture.remove).not.toHaveBeenCalled()
+  expect(current.animate).toHaveBeenCalledWith([{ color: 'transparent' }, { color: 'rgb(255, 255, 255)' }], { delay: 60, duration: 120, easing: motion.ease, fill: 'backwards' })
+  vi.advanceTimersByTime(179); expect(picture.remove).not.toHaveBeenCalled()
   vi.advanceTimersByTime(1); expect(picture.remove).toHaveBeenCalledOnce()
   expect(slot.dataset.recorderSwap).toBeUndefined()
   for (const element of [picture, copyGlyph, current, glyph]) expect(element.animate.mock.results[0].value.cancel).toHaveBeenCalledOnce()
@@ -64,7 +63,7 @@ it('a reversal takes the drawn width, opacity and partial glyphs instead of flas
   old.computed = { ...old.computed, color: 'rgba(255, 255, 255, 0.16)', opacity: '0.62' }
   const snapshot = recorderSnapshot(slot)!
   expect(snapshot).toMatchObject({ width: 171, control: .62, underneath: .38 })
-  slot.getBoundingClientRect = current.getBoundingClientRect
+  slot.getBoundingClientRect = current.getBoundingClientRect; slot.querySelector = () => current
   const cleanup = swapRecorder(slot, snapshot)
   expect(slot.dataset.recorderSwap).toBe('out')
   expect(picture.animate.mock.calls[0][0][0]).toEqual({ color: 'rgba(255, 255, 255, 0.16)' })
@@ -74,15 +73,92 @@ it('a reversal takes the drawn width, opacity and partial glyphs instead of flas
   expect(picture.remove).toHaveBeenCalledOnce()
 })
 
-it('reduced motion swaps instantly, and loading or navigation alone never creates a picture', () => {
-  const { slot, old } = setup()
-  const render = (recording: boolean, route = '/note/a') => { hooks.index = 0; useRecorderSwap({ current: slot }, recording, route); return hooks.effect() }
-  render(true); render(true, '/chat')
-  expect(old.cloneNode).toHaveBeenCalledOnce() // setup's snapshot only
-  hooks.reduced = true
-  render(false)
-  expect(old.cloneNode).toHaveBeenCalledOnce()
+it('waits for both toolbar slots to make room before revealing the new glyphs', () => {
+  const { slot, snapshot, current } = setup(111, 220)
+  const cleanup = swapRecorder(slot, snapshot, true)
+  expect(current.animate.mock.calls[0][1]).toEqual({ delay: 90, duration: 90, easing: motion.ease, fill: 'backwards' })
+  vi.advanceTimersByTime(180)
+  expect(slot.dataset.recorderSwap).toBeUndefined()
+  cleanup()
+})
+
+function toolbar() {
+  let current: any, update!: () => void
+  const notes = { querySelector: () => null, dataset: {} }
+  const header = { dataset: { note: 'false' }, querySelector: (selector: string) => selector === '#workspace-note-actions' ? notes : null }
+  const slot = part(0)
+  const widthsRead: string[] = []
+  slot.parentElement = header; slot.append = vi.fn()
+  slot.querySelector = (selector: string) => selector === '[aria-busy=true]' ? current?.busy ? current : null : selector.includes(':not') ? current : null
+  slot.getBoundingClientRect = () => { widthsRead.push(slot.style.inlineSize); return { width: current?.getBoundingClientRect().width ?? 0 } }
+  const observer = { observe: vi.fn(), disconnect: vi.fn() }
+  vi.stubGlobal('MutationObserver', class { constructor(callback: () => void) { update = callback; return observer } })
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1)); vi.stubGlobal('cancelAnimationFrame', vi.fn())
+  const set = (label: string | null, width = 100, busy = false) => {
+    current = label === null ? undefined : part(width)
+    if (current) {
+      current.busy = busy
+      current.matches = () => label === 'live'
+      current.querySelector = () => ({ textContent: label })
+      current.cloneNode = () => ({ ...part(width), wasBusy: busy })
+    }
+    update?.()
+  }
+  return { slot, set, observer, widthsRead }
+}
+
+it('starts only on a changed populated toolbar, not first paint, delayed portal mounting or elapsed ticks', () => {
+  const { slot, set, observer, widthsRead } = toolbar()
+  const cleanup = observeToolbar(slot)
+  set(null); set('Take notes · Planning', 220)
   expect(slot.append).not.toHaveBeenCalled()
+  set('Take notes · Planning', 220)
+  expect(slot.append).not.toHaveBeenCalled()
+  set(null); set('Record', 110)
+  expect(slot.append).toHaveBeenCalledOnce()
+  expect(widthsRead).toContain('220px') // Start at the previous label's width, before the portal replaced it.
+  vi.advanceTimersByTime(180)
+  set('live', 198)
+  expect(slot.append).toHaveBeenCalledTimes(2)
+  set('live', 198)
+  expect(slot.append).toHaveBeenCalledTimes(2)
+  cleanup()
+  expect(observer.disconnect).toHaveBeenCalledOnce()
+  expect(slot.dataset.recorderSwap).toBeUndefined()
+})
+
+it('reduced motion never subscribes or animates', () => {
+  const { slot, observer } = toolbar()
+  hooks.reduced = true
+  useRecorderSwap({ current: slot }); hooks.effect()
+  expect(observer.observe).not.toHaveBeenCalled()
+  expect(slot.append).not.toHaveBeenCalled()
+})
+
+it('keeps the ready label through the brief disabled Start or Resume state', () => {
+  const { slot, set } = toolbar()
+  set('Resume recording', 173)
+  const cleanup = observeToolbar(slot)
+  set('Resume recording', 173, true)
+  set('live', 198)
+  expect(slot.append.mock.calls[0][0].wasBusy).toBe(false)
+  cleanup()
+})
+
+it('a fast label reversal retires the interrupted copy and finishes cleanly', () => {
+  const { slot, set } = toolbar()
+  set('Record', 110)
+  const cleanup = observeToolbar(slot)
+  set('Resume recording', 173)
+  const first = slot.append.mock.calls[0][0]
+  vi.advanceTimersByTime(30)
+  set('Record', 110)
+  expect(first.remove).toHaveBeenCalledOnce()
+  vi.advanceTimersByTime(180)
+  expect(slot.append.mock.calls[1][0].remove).toHaveBeenCalledOnce()
+  expect(slot.dataset.recorderSwap).toBeUndefined()
+  cleanup()
 })
 
 it.each([false, true])('follows the recorder width through Pause, Resume, Stop and Resume recording (reduced=%s)', reduced => {
@@ -93,30 +169,25 @@ it.each([false, true])('follows the recorder width through Pause, Resume, Stop a
   const pausedMargin = px(rule('.workspace-recorder[data-paused=true]'), 'margin-inline-start')
   const pausedWidth = 198 - px(icon, 'inline-size') + px(pausedIcon, 'inline-size', px(icon, 'inline-size')) + px(pausedIcon, 'margin-inline-start')
   const widths: number[] = [], controls: number[] = []
-  const slot = part(198)
-  let current = part(198), width = 198
-  current.cloneNode = () => part(width)
-  slot.querySelector = (selector: string) => selector.includes(':not') ? current : null
-  slot.getBoundingClientRect = () => ({ width }); slot.append = vi.fn()
-  hooks.reduced = reduced
+  const { slot, set } = toolbar()
+  set('live', 198)
+  const cleanup = reduced ? undefined : observeToolbar(slot)
   for (const state of ['record', 'pause', 'resume', 'pause', 'stop', 'resume recording']) {
-    hooks.index = 0
-    useRecorderSwap({ current: slot }, state !== 'stop', '/note/sample')
     const control = state === 'stop' ? 173.40625 : state === 'pause' ? pausedWidth : 198
-    width = control + (state === 'pause' ? pausedMargin : 0)
-    current = part(control); current.cloneNode = () => part(control); slot.firstElementChild = current
-    const cleanup = hooks.effect()
+    const width = control + (state === 'pause' ? pausedMargin : 0)
+    set(state === 'stop' ? 'Resume recording' : 'live', control)
     expect(width).toBe(control) // No reserved blank space outside the recorder.
     widths.push(width); controls.push(control)
     if (state === 'stop' || state === 'resume recording') {
       if (reduced) expect(slot.dataset.recorderSwap).toBeUndefined()
       else expect(slot.style.inlineSize).toBe(`${control}px`)
     }
-    vi.advanceTimersByTime(300); cleanup?.()
+    vi.advanceTimersByTime(180)
   }
+  cleanup?.()
   expect(widths).toEqual([198, 174, 198, 174, 173.40625, 198])
   expect(controls).toEqual(widths)
   expect(slot.append).toHaveBeenCalledTimes(reduced ? 0 : 2)
-  expect(css).toContain('transition:inline-size var(--dur-surface) var(--ease-out)')
+  expect(css).toContain('transition:inline-size var(--dur-base) var(--ease-out)')
   expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\s*\{\s*\.workspace-recorder,\.recording-return-icon,\.workspace-recorder \.swap>\* \{ transition:none; \}/)
 })

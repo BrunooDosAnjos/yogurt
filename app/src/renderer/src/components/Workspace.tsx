@@ -40,7 +40,7 @@ export function Workspace({ agendaJump, makeRoomForAgenda, calendarRevision, rou
   // Starting or restoring a recording must leave Pause, Mic and Stop immediately usable.
   const guard = useSwapGuard(!!recording, !recording, route)
   const actions = useRef<HTMLDivElement>(null)
-  useRecorderSwap(actions, !!recording, route)
+  useRecorderSwap(actions)
   useLayoutEffect(() => {
     if (!recorder.stopped || recorder.stopped.pointer) return
     const frame = requestAnimationFrame(() => actions.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true }))
