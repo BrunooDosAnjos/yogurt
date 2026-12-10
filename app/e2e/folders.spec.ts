@@ -134,7 +134,7 @@ test('a folder is made in the sidebar, opens empty, and is renamed in place and 
     await expect(page.getByText('Folders and folders are being built.')).toHaveCount(0)
     await newFolder(page, 'Acme')
     await expect(page.getByTestId('folder-empty')).toBeVisible()
-    await expect(page.getByTestId('workspace-heading')).toHaveText('Acme')
+    await expect(page.getByTestId('folder-title')).toHaveText('Acme')
     await expect(folder(page, 'Acme').getByTestId('sidebar-folder-open')).toHaveAttribute('aria-current', 'page')
 
     await page.getByTestId('folder-title').getByRole('button').click()
@@ -505,7 +505,7 @@ test('a meeting row dragged onto a folder goes into it; ⌘K on a folder page lo
     await page.getByTestId('nav-home').click()
     await page.keyboard.press('Meta+k')
     await expect(page.getByTestId('search-scope')).toHaveCount(0)
-    await expect(page.getByTestId('search-result')).toHaveCount(3)
+    await expect(page.getByTestId('search-result')).toHaveCount(2)
     // The fourth meeting is outside the recent preview, but still searchable without a folder scope.
     await page.getByTestId('search-input').fill('design crit')
     await expect(page.getByTestId('search-result')).toHaveCount(1)

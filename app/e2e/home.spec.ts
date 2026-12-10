@@ -252,7 +252,7 @@ for (const state of ['default', 'live', 'resume'] as const) test(`Home keeps the
       await expect(button).toHaveText(expected)
       await expect(button).toHaveAccessibleName(expected)
       await expect(button).toHaveAttribute('title', expected)
-      if (state === 'live') expect(await button.locator('.recording-label').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+      if (state === 'live') expect(await button.locator('.recording-label-text:not(.recording-label-leaving)').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
       for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
         await page.screenshot({ path: testInfo.outputPath(`home-record-${state}-agenda-${agenda}-${theme}.png`) })
@@ -399,8 +399,8 @@ test('the Meetings title and first row stay in place when the sidebar peeks', as
     await expect(row).toBeVisible()
     await expect(page.locator('.library-load')).toHaveAttribute('data-loading-phase', 'ready')
 
-    // At 900px pinning also takes the content pane across its 700px breakpoint.
-    for (const [colorScheme, width] of [['light', 1440], ['dark', 900]] as const) {
+    // With the 270px calendar, pinning at 1170px crosses the page's 700px breakpoint.
+    for (const [colorScheme, width] of [['light', 1440], ['dark', 1170], ['dark', 900]] as const) {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
       await expect(search).toBeHidden()
@@ -411,7 +411,7 @@ test('the Meetings title and first row stay in place when the sidebar peeks', as
       // Pinning changes the list width but preserves both vertical positions.
       expect(collapsed.map(box => box!.y)).toEqual(pinned.map(box => box!.y))
 
-      await page.mouse.move(12, 200)
+      await page.mouse.move(2, 200)
       await expect(workspace).toHaveAttribute('data-peeking', 'true')
       await expect(search).toBeVisible()
       expect(await boxes()).toEqual(collapsed)

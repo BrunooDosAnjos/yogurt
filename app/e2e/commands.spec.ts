@@ -52,14 +52,18 @@ for (const theme of ['light', 'dark'] as const) {
         await page.screenshot({ clip, animations: 'disabled', path: testInfo.outputPath(`palette-${state}-${theme}.png`) })
       }
       await expect(input).toHaveAttribute('placeholder', 'Ask, search, or open a meeting…')
-      await expect(options).toHaveCount(4)
+      await expect(options).toHaveCount(3)
+      await expect(results.getByTestId('search-result')).toHaveCount(2)
       await expect(results.getByTestId('command-settings')).toBeVisible()
       await expect(results.locator('.command-section')).toHaveText(['Recent meetings', 'Go to'])
       await capture('empty')
       await input.fill('Launch planning')
       const meeting = results.getByTestId('search-result')
       await expect(meeting).toHaveCount(1)
-      await expect(meeting).toContainText('Bo Park')
+      await expect(meeting.getByTestId('search-result-title')).toHaveText('Launch planning')
+      await expect(meeting.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}T/)
+      await expect(meeting.locator('time')).toHaveAttribute('title', / · /)
+      await expect(meeting).not.toContainText('Bo Park')
       await expect(meeting.locator('svg, .search-meeting-dot')).toHaveCount(0)
       await expect(meeting.locator('.sr-only')).toHaveText('Product')
       await expect(meeting).toHaveAccessibleDescription('')
@@ -172,6 +176,11 @@ test('a future date command opens Meetings on that agenda day and its week', asy
     await expect(agenda.getByRole('button', { name: 'Saturday, November 11', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await openFromCorner(page, 'nav-trash')
     await page.getByTestId('nav-home').click()
+    await expect(page.getByRole('button', { name: 'Hide Agenda' })).toBeVisible()
+    await expect(agenda.getByRole('button', { name: 'Saturday, November 11', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    // A date jump persists across pages without changing the saved hidden preference.
+    await page.reload()
+    await expect(page.getByTestId('home')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Show Agenda' })).toBeVisible()
   } finally { await app.close() }
 })
@@ -352,7 +361,7 @@ test('command ranking controls visible order, selection and Enter alongside matc
       if (query) await expect(options.last()).toHaveAttribute('id', 'command-all-meetings')
       await expect(results.locator('[aria-selected="true"]')).toHaveAttribute('id', expected)
       await expect(input).toHaveAttribute('aria-activedescendant', expected)
-      await expect(results.locator('[aria-selected="true"] kbd')).toBeVisible()
+      await expect(results.locator('[aria-selected="true"] .search-return, [aria-selected="true"] .search-shortcut')).toBeVisible()
       await expect(page.getByTestId('search-result')).toHaveCount(1)
     }
     // Commands, folders and meetings retain a single keyboard order across the fixed and scrolling sections.
@@ -526,7 +535,8 @@ test('people filters recognize exact identities and require a choice for partial
       await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(0, 0))
       await page.keyboard.press('Backspace')
       await expect(page.getByTestId('search-person-filter')).toHaveCount(0)
-      await expect(page.getByTestId('search-result')).toHaveCount(3)
+      await expect(input).toHaveValue('')
+      await expect(page.getByTestId('search-result')).toHaveCount(2)
     }
   } finally { await app.close() }
 })
@@ -604,7 +614,7 @@ test('typing keeps the input anchored and replaces meeting and command results t
     await page.keyboard.press('Meta+k')
     const palette = page.getByTestId('search')
     const input = page.getByTestId('search-input')
-    await expect(palette.getByTestId('search-result')).toHaveCount(3)
+    await expect(palette.getByTestId('search-result')).toHaveCount(2)
     // Measure typing after the opening scale transition, which intentionally moves the input.
     await expect(palette).toHaveCSS('transform', 'none')
     await page.evaluate(() => {
@@ -621,7 +631,7 @@ test('typing keeps the input anchored and replaces meeting and command results t
     await input.fill('sett')
     // While the delayed search is pending, retain one coherent result set instead of clearing its rows.
     await page.waitForTimeout(250)
-    await expect(palette.getByTestId('search-result')).toHaveCount(3)
+    await expect(palette.getByTestId('search-result')).toHaveCount(2)
     await expect(palette.getByTestId('command-settings')).toHaveAttribute('aria-selected', 'false')
     await expect(palette.getByTestId('command-all-meetings')).toHaveCount(0)
     await expect(palette.getByTestId('search-result')).toHaveCount(0)

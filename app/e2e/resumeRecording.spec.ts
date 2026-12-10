@@ -31,6 +31,9 @@ test('Stop summarizing preserves a saved rewrite and the header label stays stil
     const headerPositions = () => page.locator('[data-testid="note-metadata"] button, [data-testid="share-button"]').evaluateAll(buttons =>
       buttons.map(button => { const { x, y } = button.getBoundingClientRect(); return [x, y] }))
     await expect(page.getByTestId('note-folders')).toBeVisible()
+    await expect(page.locator('#workspace-note-actions')).not.toHaveAttribute('data-toolbar-swap')
+    await expect(page.getByTestId('note-topbar')).toHaveCSS('transform', 'none')
+    await expect(page.locator('#workspace-actions')).not.toHaveAttribute('data-label-swap')
     const positions = await headerPositions()
     await page.evaluate(id => window.yogurt.notes.writeAgain(id), id)
     const button = page.getByTestId('summary-stop')
