@@ -83,9 +83,10 @@ it('never delays incoming live glyphs while the recorder makes room', () => {
 })
 
 function toolbar() {
-  let current: any, update!: () => void
-  const notes = { querySelector: () => null, dataset: {} }
-  const header = { dataset: { note: 'false' }, querySelector: (selector: string) => selector === '#workspace-note-actions' ? notes : null }
+  let current: any, group: any, update!: () => void
+  const notes = Object.assign(new EventTarget(), part(0))
+  notes.querySelector = (selector: string) => selector.includes(':scope>') ? group : null
+  const header = { dataset: { note: 'false' }, computed: { columnGap: '12px', direction: 'ltr' }, querySelector: (selector: string) => selector === '#workspace-note-actions' ? notes : null }
   const slot = part(0)
   const widthsRead: string[] = []
   slot.parentElement = header; slot.append = vi.fn()
@@ -105,8 +106,32 @@ function toolbar() {
     }
     update?.()
   }
-  return { slot, set, observer, widthsRead }
+  const showNote = () => {
+    group = part(96); group.cloneNode = () => part(96); notes.children = [group]
+    update()
+    return group
+  }
+  return { slot, set, observer, widthsRead, notes, showNote }
 }
+
+it('finishes the note toolbar entrance on focus so an immediately opened keyboard menu has an unclipped anchor', () => {
+  const { slot, set, notes, showNote } = toolbar()
+  set('Record')
+  const cleanup = observeToolbar(slot)
+  const group = showNote()
+  expect(notes.dataset.toolbarSwap).toBe('true')
+  const animation = group.animate.mock.results[0].value
+  expect(animation.cancel).not.toHaveBeenCalled()
+  notes.dispatchEvent(new Event('focusin'))
+  expect(notes.dataset.toolbarSwap).toBeUndefined()
+  expect(animation.cancel).toHaveBeenCalledOnce()
+  expect(notes.style.removeProperty).toHaveBeenCalledWith('inline-size')
+  expect(group.remove).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(180)
+  cleanup()
+  notes.dispatchEvent(new Event('focusin'))
+  expect(animation.cancel).toHaveBeenCalledOnce()
+})
 
 it('starts only on a changed populated toolbar, not first paint, delayed portal mounting or elapsed ticks', () => {
   const { slot, set, observer, widthsRead } = toolbar()

@@ -171,8 +171,11 @@ export function observeToolbar(slot: HTMLElement) {
   observer.observe(header, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-note', 'data-paused'] })
   const resize = new ResizeObserver(remember)
   resize.observe(slot)
+  // A focused control must be fully exposed before its popup tries to take focus.
+  const focus = () => { stopNotes?.(); stopNotes = undefined }
+  notes.addEventListener('focusin', focus)
   update()
-  return () => { observer.disconnect(); resize.disconnect(); cancelAnimationFrame(frame); stopRecorder?.(); stopNotes?.() }
+  return () => { observer.disconnect(); resize.disconnect(); notes.removeEventListener('focusin', focus); cancelAnimationFrame(frame); stopRecorder?.(); stopNotes?.() }
 }
 
 export function useRecorderSwap(slot: RefObject<HTMLDivElement | null>) {
