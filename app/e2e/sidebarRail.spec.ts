@@ -33,7 +33,7 @@ test('the hidden sidebar peeks over a full-width page and keeps folder actions a
     await toggle.hover()
     await expect(page.getByRole('tooltip')).toHaveText('Show sidebar (⌃⌘S)')
     await expect(panel).toBeVisible()
-    await expect(panel).toHaveCSS('pointer-events', 'auto')
+    await expect(panel.getByTestId('search-open')).toHaveCSS('pointer-events', 'auto')
     // Pause beyond the old 80ms deadline in the strip above the panel, outside the 124px window bar.
     await page.mouse.move(190, 47, { steps: 5 })
     await page.waitForTimeout(180)
