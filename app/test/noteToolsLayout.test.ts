@@ -36,12 +36,15 @@ it('keeps separate language and search hit targets when two side panels leave a 
 
 it('reveals transcript search inside its final bounds without translating a hidden field past the page edge', () => {
   const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
-  const field = css.match(/\.transcript-find-clip \{[^}]*\}/g)!.find(rule => rule.includes('position:absolute'))!
-  expect(field).toContain('clip-path:inset(0 0 0 calc(100% - 32px))')
-  expect(field).toContain('transition:clip-path var(--dur-micro) var(--ease-out)')
-  expect(field).not.toContain('transform:')
+  const clip = css.match(/\.transcript-find-clip \{[^}]*\}/g)!.find(rule => rule.includes('position:absolute'))!
+  expect(clip).toContain('clip-path:inset(0 0 0 calc(100% - 32px))')
+  expect(clip).toContain('transition:clip-path var(--dur-micro) var(--ease-out),opacity var(--dur-micro) var(--ease-out);')
+  expect(clip).not.toContain('transform:')
+  const field = css.match(/^\.transcript-search-field \{[^}]*\}/m)![0]
+  expect(field).not.toMatch(/transform:|transition[^:]*:/)
+  expect(css).toContain('--dur-base: 180ms;')
   expect(css).toContain('.transcript-find:dir(rtl) .transcript-find-clip { clip-path:inset(0 calc(100% - 32px) 0 0); }')
-  expect(css).toContain('.transcript-find[data-open=true] .transcript-find-clip { opacity:1;pointer-events:auto;clip-path:inset(0);')
+  expect(css).toContain('.transcript-find[data-open=true] .transcript-find-clip { opacity:1;pointer-events:auto;clip-path:inset(0);transition-duration:var(--dur-base); }')
 })
 
 it('disables only horizontal overscroll on the root and every main page scroll surface', () => {
