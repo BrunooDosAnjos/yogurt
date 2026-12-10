@@ -558,16 +558,17 @@ html.widget, html.dictation, .widget-pill[data-illustration] { --pill:#232326;--
 .search-input-highlight { position:absolute;inset:0;overflow:hidden;white-space:pre;pointer-events:none;color:transparent; }
 .search-input-highlight>span { display:inline-block;min-width:100%; }
 .search-input-highlight mark { padding:0;border-radius:4px;background:var(--accent-soft);color:transparent; }
-.search-filters { display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px;padding-inline-start:30px; }
+.search-filters { display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px; }
 .search-filter { display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:26px;padding:2px 3px 2px 8px;border-radius:7px;background:var(--card);color:var(--written);font-size:var(--text-xs); }
 .search-filter>svg,.search-filter>button { flex:none; }
 .search-filter>button { display:grid;place-items:center;width:22px;height:22px;border-radius:4px;color:var(--muted); }
 .search-filter>button:hover { color:var(--ink);background:var(--control-hover); }
 .search-filter>button:focus-visible { outline:2px solid var(--focus);outline-offset:2px; }
-.command-section { padding:20px 10px 6px;padding-inline-start:40px;font-size:12px;line-height:18px;font-weight:500;color:var(--muted); }
+.command-section { padding:20px 10px 6px;font-size:12px;line-height:18px;font-weight:500;color:var(--muted); }
 .search-results>ul:first-child>.command-section:first-child,.search-results>ul:first-child>li:first-child>.command-section { padding-top:12px; }
 .search-results>ul:first-child:empty+ul>.command-section:first-child,.search-results>ul:first-child:empty+ul>li:first-child>.command-section { padding-top:12px; }
-.menu-entry.search-panel .workspace-menu-row { position:relative;min-height:36px;padding:4px 10px;padding-inline-start:40px;border-radius:6px;font-size:14px;line-height:18px;cursor:default; }
+.menu-entry.search-panel .workspace-menu-row { position:relative;min-height:36px;padding:4px 10px;border-radius:6px;font-size:14px;line-height:18px;cursor:default; }
+.menu-entry.search-panel .command-row:has(>.folder-glyph,>svg) { padding-inline-start:40px; }
 .search-panel .command-row>.folder-glyph,.search-all .command-row>svg { position:absolute;inset-inline-start:10px; }
 .command-label,.search-meeting-title,.search-snippet,.search-metadata { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .command-label { min-width:0;flex:1; }
