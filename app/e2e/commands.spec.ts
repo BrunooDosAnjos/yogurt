@@ -1,5 +1,4 @@
 import { openFromCorner } from './cornerNavigation'
-import { ICON_STROKE_WIDTH } from '../src/renderer/src/components/Icons'
 import { _electron as electron, expect, test } from '@playwright/test'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -41,8 +40,8 @@ for (const theme of ['light', 'dark'] as const) {
       const emptyInputWidth = await input.evaluate(el => el.clientWidth)
       const capture = async (state: string) => {
         await expect(results).toHaveAttribute('aria-busy', 'false')
-        await expect(options.locator('kbd')).toHaveCount(1)
-        await expect(palette.locator('.search-header svg:not(.search-filters svg)')).toHaveCount(0)
+        await expect(options.locator('.search-return, .search-shortcut, .search-group-hint')).toHaveCount(1)
+        await expect(palette.locator('.search-header svg:not(.search-filters svg)')).toHaveCount(1)
         expect(await input.evaluate(el => el.clientWidth)).toBe(emptyInputWidth)
         const clip = await palette.evaluate(el => {
           const { x, y, width, height } = el.getBoundingClientRect()
@@ -61,7 +60,8 @@ for (const theme of ['light', 'dark'] as const) {
       const meeting = results.getByTestId('search-result')
       await expect(meeting).toHaveCount(1)
       await expect(meeting).toContainText('Bo Park')
-      await expect(meeting.locator('[data-folder-color=teal]')).toBeVisible()
+      await expect(meeting.locator('svg, .search-meeting-dot')).toHaveCount(0)
+      await expect(meeting.locator('.sr-only')).toHaveText('Product')
       await expect(meeting).toHaveAccessibleDescription('')
       await expect(palette.getByTestId('search-preview')).toHaveCount(0)
       await capture('meeting')
@@ -202,7 +202,7 @@ test('the sidebar shortcut, native View menu, command palette and shortcut refer
     await page.getByTestId('search-input').fill('sidebar')
     const command = page.getByTestId('command-sidebar')
     await expect(command).toContainText('Hide Sidebar')
-    await expect(command.locator('.search-shortcut')).toHaveText('⌃⌘S')
+    await expect(command.locator('.search-shortcut > .sr-only')).toHaveText('⌃⌘S')
     await command.click()
     await expect(page.getByTestId('search')).toHaveCount(0)
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -242,7 +242,7 @@ test('page shortcuts are taught in the palette, work there, and respect modal ed
       await page.getByTestId('search-input').fill(id)
       const command = page.getByTestId(`command-${id}`)
       await command.hover()
-      await expect(command.locator('.search-shortcut')).toHaveText(shortcut)
+      await expect(command.locator('.search-shortcut > .sr-only')).toHaveText(shortcut)
       expect((await command.locator('.search-shortcut').boundingBox())!.x).toBeGreaterThan((await command.locator('.command-label').boundingBox())!.x)
       await page.keyboard.press(key)
       await expect(page.getByTestId('search')).toHaveCount(0)
@@ -461,8 +461,8 @@ test('selection updates the shortcut and footer, and the secondary shortcut send
     await input.fill('settings')
     const settings = page.getByTestId('command-settings')
     await expect(settings).toHaveAttribute('aria-selected', 'true')
-    await expect(settings.locator('.search-shortcut')).toHaveText('⌘,')
-    await expect(settings.locator('svg')).toHaveAttribute('stroke-width', String(ICON_STROKE_WIDTH))
+    await expect(settings.locator('.search-shortcut > .sr-only')).toHaveText('⌘,')
+    await expect(settings.locator('svg')).toHaveCount(0)
     await expect(page.getByTestId('search-primary-hint')).toHaveText('↵Go to')
     await expect(page.getByTestId('search-secondary-hint')).toContainText('Ask')
     await page.keyboard.press('ArrowDown')

@@ -1,4 +1,4 @@
-import { CalendarDays, Check, ICON_STROKE_WIDTH } from '../src/renderer/src/components/Icons'
+import { Check, ICON_STROKE_WIDTH } from '../src/renderer/src/components/Icons'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { App } from '../src/renderer/src/App'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -732,7 +732,7 @@ it.each([
   expect(find(tree, 'search-date').props.children[1].props.title).toContain(String(filterYear))
   const row = find(tree, 'command-agenda-date')
   expect(row.props['aria-selected']).toBe(true)
-  expect(row.props.children[0].type).toBe(CalendarDays)
+  expect(renderToStaticMarkup(row)).not.toContain('<svg')
   expect(row.props.children[1].props.children[0]).toBe('Go to ' + target.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))
   find(tree, 'search').props.onKeyDown({ key: 'Enter', nativeEvent: {}, preventDefault() {} })
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith('', target.getTime())
@@ -1118,6 +1118,7 @@ it('carries a resolved person, folder, date and the remaining words from the las
   await vi.runAllTimersAsync()
   const markup = renderToStaticMarkup(find(draw(), 'search-results'))
   expect(markup.match(/data-testid="search-result"/g)).toHaveLength(5)
+  expect(renderToStaticMarkup(find(draw(), 'command-all-meetings'))).not.toContain('<svg')
   expect(find(draw(), 'command-all-meetings').props.children[1].props.children[0]).toBe("Search all meetings for '" + query + "'")
   const press = (key: string) => find(draw(), 'search').props.onKeyDown({ key, nativeEvent: {}, preventDefault() {} })
   for (let n = 0; n < 5; n++) press('ArrowDown')
@@ -1220,7 +1221,7 @@ it('ignores an older page after editing the full search and opens the current ma
   expect(open).toHaveBeenCalledExactlyOnceWith('m1')
 })
 
-it('keeps row glyphs stable across keyboard selection', async () => {
+it('keeps only saved folder glyphs inline in results across keyboard selection', async () => {
   vi.useFakeTimers()
   vi.stubGlobal('document', { activeElement: null })
   vi.stubGlobal('HTMLButtonElement', class {})
@@ -1240,19 +1241,22 @@ it('keeps row glyphs stable across keyboard selection', async () => {
   vi.mocked(useEffect).mock.calls[2][0]()
   await Promise.resolve()
   const icons = new Map<string, unknown>()
+  const options = new Set<string>()
   const inspect = (node: ReactNode) => {
     if (Array.isArray(node)) { node.forEach(inspect); return }
     if (!node || typeof node !== 'object' || !('props' in node)) return
     const { props } = node as ReactElement<any>
     if (props.role === 'option') {
+      options.add(props.id)
       const icon = props.children[0]
-      if (icons.has(props.id)) expect(icon.type).toBe(icons.get(props.id))
-      icons.set(props.id, icon.type)
-      if (props.id === 'search-m1') expect(icon.props.className).toBe('search-meeting-dot')
-      else if (icon.props.appearance) expect(icon.props.appearance).toBe(folders[0])
-      else {
-        expect(icon.props).toMatchObject({ size: 16, 'aria-hidden': 'true' })
+      if (props.id === 'command-folder-f1') {
+        if (icons.has(props.id)) expect(icon.type).toBe(icons.get(props.id))
+        icons.set(props.id, icon.type)
+        expect(icon.props.appearance).toBe(folders[0])
         expect(renderToStaticMarkup(icon)).toContain(`stroke-width="${ICON_STROKE_WIDTH}"`)
+      } else {
+        expect(renderToStaticMarkup(node)).not.toContain('<svg')
+        expect(renderToStaticMarkup(node)).not.toContain('search-meeting-dot')
       }
     }
     inspect(props.children)
@@ -1264,12 +1268,65 @@ it('keeps row glyphs stable across keyboard selection', async () => {
     await vi.runAllTimersAsync()
     const tree = render()
     inspect(tree)
+    expect(find(tree, 'search-field-icon').props).toMatchObject({ size: 20, strokeWidth: 1.5, 'aria-hidden': 'true' })
     if (query === 'Sample attendee') expect(find(tree, 'search-person-filter')).toBeDefined()
     if (query === 'November 11, 2028') expect(find(tree, 'search-date')).toBeDefined()
     find(tree, 'search').props.onKeyDown({ key: 'ArrowDown', nativeEvent: {}, preventDefault() {} })
     inspect(render())
   }
-  expect([...icons.keys()]).toEqual(expect.arrayContaining(['search-m1', 'search-ask', 'command-agenda-date', 'command-folder-f1', 'command-theme-light', 'search-person-email%3Aparticipant%40example.test']))
+  expect([...icons.keys()]).toEqual(['command-folder-f1'])
+  expect([...options]).toEqual(expect.arrayContaining(['search-m1', 'command-folder-f1', 'command-all-meetings', 'search-person-email%3Aparticipant%40example.test']))
+})
+
+it.each([
+  { os: 'darwin', shortcut: '⌃⌘S', caps: ['⌃', '⌘', 'S'], ask: '⌘↵' },
+  { os: 'win32', shortcut: 'Ctrl+Shift+S', caps: ['Ctrl', 'Shift', 'S'], ask: 'Ctrl+↵' },
+  { os: 'linux', shortcut: 'Ctrl+Shift+S', caps: ['Ctrl', 'Shift', 'S'], ask: 'Ctrl+↵' },
+])('splits shortcut caps while preserving accessible text and footer actions on $os', async ({ os, shortcut, caps, ask }) => {
+  vi.useFakeTimers()
+  vi.stubGlobal('document', { activeElement: null })
+  const query = 'sidebar', askQuestion = vi.fn().mockResolvedValue(true), onShortcuts = vi.fn()
+  vi.stubGlobal('window', { yogurt: { os, search: { query: async () => [] },
+    conversations: { current: async () => 'sample-chat', ask: askQuestion, draft: async () => {} },
+  } })
+  const draw = renderer(() => Search({ initial: { query }, onSearchAll() {}, onOpen() {}, onNavigate() {},
+    onSettingsChange() {}, onShortcuts, onClose() {}, sidebarCollapsed: false, onToggleSidebar() {} }))
+  draw(); vi.mocked(useEffect).mock.calls.find(([, deps]) => deps?.length === 7)![0]()
+  await vi.runAllTimersAsync()
+  const tree = draw(), row = find(tree, 'command-sidebar')
+  const markup = renderToStaticMarkup(row)
+  expect(markup).toContain(`<span class="sr-only">${shortcut}</span>`)
+  expect(markup).toContain('<span class="search-keys" aria-hidden="true">')
+  expect([...markup.matchAll(/<kbd[^>]*>([^<]+)<\/kbd>/g)].map(match => match[1])).toEqual(caps)
+  expect(row.props['aria-selected']).toBe(true)
+  expect(find(tree, 'search-input').props['aria-activedescendant']).toBe('command-sidebar')
+  const footer = renderToStaticMarkup(find(tree, 'search-footer'))
+  expect(footer).toContain('↵</kbd>Select')
+  expect(footer).toContain('esc</kbd>Close')
+  expect(footer).toContain(`<span class="sr-only">${ask}</span>`)
+  expect(find(tree, 'search-shortcuts').props['aria-label']).toBe('Keyboard shortcuts')
+  find(tree, 'search-shortcuts').props.onClick()
+  expect(onShortcuts).toHaveBeenCalledOnce()
+  await find(tree, 'search-secondary-hint').props.onClick()
+  expect(askQuestion).toHaveBeenCalledExactlyOnceWith('sample-chat', query)
+})
+
+it('keeps section labels out of the option list and preserves the empty palette footer', () => {
+  vi.stubGlobal('document', { activeElement: null })
+  vi.stubGlobal('window', { yogurt: {} })
+  const recent = [{ meetingId: 'sample', title: 'A long result title '.repeat(20), startedAt: 1, parts: [], attendees: [], preview: '' }]
+  const tree = renderer(() => Search({ recent, onSearchAll() {}, onOpen() {}, onNavigate() {}, onSettingsChange() {},
+    onShortcuts() {}, onClose() {}, sidebarCollapsed: false }))()
+  const markup = renderToStaticMarkup(find(tree, 'search-results'))
+  expect([...markup.matchAll(/class="command-section">([^<]+)</g)].map(match => match[1])).toEqual(['Recent meetings', 'Go to'])
+  expect(markup.match(/role="option"/g)).toHaveLength(2)
+  expect(markup).toContain(recent[0].title)
+  expect(markup).toContain('class="search-meeting-title"')
+  const footer = renderToStaticMarkup(find(tree, 'search-footer'))
+  expect(footer).toContain('↵</kbd>Open note')
+  expect(footer).toContain('↑↓</kbd>Navigate')
+  expect(footer).toContain('esc</kbd>Close')
+  expect(find(tree, 'search-input').props).toMatchObject({ role: 'combobox', 'aria-label': 'Search', 'aria-controls': 'search-results' })
 })
 
 it.each(['/chat', '/chat/saved'])('focuses Ask without a conversation lookup or navigation on %s', async route => {
