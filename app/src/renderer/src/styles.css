@@ -170,7 +170,8 @@ html.dictation #root { display:grid;grid-template-columns:minmax(0,1fr);place-it
 /* the bars are there from the pill's first frame, at rest while the start sound plays (the meter ignores it) */
 .dictation-capsule:not([data-state=listening],[data-state=starting]) .dictation-meter > * { transition:opacity var(--default-transition-duration) linear; }
 .dictation-capsule:not([data-state=listening],[data-state=starting]) .recording-wave { opacity:0; }
-@starting-style { .dictation-meter [data-icon=LoaderCircle] { opacity:0; } }
+/* the spinner fades in over the bars it takes over from; a pill whose speech model loads has it from its first frame */
+@starting-style { .dictation-meter:has(.recording-wave) [data-icon=LoaderCircle] { opacity:0; } }
 .settings-row.dictation-permission { flex-flow:column nowrap;align-items:stretch;gap:10px; }
 .dictation-permission .settings-row-copy { flex:none; }
 .dictation-permission-actions { display:flex;align-items:center;gap:14px; }

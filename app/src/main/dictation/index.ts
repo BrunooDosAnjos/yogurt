@@ -38,8 +38,11 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
   let taken = false
   let latest: DictationView | undefined
   let listening = false
-  /** the start sound is still playing: the pill says it's listening (or loading) once it's over, so nobody talks over it */
+  /** the start sound is still playing: the pill says it's listening once it's over, so nobody talks over it */
   let cueing = false
+  /** Meanwhile a pill that would listen shows its bars at rest (starting); one whose speech model is loading shows the
+   * spinner from its first frame, never bars, then the spinner, then bars (12-09). */
+  const onCue = (view: DictationView): DictationView => cueing && view.state === 'listening' ? { state: 'starting' } : view
   let micRequest: AbortSignal | undefined
   let cue: AbortController | undefined
   let quiet = Promise.resolve()
@@ -112,15 +115,14 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
     },
     show() {
       const w = pill()
-      // Resting bars until the start sound is over (send), whatever the pill said last. The sound waits for its first
-      // frame: played at once, it was over before the pill was seen (12-09).
+      // What it shows until the start sound is over comes next, from send (onCue), whatever the pill said last. The sound
+      // waits for its first frame: played at once, it was over before the pill was seen (12-09).
       cueing = true
       painted() // the last press's wait, if its frame never came: that sound was called off
       onScreen = new Promise(resolve => {
         const cap = setTimeout(resolve, FIRST_FRAME_CAP_MS)
         painted = () => { clearTimeout(cap); resolve() }
       })
-      send('dictation:view', { state: 'starting' })
       // the screen the person is working on (the mouse is there), a little above the bottom
       workArea = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
       fit(W, H)
@@ -173,7 +175,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
       }
       latest = view
       if (view.state !== 'listening' && view.state !== 'loading') cueing = false
-      if (!cueing) send('dictation:view', view)
+      send('dictation:view', onCue(view))
     },
     save(text, ms) { history.add(text, ms); toSettingsWindows('dictation:history-changed') },
   })
@@ -292,8 +294,7 @@ export function hookDictation(d: { settingsFile: string; profile: string; englis
   })
   ipcMain.on('dictation:ready', (event) => {
     if (event.sender !== win?.webContents) return
-    if (cueing) send('dictation:view', { state: 'starting' })
-    else if (latest) send('dictation:view', latest)
+    if (latest) send('dictation:view', onCue(latest))
     if (listening) send('dictation:listen')
   })
   ipcMain.on('dictation:painted', (event) => { if (event.sender === win?.webContents) painted() })

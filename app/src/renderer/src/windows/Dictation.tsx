@@ -31,9 +31,10 @@ async function openMic(signal: AbortSignal): Promise<void> {
 export function Dictation() {
   const [view, setView] = useState<DictationView>({ state: 'hidden' })
   useEffect(() => window.yogurt.dictation.onView(setView), [])
-  // the start sound waits for the pill to be on screen: the frame that draws it, then the next, after it went out
+  // the start sound waits for the pill to be on screen (its bars, or the spinner while the speech model loads): the frame
+  // that draws it, then the next, after it went out
   useLayoutEffect(() => {
-    if (view.state !== 'starting') return
+    if (view.state !== 'starting' && view.state !== 'loading') return
     let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => window.yogurt.dictation.painted()) })
     return () => cancelAnimationFrame(frame)
   }, [view])

@@ -34,6 +34,15 @@ it('shows its bars at rest from the first frame while the start sound plays, the
   expect(leftOut('.dictation-meter > * { transition:opacity')).toEqual(['listening', 'starting'])
 })
 
+// a cold speech model: the spinner from the pill's first frame, not resting bars first, nor a fade in from nothing (12-09)
+it('shows only the spinner while the speech model loads, at once: it fades in only over the bars it takes over from', () => {
+  const html = pill({ state: 'loading' })
+  expect(html).toContain('data-testid="dictation-loading"')
+  expect(html).not.toContain('dictation-wave')
+  expect(html).toContain('aria-label="Loading…"')
+  expect(css).toContain('@starting-style { .dictation-meter:has(.recording-wave) [data-icon=LoaderCircle] { opacity:0; } }')
+})
+
 it('cross-fades the live meter to the reduced-motion-aware setup spinner through delivery', () => {
   for (const state of ['finishing', 'pasting'] as const) {
     const html = pill({ state })

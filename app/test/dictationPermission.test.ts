@@ -129,12 +129,12 @@ it('learns one physical Fn tap, toggles on two taps, supports holds, and persist
   reopened.stop()
 })
 
-function soundFixture() {
+function soundFixture(warm?: () => Promise<void> | undefined) {
   const dir = mkdtempSync(join(tmpdir(), 'dictation-sounds-'))
   const settingsFile = join(dir, 'settings.json')
   writeFileSync(settingsFile, JSON.stringify({ dictation: { on: true, shortcut: 'F8' } }))
   const read = vi.fn(async (_samples: Float32Array) => 'fixture')
-  const deps = { profile: dir, settingsFile, words: () => [], read, canPaste: async () => true, allowPaste: async () => {} }
+  const deps = { profile: dir, settingsFile, words: () => [], read, canPaste: async () => true, allowPaste: async () => {}, warm }
   const service = hookDictation(deps)
   const call = (key: string, sender: object, ...args: unknown[]) => ipc.handlers.get('dictation:' + key)!({ sender }, ...args)
   const press = () => ipc.keys.get('F8')!()
@@ -266,6 +266,38 @@ it('puts the pill on screen first and plays the start sound once it is painted, 
   await vi.advanceTimersByTimeAsync(1)
   expect(ipc.sound.mock.calls.map(([cue]) => cue)).toEqual(['start', 'done', 'start'])
   service.stop()
+})
+
+// a cold speech model: resting bars for the start sound, then the spinner, then the bars again (12-09)
+it('shows the spinner from the first frame while the speech model loads, and plays the start sound once that is painted', async () => {
+  const views = () => ipc.send.mock.calls.filter(([channel]) => channel === 'dictation:view').map(([, view]) => view.state)
+  let loaded!: () => void
+  const { service, call, press } = soundFixture(() => new Promise<void>(resolve => { loaded = resolve }))
+  let over!: () => void
+  ipc.sound.mockImplementationOnce(() => new Promise(resolve => { over = resolve }))
+  ipc.show.mockImplementationOnce(() => {}) // its first frame hasn't come yet
+  press(); await vi.advanceTimersByTimeAsync(0)
+  expect(views()).toEqual(['loading'])
+  expect(ipc.sound).not.toHaveBeenCalled()
+  call('painted', contents); await vi.advanceTimersByTimeAsync(0)
+  expect(ipc.sound).toHaveBeenCalledOnce()
+  call('ready', contents) // a page loading meanwhile shows the spinner too
+  over(); await vi.advanceTimersByTimeAsync(0)
+  expect(views()).toEqual(['loading', 'loading', 'loading'])
+  loaded(); await vi.advanceTimersByTimeAsync(0)
+  expect(views()).toEqual(['loading', 'loading', 'loading', 'listening'])
+  service.stop()
+
+  // loaded while the start sound still plays: resting bars until it is over, then listening
+  ipc.send.mockClear()
+  const quick = soundFixture(() => new Promise<void>(resolve => { loaded = resolve }))
+  ipc.sound.mockImplementationOnce(() => new Promise(resolve => { over = resolve }))
+  quick.press(); await vi.advanceTimersByTimeAsync(0)
+  loaded(); await vi.advanceTimersByTimeAsync(0)
+  expect(views()).toEqual(['loading', 'starting'])
+  over(); await vi.advanceTimersByTimeAsync(0)
+  expect(views()).toEqual(['loading', 'starting', 'listening'])
+  quick.service.stop()
 })
 
 it('a sleep or a screen lock ends a dictation that is listening', async () => {
