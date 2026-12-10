@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 const folders = [{ id: 's1', name: 'Acme & co', createdAt: 1, count: 2, icon: 'folder' as const, color: 'default' as const }]
 function workspace(route: string, meeting?: { id: string; title: string }) {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }), innerWidth: 1200, addEventListener() {}, removeEventListener() {} })
+  vi.stubGlobal('window', { yogurt: { capabilities: { calendar: false } }, matchMedia: () => ({ matches: false }), innerWidth: 1200, addEventListener() {}, removeEventListener() {} })
   vi.stubGlobal('document', { getElementById: () => null })
   return renderToStaticMarkup(createElement(Workspace, { route, meeting, folders, go() {}, search() {}, shortcuts() {}, dismissDialogs() {}, collapsed: false, sidebarMotion: false, toggleSidebar() {}, children: null }))
 }
@@ -63,5 +63,12 @@ it('leaves the meeting title on the page while retaining both history controls',
     expect(html).not.toContain('>Meeting</span>')
     expect(html).toContain('data-testid="nav-back"')
     expect(html).toContain('data-testid="nav-forward"')
+  }
+})
+
+it('keeps the calendar controller around every workspace page, independent of the route', () => {
+  for (const route of ['', '/meetings', '/note/a', '/chat', '/chat/a', '/folder/s1', '/search', '/settings/shared', '/trash']) {
+    expect(workspace(route)).toContain('class="workspace-agenda"')
+    expect(workspace(route)).toContain('class="workspace-page"')
   }
 })

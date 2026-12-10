@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { isValidElement, type ReactElement, type ReactNode } from 'react'
-import { Home } from '../src/renderer/src/screens/Home'
+import { WorkspaceAgenda } from '../src/renderer/src/components/WorkspaceAgenda'
 
 const hooks = vi.hoisted(() => ({ values: [] as unknown[], refs: [] as { current: unknown }[], state: 0, ref: 0, effect: 0,
   effects: [] as { deps?: unknown[]; run: () => void | (() => void); cleanup?: () => void; pending: boolean }[] }))
@@ -20,6 +20,7 @@ vi.mock('react', async original => ({ ...await original<typeof import('react')>(
 vi.mock('react-dom', () => ({ createPortal: (children: unknown) => children }))
 vi.mock('../src/renderer/src/components/TrashToast', () => ({ toasts: { add: vi.fn(), close: vi.fn() } }))
 
+let page = 'Meetings'
 let tree: ReactElement<any>, jump: { at: number } | undefined, collapsed: boolean, downloading: boolean
 const download = {}
 const toolbar = { querySelector: () => downloading ? download : null }
@@ -41,7 +42,7 @@ function find(node: ReactNode, id: string): ReactElement<any> | undefined {
 }
 function render() {
   hooks.state = 0; hooks.ref = 0; hooks.effect = 0
-  tree = Home({ open() {}, openSearch() {}, content: 'Note fixture', agendaJump: jump, makeRoomForAgenda })
+  tree = WorkspaceAgenda({ open() {}, children: page, agendaJump: jump, makeRoomForAgenda })
   find(tree, 'home-agenda')!.props.ref.current = panel
   const toggle = find(tree, 'home-agenda-toggle')
   if (toggle) toggle.props.ref.current = { focus }
@@ -109,7 +110,7 @@ it('temporarily yields the left sidebar only after an explicit reopen, and resto
   unmount(); expect(restore).toHaveBeenCalledOnce()
 })
 
-it('gives an explicit Go to date the same room and restores navigation on leaving Home', () => {
+it('gives an explicit Go to date the same room and restores navigation on closing the workspace', () => {
   workspace.clientWidth = 480; render(); render()
   jump = { at: Date.now() }; render(); render()
   expect(makeRoomForAgenda).toHaveBeenCalledOnce()
@@ -138,4 +139,28 @@ it('leaves the recorder room when the existing AI download control appears', () 
   expect(tree.props['data-agenda-open']).toBe(false)
   expect(stored.get('home.agendaOpen')).toBe('true')
   expect(mutations.size).toBe(0)
+})
+
+it('keeps one open state and sidebar reservation while every page changes inside the workspace', () => {
+  workspace.clientWidth = 480; render(); render(); click()
+  for (page of ['Meeting', 'Ask', 'Ask thread', 'Folder', 'Search', 'Shared links', 'Trash']) {
+    render(); render()
+    expect(tree.props['data-agenda-open']).toBe(true)
+    expect(find(tree, 'home-agenda-toggle')!.props['aria-expanded']).toBe(true)
+    expect(makeRoomForAgenda).toHaveBeenCalledOnce()
+    expect(restore).not.toHaveBeenCalled()
+  }
+  click()
+  for (page of ['Meetings', 'Ask', 'Folder']) {
+    render(); render()
+    expect(tree.props['data-agenda-open']).toBe(false)
+    expect(stored.get('home.agendaOpen')).toBe('false')
+  }
+})
+
+it.each([false, true])('slides pointer toggles only when motion is allowed (reduced: %s)', reduced => {
+  vi.stubGlobal('window', { ...window, matchMedia: () => ({ matches: reduced }) })
+  render(); render(); click()
+  expect(tree.props['data-agenda-motion']).toBe(!reduced)
+  expect(find(tree, 'home-agenda')!.props.inert).toBe(true)
 })

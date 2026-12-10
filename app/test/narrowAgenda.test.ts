@@ -10,11 +10,11 @@ it('reserves the search button height in the Meetings header when the sidebar is
 
 it('keeps Agenda at the right in narrow windows and gives its track back when hidden', () => {
   expect(css).toContain('grid-template-columns:minmax(0,1fr) var(--agenda-track)')
-  expect(css).toMatch(/\.workspace-content:has\(>\.native-home\) \{[^}]*--agenda-track:0px/)
-  expect(css).toContain('.workspace-content:has(>.native-home[data-agenda-open=true]) { --agenda-track:var(--agenda-size); }')
+  expect(css).toMatch(/\.workspace-content:has\(>\.workspace-agenda\) \{[^}]*--agenda-track:0px/)
+  expect(css).toContain('.workspace-content:has(>.workspace-agenda[data-agenda-open=true]) { --agenda-track:var(--agenda-size); }')
   expect(css).toMatch(/\.home-agenda-panel \{[^}]*grid-column:2;grid-row:1 \/ -1/)
   expect(css).not.toMatch(/\.home-agenda-panel \{[^}]*position:absolute/)
-  expect(css).toContain('.native-home>.native-library,.home-note { grid-area:2 / 1;min-height:0;min-width:0; }')
+  expect(css).toMatch(/\.workspace-page \{[^}]*grid-area:1 \/ 1 \/ -1 \/ 2;[^}]*min-height:0;min-width:0;/)
   expect(css).not.toMatch(/(?:\.native-library|\.home-note)[^{]*\{[^}]*grid-column:1 \/ -1/)
   expect(css).not.toContain('width:calc(100% - var(--agenda-size))')
   expect(css).toMatch(/\.agenda-scroll \{[^}]*overflow-y:auto/)
@@ -32,7 +32,7 @@ it('reserves native window controls inside the grid toolbar instead of shifting 
   const toolbar = css.match(/^\.workspace-toolbar \{([^}]+)\}/m)![1]
   expect(toolbar).toContain('position:absolute')
   expect(toolbar).toContain('inset-inline:0')
-  const gridToolbar = css.match(/\.workspace-content:has\(>\.native-home\)>\.workspace-toolbar \{([^}]+)\}/)![1]
+  const gridToolbar = css.match(/\.workspace-content:has\(>\.workspace-agenda\)>\.workspace-toolbar \{([^}]+)\}/)![1]
   expect(gridToolbar).toContain('grid-area:1 / 1 / 2 / 2')
   expect(gridToolbar).not.toMatch(/position:(?:relative|static)/)
   expect(css).toContain(':root[data-chrome=overlay] .workspace-toolbar { right:var(--controls-end); }')
@@ -77,4 +77,14 @@ it('fills a normal pane with both sidebars open and caps the rows when the pane 
   // The row's hover background extends 8px past the heading at each edge.
   expect(css).toMatch(/\.native-meeting-row \{[^}]*margin-inline:-8px/)
   expect(css).toMatch(/:is\(\.native-home,\.native-folder\)>\.native-library>\* \{[^}]*inline-size:min\(100%,calc\(var\(--meeting-list-max-width\) - 16px\)\);margin-inline:auto;/)
+})
+
+it('slides the fixed calendar column with the same curve and duration as the sidebar, keeping its exit visible', () => {
+  expect(css).toContain('justify-self:end;inline-size:var(--agenda-size)')
+  expect(css).toContain('transform:translateX(100%);visibility:hidden;pointer-events:none;')
+  expect(css).toContain('.workspace-agenda:dir(rtl)[data-agenda-open=false]>.home-agenda-panel { transform:translateX(-100%); }')
+  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference)', css.indexOf('.home-agenda-panel {')))
+  expect(motion).toContain('transition:transform 200ms cubic-bezier(.22,1,.36,1),visibility 0s 200ms;')
+  expect(motion).toContain('transition:grid-template-columns 200ms cubic-bezier(.22,1,.36,1);')
+  expect(motion).toContain('transition:padding-inline-end 200ms cubic-bezier(.22,1,.36,1);')
 })

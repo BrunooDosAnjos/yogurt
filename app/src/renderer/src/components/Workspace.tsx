@@ -1,3 +1,4 @@
+import { WorkspaceAgenda } from './WorkspaceAgenda'
 import { WorkspaceFolders } from '../folders'
 import { AudioUploadHost } from './AudioUpload'
 import { toasts } from './TrashToast'
@@ -23,7 +24,8 @@ import { FinishSetup } from './FinishSetup'
 import { NotesSetup } from './NotesSetup'
 import { CornerMenu } from './CornerMenu'
 
-export function Workspace({ route, meeting, folders, go, back, forward, search, shortcuts, dismissDialogs, collapsed, sidebarMotion, toggleSidebar, settingsSidebar, children }: {
+export function Workspace({ agendaJump, makeRoomForAgenda, calendarRevision, route, meeting, folders, go, back, forward, search, shortcuts, dismissDialogs, collapsed, sidebarMotion, toggleSidebar, settingsSidebar, children }: {
+  agendaJump?: { at: number }; makeRoomForAgenda?: () => () => void; calendarRevision?: number
   meeting?: Pick<MeetingView, 'id' | 'title'>
   folders?: Folder[]
   settingsSidebar?: ReactNode
@@ -151,7 +153,9 @@ export function Workspace({ route, meeting, folders, go, back, forward, search, 
       </div>
       </header>
       <div id="workspace-agenda-actions" className="workspace-toolbar-actions" />
-      <WorkspaceFolders value={folders}>{children}</WorkspaceFolders>
+      <WorkspaceAgenda open={id => go(`/note/${id}`)} agendaJump={agendaJump} makeRoomForAgenda={makeRoomForAgenda} revision={calendarRevision}>
+        <WorkspaceFolders value={folders}>{children}</WorkspaceFolders>
+      </WorkspaceAgenda>
       {!note && route !== '' && route !== '/meetings' && section !== '/chat' && !route.startsWith('/folder/') && <StartRecording />}
       <AudioUploadHost />
 
