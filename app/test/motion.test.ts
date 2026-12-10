@@ -136,15 +136,19 @@ it('keeps the anchored panel curve monotonic with a shorter close', () => {
   }
 })
 
-it('keeps the peeking sidebar below history buttons without moving its contents or footer', () => {
+it('fills the peek corner while its empty top strip passes clicks through to history', () => {
   const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
   const toolbarHeight = Number(css.match(/^\.workspace-toolbar \{[^}]*height:(\d+)px/m)?.[1])
   const panel = css.match(/^\.sidebar-collapsed \.workspace-sidebar \{([^}]+)\}/m)![1]
   const inner = css.match(/^\.sidebar-collapsed \.workspace-sidebar-inner \{([^}]+)\}/m)![1]
   const top = Number(panel.match(/inset-block-start:(\d+)px/)?.[1] ?? 0)
   const padding = Number(inner.match(/padding-top:(\d+)/)?.[1] ?? 52)
-  expect(top).toBe(toolbarHeight)
-  expect(top + padding).toBe(52)
+  expect(top).toBe(0)
+  expect(padding).toBe(toolbarHeight)
+  expect(panel).toContain('pointer-events:none;')
+  expect(inner).toContain('background-color:var(--chrome);border-end-end-radius:8px;')
+  expect(inner).not.toContain('border-start-end-radius')
+  expect(css).toContain('.sidebar-collapsed .workspace-sidebar:not([inert]) .workspace-sidebar-inner>* { pointer-events:auto; }')
   expect(css).toMatch(/\.workspace-sidebar \{[^}]*inset-block:0;/)
   expect(css).toContain('.sidebar-collapsed .workspace-sidebar-gap { width:0px; }')
 })
