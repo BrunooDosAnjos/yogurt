@@ -312,12 +312,11 @@ export function Search({ onSearchAll, initial, recent, inSettings = false, folde
           className="workspace-menu-row search-row search-meeting"
         >
           <span className="min-w-0 flex-1">
-            <span data-testid="search-result-title" className="search-meeting-title"><Marked parts={markWords(r.title, typed)} /></span>
-            {r.attendees.length > 0 && <span className="search-attendees">{r.attendees.map(p => p.name || p.email).filter(Boolean).join(', ')}</span>}
+            <span data-testid="search-result-title" className="search-meeting-title" title={r.title}><Marked parts={markWords(r.title, typed)} /></span>
             {typed && !r.confident && r.parts.length > 0 && <span className="search-snippet"><Marked parts={r.parts} /></span>}
           </span>
           {r.folder && <span className="sr-only">{r.folder.name}</span>}
-          <time className="search-metadata" dateTime={new Date(r.startedAt).toISOString()}>{dayLabel(r.startedAt)} · {timeOf(r.startedAt)}</time>
+          <time className="search-metadata" dateTime={new Date(r.startedAt).toISOString()} title={`${dayLabel(r.startedAt)} · ${timeOf(r.startedAt)}`}>{dayLabel(r.startedAt)}</time>
           {returnKey}
         </li>
       </Fragment>
@@ -330,6 +329,7 @@ export function Search({ onSearchAll, initial, recent, inSettings = false, folde
       <div id={`command-${c.id}`} data-testid={`command-${c.id}`} role="option" aria-selected={activeIndex === i} aria-current={current || undefined} aria-disabled={running}
         onMouseMove={(e) => hover(e, i)} onClick={() => void runCommand(c)} className="workspace-menu-row search-row command-row">
         {folder && <FolderGlyph appearance={folder} />}
+        {c.id === 'all-meetings' && <SearchIcon size={15} aria-hidden="true" />}
         {folder ? <MeetingGroupRow name={c.label} count={folder.count} hint={activeIndex === i ? groupHint : undefined} />
           : <span className="command-label">{c.label}{current && <span aria-hidden="true"> ✓</span>}</span>}
         {!folder && activeIndex === i && (c.shortcut

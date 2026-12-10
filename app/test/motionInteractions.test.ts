@@ -733,7 +733,7 @@ it.each([
   const row = find(tree, 'command-agenda-date')
   expect(row.props['aria-selected']).toBe(true)
   expect(renderToStaticMarkup(row)).not.toContain('<svg')
-  expect(row.props.children[1].props.children[0]).toBe('Go to ' + target.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))
+  expect(find(row, 'command-label').props.children[0]).toBe('Go to ' + target.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))
   find(tree, 'search').props.onKeyDown({ key: 'Enter', nativeEvent: {}, preventDefault() {} })
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith('', target.getTime())
 })
@@ -882,7 +882,7 @@ it('prepares recents during App startup and supplies them on every palette open'
 it.each([
   { query: '', inSettings: false, first: 'search-m1', last: 'command-settings' },
   { query: '   ', inSettings: false, first: 'search-m1', last: 'command-settings' },
-  { query: '', inSettings: true, first: 'command-settings-general', last: 'search-m3' },
+  { query: '', inSettings: true, first: 'command-settings-general', last: 'search-m2' },
   { query: 'settings', inSettings: false, first: 'command-settings', last: 'command-all-meetings' },
 ])('orders the palette and Return for query "$query" inside Settings $inSettings', async ({ query, inSettings, first, last }) => {
   vi.useFakeTimers()
@@ -903,7 +903,7 @@ it.each([
   const ids = [...markup.matchAll(/\bid="([^"]+)"[^>]*\brole="option"/g)].map(match => match[1])
   expect(ids[0]).toBe(first)
   expect(ids.at(-1)).toBe(last)
-  if (!query.trim() && !inSettings) expect(ids).toEqual(['search-m1', 'search-m2', 'search-m3', 'command-settings'])
+  if (!query.trim() && !inSettings) expect(ids).toEqual(['search-m1', 'search-m2', 'command-settings'])
   if (inSettings) expect(ids.slice(0, 3)).toEqual(['command-settings-general', 'command-settings-notifications', 'command-settings-recording'])
   expect(find(tree, first).props['aria-selected']).toBe(true)
   expect(find(tree, 'search-input').props['aria-activedescendant']).toBe(first)
@@ -928,7 +928,7 @@ it.each([false, true])('draws recent meetings and commands without a summary on 
     const draw = renderer(() => Search({ onSearchAll() {}, recent, inSettings, onOpen() {}, onNavigate() {}, onSettingsChange() {}, onShortcuts() {}, onClose() {}, sidebarCollapsed: false }))
     const tree = draw()
     expect((tree as ReactElement<any>).props.open).toBe(true)
-    const ids = ['search-m1', 'search-m2', 'search-m3', inSettings ? 'command-settings-general' : 'command-settings']
+    const ids = ['search-m1', 'search-m2', inSettings ? 'command-settings-general' : 'command-settings']
     for (const id of ids) expect(find(tree, id)).toBeDefined()
     expect(find(tree, 'search-results').props['aria-busy']).toBe(false)
     expect(() => find(tree, 'search-preview')).toThrow('Missing search-preview')
@@ -1054,12 +1054,12 @@ it('keeps initial search results still, ignores stationary hover, and scrolls on
   expect(scrollIntoView).not.toHaveBeenCalled()
   find(tree, 'search').props.onKeyDown({ key: 'ArrowDown', nativeEvent: {}, preventDefault() {} })
   tree = render(); scroll()
-  expect(find(tree, 'search-m3').props['aria-selected']).toBe(true)
+  expect(find(tree, 'command-settings').props['aria-selected']).toBe(true)
   expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   scrollIntoView.mockClear()
   find(tree, 'search-m2').props.onMouseMove({ movementX: 0, movementY: 0 })
   tree = render()
-  expect(find(tree, 'search-m3').props['aria-selected']).toBe(true)
+  expect(find(tree, 'command-settings').props['aria-selected']).toBe(true)
   find(tree, 'search-result').props.onMouseMove({ movementX: 0, movementY: 1 })
   tree = render(); scroll()
   expect(find(tree, 'search-result').props['aria-selected']).toBe(true)
@@ -1118,8 +1118,8 @@ it('carries a resolved person, folder, date and the remaining words from the las
   await vi.runAllTimersAsync()
   const markup = renderToStaticMarkup(find(draw(), 'search-results'))
   expect(markup.match(/data-testid="search-result"/g)).toHaveLength(5)
-  expect(renderToStaticMarkup(find(draw(), 'command-all-meetings'))).not.toContain('<svg')
-  expect(find(draw(), 'command-all-meetings').props.children[1].props.children[0]).toBe("Search all meetings for '" + query + "'")
+  expect(renderToStaticMarkup(find(draw(), 'command-all-meetings'))).toContain('data-icon="Search"')
+  expect(find(find(draw(), 'command-all-meetings'), 'command-label').props.children[0]).toBe("Search all meetings for '" + query + "'")
   const press = (key: string) => find(draw(), 'search').props.onKeyDown({ key, nativeEvent: {}, preventDefault() {} })
   for (let n = 0; n < 5; n++) press('ArrowDown')
   expect(find(draw(), 'search-input').props['aria-activedescendant']).toBe('command-all-meetings')
@@ -1221,7 +1221,7 @@ it('ignores an older page after editing the full search and opens the current ma
   expect(open).toHaveBeenCalledExactlyOnceWith('m1')
 })
 
-it('keeps only saved folder glyphs inline in results across keyboard selection', async () => {
+it('keeps result glyphs limited to saved folders and the separate full-search action', async () => {
   vi.useFakeTimers()
   vi.stubGlobal('document', { activeElement: null })
   vi.stubGlobal('HTMLButtonElement', class {})
@@ -1254,6 +1254,8 @@ it('keeps only saved folder glyphs inline in results across keyboard selection',
         icons.set(props.id, icon.type)
         expect(icon.props.appearance).toBe(folders[0])
         expect(renderToStaticMarkup(icon)).toContain(`stroke-width="${ICON_STROKE_WIDTH}"`)
+      } else if (props.id === 'command-all-meetings') {
+        expect(renderToStaticMarkup(node)).toContain('data-icon="Search"')
       } else {
         expect(renderToStaticMarkup(node)).not.toContain('<svg')
         expect(renderToStaticMarkup(node)).not.toContain('search-meeting-dot')
@@ -1327,6 +1329,33 @@ it('keeps section labels out of the option list and preserves the empty palette 
   expect(footer).toContain('↑↓</kbd>Navigate')
   expect(footer).toContain('esc</kbd>Close')
   expect(find(tree, 'search-input').props).toMatchObject({ role: 'combobox', 'aria-label': 'Search', 'aria-controls': 'search-results' })
+})
+
+it('keeps meeting rows quiet, retains needed body matches, and pins full search outside the results', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('document', { activeElement: null })
+  vi.stubGlobal('HTMLButtonElement', class {})
+  const recent = Array.from({ length: 24 }, (_, i) => ({ meetingId: 'm' + i, title: 'Launch planning and follow-up decisions '.repeat(3), startedAt: 1000 + i,
+    attendees: [{ name: 'A long attendee name', email: 'attendee@example.test' }], confident: i !== 1, parts: [{ text: 'Body match for launch', hit: true }] }))
+  vi.stubGlobal('window', { yogurt: { search: { query: async () => recent } } })
+  const onSearchAll = vi.fn()
+  const draw = renderer(() => Search({ initial: { query: 'launch' }, onSearchAll, onOpen() {}, onNavigate() {},
+    onSettingsChange() {}, onShortcuts() {}, onClose() {}, sidebarCollapsed: false }))
+  draw(); vi.mocked(useEffect).mock.calls.find(([, deps]) => deps?.length === 7)![0]()
+  await vi.runAllTimersAsync()
+  const tree = draw(), first = find(tree, 'search-m0'), second = find(tree, 'search-m1')
+  expect(find(first, 'search-result-title').props.title).toBe(recent[0].title)
+  expect(renderToStaticMarkup(first)).not.toContain('A long attendee name')
+  expect(renderToStaticMarkup(first)).not.toContain('search-snippet')
+  expect(renderToStaticMarkup(second)).toContain('Body match for launch')
+  expect(find(first, 'search-metadata').props.children).not.toContain('·')
+  expect(find(first, 'search-metadata').props.title).toContain('·')
+  expect(find(find(tree, 'search-all'), 'command-all-meetings')).toBeDefined()
+  expect(() => find(find(tree, 'search-scroll'), 'command-all-meetings')).toThrow('Missing')
+  for (let i = 0; i < 5; i++) find(draw(), 'search').props.onKeyDown({ key: 'ArrowDown', nativeEvent: {}, preventDefault() {} })
+  expect(find(draw(), 'search-input').props['aria-activedescendant']).toBe('command-all-meetings')
+  find(draw(), 'search').props.onKeyDown({ key: 'Enter', nativeEvent: {}, preventDefault() {} })
+  expect(onSearchAll).toHaveBeenCalledExactlyOnceWith({ text: 'launch', people: [], folders: [], date: undefined })
 })
 
 it.each(['/chat', '/chat/saved'])('focuses Ask without a conversation lookup or navigation on %s', async route => {
