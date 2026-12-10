@@ -136,6 +136,19 @@ it('keeps the anchored panel curve monotonic with a shorter close', () => {
   }
 })
 
+it('keeps the peeking sidebar below history buttons without moving its contents or footer', () => {
+  const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
+  const toolbarHeight = Number(css.match(/^\.workspace-toolbar \{[^}]*height:(\d+)px/m)?.[1])
+  const panel = css.match(/^\.sidebar-collapsed \.workspace-sidebar \{([^}]+)\}/m)![1]
+  const inner = css.match(/^\.sidebar-collapsed \.workspace-sidebar-inner \{([^}]+)\}/m)![1]
+  const top = Number(panel.match(/inset-block-start:(\d+)px/)?.[1] ?? 0)
+  const padding = Number(inner.match(/padding-top:(\d+)/)?.[1] ?? 52)
+  expect(top).toBe(toolbarHeight)
+  expect(top + padding).toBe(52)
+  expect(css).toMatch(/\.workspace-sidebar \{[^}]*inset-block:0;/)
+  expect(css).toContain('.sidebar-collapsed .workspace-sidebar-gap { width:0px; }')
+})
+
 it('moves the sidebar and page together with the original timing and child layout', () => {
   const css = readFileSync(new URL('../src/renderer/src/workspace.css', import.meta.url), 'utf8')
   const source = readFileSync(new URL('../src/renderer/src/components/Workspace.tsx', import.meta.url), 'utf8')
