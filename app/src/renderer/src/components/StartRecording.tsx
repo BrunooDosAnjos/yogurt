@@ -15,7 +15,7 @@ import { MicrophoneSubmenu } from './MicMenu'
 import { RecorderContext } from '../recorder'
 
 /** Start or resume from a library destination; main resolves the event's note. */
-export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', primary, primaryLabel, primaryBusy = false, onCancelAutomatic }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; primary?: ReactNode; primaryLabel?: string; primaryBusy?: boolean; onCancelAutomatic?: () => void }) {
+export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording', newNote = false, primary, primaryLabel, primaryBusy = false, onCancelAutomatic }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string; newNote?: boolean; primary?: ReactNode; primaryLabel?: string; primaryBusy?: boolean; onCancelAutomatic?: () => void }) {
   const [actions, setActions] = useState<HTMLElement | null>(() => document.getElementById('workspace-actions'))
   const recorder = useContext(RecorderContext)
   const recording = recorder?.view === undefined ? undefined : recorder.recording
@@ -71,7 +71,7 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   useEffect(() => { if (recording !== false) setOpen(false) }, [recording])
   if (recording !== false || !actions) return null
   const live = choices.filter(event => eventPhase(event, now) === 'live')
-  const event = live.length === 1 ? live[0] : undefined
+  const event = !newNote && live.length === 1 ? live[0] : undefined
   const title = event?.title || t('Meeting')
   const uploaded = event?.note?.source === 'audio-file'
   const label = primaryLabel ?? (uploaded ? t('Open note')

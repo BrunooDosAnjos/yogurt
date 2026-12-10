@@ -146,6 +146,7 @@ it('leaves the recorder in Workspace and has no page-local recording controls', 
   expect(find(tree, 'note-wave')).toBeUndefined()
   expect(find(tree, 'note-pause')).toBeUndefined()
   expect(find(tree, 'note-stop')).toBeUndefined()
+  expect(find(tree, 'StartRecording')).toBeUndefined()
   expect(find(tree, NoteMenu)?.props.recordingActions).toBeUndefined()
 })
 
@@ -276,12 +277,16 @@ it.each([undefined, 2 * 60_000, 30 * 60_000])('moves Resume at the later of Stop
   await render(); await render()
   vi.advanceTimersByTime(Math.max(10 * 60_000, eventLength ?? 0) - 1); await render()
   expect(find(tree, 'note-resume')?.props['aria-label']).toBe('Resume recording')
+  expect(find(tree, 'StartRecording')?.props.primaryLabel).toBe('Resume recording')
+  expect(find(tree, 'StartRecording')?.props.newNote).toBeUndefined()
   expect(find(tree, NoteMenu)?.props.onResume).toBeUndefined()
   vi.advanceTimersByTime(1); await render()
   expect(find(tree, 'note-resume')).toBeUndefined()
+  expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
   expect(find(tree, NoteMenu)?.props.onResume).toBeTypeOf('function')
   unmount(); await render(); await render()
   expect(find(tree, 'note-resume')).toBeUndefined()
+  expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
   ;(find(tree, NoteMenu)!.props.onResume as () => void)(); await render()
   expect(find(tree, 'resume-confirm')).toBeDefined()
   expect(resume).not.toHaveBeenCalled()
@@ -299,6 +304,8 @@ it('keeps the status beside Share and retains the old-note Resume menu and data 
     meeting = { ...saved, ...patch }; meetingChanged(); await render(); await render()
     expect(find(tree, NoteMenu)?.props.onResume).toBeUndefined()
     expect(find(tree, 'note-resume')).toBeUndefined()
+    if ('trashedAt' in patch) expect(find(tree, 'StartRecording')).toBeUndefined()
+    else expect(find(tree, 'StartRecording')?.props.newNote).toBe(true)
   }
 })
 

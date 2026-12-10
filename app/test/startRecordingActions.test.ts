@@ -223,6 +223,18 @@ it('starts an unattached recording from the empty library even during a calendar
   expect(start).toHaveBeenCalledExactlyOnceWith(null, undefined)
 })
 
+it('starts a new meeting from an old note even when a live calendar event has a resumable note', async () => {
+  await calendar([{ ...event('live'), note: { id: 'existing-note', state: 'stopped' } }])
+  const tree = render(undefined, undefined, undefined, { newNote: true })
+  expect(label(tree)).toContain('<span class="recording-label">Record</span>')
+  expect(find(tree, 'start-recording').props.title).toBe('Record')
+  expect(find(tree, 'recording-choices').props['aria-label']).toBe('More for “Record”')
+  await click(find(tree, 'start-recording'))
+  expect(start).toHaveBeenCalledExactlyOnceWith(null, undefined)
+  await click(find(tree, 'recording-meeting'))
+  expect(start).toHaveBeenLastCalledWith('live', undefined)
+})
+
 it('labels the primary action from the meeting state and names an uploaded note in its tooltip', async () => {
   for (const [events, text, tooltip] of [
     [[], 'Record', 'Record'],

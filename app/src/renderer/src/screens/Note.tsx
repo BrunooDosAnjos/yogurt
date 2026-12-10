@@ -448,12 +448,12 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
             onWriteAgain={(note) => { if (!generation || generation.reason) return; pickPrimary('notes'); pick('enhanced'); void writeAgain(note) }} recording={recording} savePending={m.stopSavePending} trashed={trashed} onRename={() => setRenaming(true)} onDelete={() => { void saveAll().then((saved) => { if (!saved) return; if (trashed) setDeleting(true); else void moveToTrash(id, `/note/${id}`) }) }}
             folders={(close) => <FolderPicker testId="note-menu-folders" meetingId={id} onNew={() => { close(); setNamingFolder(true) }} />} />
       </div>, pageActions)}
-      {headerResume && <StartRecording primaryBusy={resumeBusy} primaryLabel={t('Resume recording')} primary={
+      {headerResume ? <StartRecording primaryBusy={resumeBusy} primaryLabel={t('Resume recording')} primary={
         <button data-testid="note-resume" type="button" disabled={resumeBusy} aria-busy={resumeBusy || undefined} aria-label={t('Resume recording')}
           title={t('Resume recording in this note')} className="workspace-button primary recording-main" onClick={() => { void resumeRecording() }}>
           {starting ? <Loader size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}<span className="recording-label">{t('Resume recording')}</span>
         </button>
-      } />}
+      } /> : finished && <StartRecording newNote />}
       {toolbar && !session?.recording && createPortal(<>
         {m.state === 'prepared' && !trashed && <PreparedRecording state={preCall} starting={starting} onStart={() => { void startPrepared() }}
           onCancel={() => { void window.yogurt.preCall.cancel(id).then(() => toasts.add({ title: t('Recording won’t start automatically.'), data: { testId: 'pre-call-cancelled' } })).catch(() => toasts.add({ title: t("Yogurt couldn't make that change. Try again.") })) }} />}
