@@ -163,9 +163,8 @@ button.workspace-search:active,.workspace-folder-toggle:active { background:var(
 .workspace-toolbar { position:absolute;inset-inline:0;top:0;height:52px;z-index:50;display:flex;align-items:center;gap:12px;padding:calc(2 * var(--titlebar-center) - 52px) 56px 0 24px;border:0;background:transparent;container:recorder-bar / inline-size; }
 .workspace-breadcrumb { display:flex;flex:1;overflow:hidden;gap:9px;align-items:center;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap; }
 .workspace-breadcrumb>svg { flex:none; }
-.workspace-breadcrumb>[aria-current] { color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis; }
 /* Keep room for accents and descenders while centring the capitals. */
-.workspace-breadcrumb>[aria-current],.workspace-toolbar .recording-label { text-box:trim-both cap alphabetic;padding-block:.5em; }
+.workspace-toolbar .recording-label { text-box:trim-both cap alphabetic;padding-block:.5em; }
 .workspace-toolbar button { text-box:trim-both cap alphabetic; }
 .workspace-history { display:flex;gap:2px;flex:none; }
 .workspace-history button:disabled { opacity:.3;background:transparent; }

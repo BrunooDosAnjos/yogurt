@@ -14,23 +14,22 @@ function workspace(route: string, meeting?: { id: string; title: string }) {
 }
 const heading = (route: string, meeting?: { id: string; title: string }) => workspace(route, meeting).match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? ''
 
-it('uses plain page titles and always reserves both history controls', () => {
-  for (const route of ['', '/meetings']) expect(heading(route)).toContain('>Meetings</span>')
+it('keeps page names out of every top bar, with a named region and both history controls', () => {
   for (const [route, label] of [
-    ['/chat', 'Ask'], ['/folder/s1', 'Acme &amp; co'], ['/folder/gone', 'Folder'],
-    ['/trash', 'Trash'], ['/settings', 'Settings'],
+    ['', 'Meetings'], ['/meetings', 'Meetings'], ['/note/a', 'Launch &amp; review'],
+    ['/chat', 'Ask'], ['/chat/abc-1', 'Ask'], ['/folder/s1', 'Acme &amp; co'],
+    ['/folder/gone', 'Folder'], ['/search', 'Search meetings'], ['/trash', 'Trash'], ['/settings', 'Settings'],
   ]) {
-    expect(heading(route)).toContain(`>${label}</span>`)
-    expect(heading(route)).toContain('data-testid="nav-back"')
-    expect(heading(route)).toContain('data-testid="nav-forward"')
-    expect((heading(route).match(/<svg/g) ?? []).length).toBe(2)
-    expect(heading(route)).not.toContain('data-icon="House"')
+    const html = workspace(route, { id: 'a', title: 'Launch & review' })
+    expect(html).not.toContain('workspace-heading')
+    expect(html).toContain(`role="region" aria-label="${label}"`)
+    expect(html).toContain('data-testid="nav-back"')
+    expect(html).toContain('data-testid="nav-forward"')
   }
 })
 
-it('a saved chat is still under Ask', () => {
-  expect(heading('/chat/abc-1')).toContain('>Ask</span>')
-  expect(heading('/chat/abc-1')).not.toContain('data-icon="AskBubble"')
+it('keeps a saved chat marked as the current Ask page in navigation', () => {
+  expect(workspace('/chat/abc-1')).toMatch(/data-testid="nav-chat"[^>]*aria-current="page"/)
 })
 
 it('keeps the flexible breadcrumb draggable and only its buttons non-draggable', () => {
@@ -67,7 +66,7 @@ it('leaves the meeting title on the page while retaining both history controls',
 })
 
 it('keeps the calendar controller around every workspace page, independent of the route', () => {
-  for (const route of ['', '/meetings', '/note/a', '/chat', '/chat/a', '/folder/s1', '/search', '/settings/shared', '/trash']) {
+  for (const route of ['', '/meetings', '/note/a', '/chat', '/chat/a', '/folder/s1', '/search', '/settings', '/trash']) {
     expect(workspace(route)).toContain('class="workspace-agenda"')
     expect(workspace(route)).toContain('class="workspace-page"')
   }

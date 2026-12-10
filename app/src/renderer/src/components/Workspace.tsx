@@ -137,14 +137,13 @@ export function Workspace({ agendaJump, makeRoomForAgenda, calendarRevision, rou
           {...sidebar.separator} />}
       </div>
     </Sidebar.Gap>
-    <div className="workspace-content" {...peek.edgeHandlers}>
+    <div className="workspace-content" role="region" aria-label={label} {...peek.edgeHandlers}>
       <header className="workspace-toolbar" data-note={note}>
         <div className="workspace-breadcrumb drag">
           <span className="workspace-history">
             <button data-testid="nav-back" className="ghost-btn workspace-icon no-drag" disabled={!back && !note} onClick={back ?? (() => go(''))} aria-label={t('Back')} title={`${t('Back')} (${keys('⌘[')})`}><ChevronLeft size={14} className="rtl:-scale-x-100" aria-hidden="true" /></button>
             <button data-testid="nav-forward" className="ghost-btn workspace-icon no-drag" disabled={!forward} onClick={forward} aria-label={t('Forward')} title={`${t('Forward')} (${keys('⌘]')})`}><ChevronRight size={14} className="rtl:-scale-x-100" aria-hidden="true" /></button>
           </span>
-          {!note && <span data-testid="workspace-heading" aria-current="page" title={label}>{label}</span>}
         </div>
       <NotesSetup go={go} />
       <div id="workspace-note-actions" className="workspace-toolbar-actions" />
