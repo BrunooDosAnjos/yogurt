@@ -1431,12 +1431,15 @@ it.each([[false, false], [true, false], [false, true], [true, true]])('clips the
   const shell = node(to, { left: '-1px', top: '-1px', width: `${to.width}px`, height: `${to.height}px`, borderRadius: '12px', opacity: '1' })
   const body = node(to, { opacity: '1' })
   const input = { focus: vi.fn() }
-  const dialog = { ...node(to, { opacity: '1' }), style: { setProperty() {} }, show: vi.fn(), showModal: vi.fn(), close() {}, querySelector: () => input }
-  const anchor = { getBoundingClientRect: () => to } as HTMLElement
+  const dialog = { ...node(to, { opacity: '1' }), style: { setProperty: vi.fn() }, show: vi.fn(), showModal: vi.fn(), close() {}, querySelector: () => input }
+  let playerInset = 0, reposition!: () => void
+  const footer = { style: { getPropertyValue: () => `${playerInset}` }, getBoundingClientRect: () => to }
+  const anchor = { getBoundingClientRect: () => to, parentElement: { querySelector: () => footer } } as unknown as HTMLElement
   const viewport = { matches: narrow, addEventListener: vi.fn() }
   vi.stubGlobal('window', { matchMedia: (query: string) => query.includes('max-width') ? viewport : { matches: reduced }, addEventListener() {}, removeEventListener() {} })
   vi.stubGlobal('innerHeight', 800)
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  vi.stubGlobal('MutationObserver', class { constructor(callback: () => void) { reposition = callback } observe() {} disconnect() {} })
   vi.stubGlobal('getComputedStyle', (element: { computed: Record<string, string> }) => element.computed)
   const render = renderer(() => Ask({ id: 'morph', recording: false, anchor, onSource() {} }))
   let tree = render()
@@ -1453,6 +1456,11 @@ it.each([[false, false], [true, false], [false, true], [true, true]])('clips the
   expect(surface.props['aria-hidden']).toBeUndefined()
   expect(conversation.props).toMatchObject({ id: '', panel: true, pendingDraftKey: 'meeting/morph' })
   const dispose = vi.mocked(useLayoutEffect).mock.lastCall![0]() as () => void
+  expect(dialog.style.setProperty).toHaveBeenCalledWith('--chat-bottom', `${800 - to.bottom + 12}px`)
+  for (const inset of [75, 122, 0]) {
+    playerInset = inset; reposition()
+    expect(dialog.style.setProperty).toHaveBeenCalledWith('--chat-bottom', `${800 - to.bottom + Math.max(12, inset)}px`)
+  }
   expect(input.focus).toHaveBeenCalledWith({ preventScroll: true })
   const view = renderer(() => AskConversation(conversation.props))()
   expect(find(view, 'chat-suggestions')).toBeDefined()
